@@ -4,7 +4,7 @@
     ViewData["Title"] = "Log ind";
 }
 <h1 class="title title-small">Log ind</h1>
-<p class="consent" data-testid="consent">👋 Bed en voksen om hjælp. En voksen skal bruge sin egen mobil for at oprette en konto.</p>
+<p class="consent" data-testid="consent">Bed en voksen om hjælp. En voksen skal bruge sin egen mobil for at oprette en konto.</p>
 
 <form method="post" class="card" novalidate>
     <input type="hidden" name="tilbage" value="@Model.ReturnUrl" />
@@ -20,9 +20,9 @@
     }
     <label class="check">
         <input type="checkbox" name="WantsUpdates" value="true" @(Model.WantsUpdates ? "checked" : "") />
-        <span>Ja tak til en sjælden SMS om nyt på Stjær Spillet (frivilligt)</span>
+        <span>Ja tak til en SMS når der er nyt på Stjær Spillet (frivilligt)</span>
     </label>
     <button type="submit" class="button">Send kode</button>
     <p class="small">Vi sender en kode på SMS. Læs om <a href="/privatliv">privatliv</a>.</p>
 </form>
-<p><a class="link" href="@(Model.ReturnUrl ?? "/")">← Tilbage</a></p>
+<p><a class="link" href="@(Model.ReturnUrl ?? "/")">Tilbage</a></p>

@@ -36,9 +36,6 @@ public sealed class SmsOptions
 {
     public const string SectionName = "Sms";
 
-    /// <summary>"Fake" (standard) eller "Inmobile".</summary>
-    public string Provider { get; set; } = "Fake";
-
     /// <summary>Afsendernavn, 3-11 tegn.</summary>
     public string Sender { get; set; } = "StjaerSpil";
 

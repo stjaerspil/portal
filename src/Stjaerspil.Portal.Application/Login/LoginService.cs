@@ -234,7 +234,7 @@ public sealed partial class LoginService(
     };
 
     internal string ComposeText(string code) =>
-        $"Din kode til Stjær Spillet er {code}\n\n@{smsOptions.Value.AutofillDomain} #{code}";
+        $"Din kode til login på Stjær Spillet er {code}";
 
     internal string ComposeDeleteText(string code, string what) =>
         $"Din kode til at SLETTE {what} på Stjær Spillet er {code}. Har du ikke bedt om det, så ignorer beskeden.\n\n@{smsOptions.Value.AutofillDomain} #{code}";
