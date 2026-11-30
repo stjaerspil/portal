@@ -104,6 +104,39 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
         Assert.Empty(errors);
     }
 
+    [Theory]
+    [MemberData(nameof(Devices))]
+    public async Task Village_sounds_start_on_first_tap_and_the_menu_button_mutes_them(string device)
+    {
+        var (context, page, errors) = await OpenAsync(device, reducedMotion: true);
+        await using var _ = context;
+        var html = page.Locator("html");
+        var lyd = page.GetByTestId("lyd");
+
+        // Ingen lyd før første tryk (browsere tillader det ikke); første tryk starter den.
+        await Assertions.Expect(html).ToHaveAttributeAsync("data-lyd", "venter");
+        await page.GetByTestId("menu").TapAsync();
+        await Assertions.Expect(html).ToHaveAttributeAsync("data-lyd", "spiller");
+        await Assertions.Expect(lyd).ToHaveAttributeAsync("aria-pressed", "true");
+        Assert.True(await page.EvaluateAsync<bool>("() => { const r = document.querySelector('[data-lyd-knap]').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && r.height >= 44; }"));
+
+        // Knappen slukker lyden uden at lukke menuen, og valget huskes efter genindlæsning.
+        await lyd.TapAsync();
+        await Assertions.Expect(html).ToHaveAttributeAsync("data-lyd", "fra");
+        await Assertions.Expect(lyd).ToHaveAttributeAsync("aria-pressed", "false");
+        await Assertions.Expect(lyd).ToContainTextAsync("Lyd er slukket");
+        await page.ReloadAsync();
+        await page.GetByTestId("menu").TapAsync();
+        await Assertions.Expect(html).ToHaveAttributeAsync("data-lyd", "fra");
+
+        // Og tænder den igen.
+        await lyd.TapAsync();
+        await Assertions.Expect(html).ToHaveAttributeAsync("data-lyd", "spiller");
+        await Assertions.Expect(lyd).ToContainTextAsync("Lyd er tændt");
+
+        Assert.Empty(errors);
+    }
+
     [Fact]
     public async Task Without_javascript_the_games_are_ordinary_links()
     {

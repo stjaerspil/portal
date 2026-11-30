@@ -63,6 +63,7 @@ body.forside { background: #7fd3ee; overflow: hidden; -webkit-tap-highlight-colo
 .menu-hvem .avatar { font-size: 2rem; width: 52px; height: 52px; flex: none; }
 .menu-hvem .who-name { font-size: 1.35rem; min-width: 0; overflow-wrap: anywhere; }
 .menu-punkt { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 60px; padding: .5rem .75rem; border: 0; border-radius: 1rem; background: none; color: var(--ink); font-family: inherit; font-size: 1.3rem; font-weight: 700; line-height: 1.2; text-align: left; text-decoration: none; cursor: pointer; }
+.menu-punkt[hidden] { display: none; }
 .menu-punkt:hover, .menu-punkt:active { background: #eef6fb; }
 .menu-punkt:focus-visible { outline: 4px solid var(--ink); outline-offset: -4px; }
 .menu-ikon { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50%; background: #f1ead6; font-size: 1.6rem; line-height: 1; }
