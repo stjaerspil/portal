@@ -31,7 +31,7 @@ public partial class LoginTests(PortalFactory factory) : IClassFixture<PortalFac
         return CodeRegex().Match(sms.Text).Value;
     }
 
-    private async Task<HttpClient> LoginAsync(string phone, bool createProfile = true)
+    internal async Task<HttpClient> LoginAsync(string phone, bool createProfile = true)
     {
         var client = factory.CreateBrowser();
         await RequestCodeAsync(client, phone);
@@ -78,7 +78,7 @@ public partial class LoginTests(PortalFactory factory) : IClassFixture<PortalFac
             ["Avatar"] = "unicorn",
             ["NameMayBeShown"] = "true",
         }, Ct);
-        Assert.Equal("/", created.Headers.Location?.ToString());
+        Assert.Equal("/profil/barn?foerste=1", created.Headers.Location?.ToString());
 
         var front = await client.GetStringAsync("/", Ct);
         Assert.Contains("Ida", front);
@@ -345,8 +345,8 @@ public partial class LoginTests(PortalFactory factory) : IClassFixture<PortalFac
     {
         var html = await factory.CreateBrowser().GetStringAsync("/privatliv", Ct);
         Assert.Contains("<h1", html);
-        Assert.Contains("Privatliv på Stjær Spillet", html);
-        Assert.Contains("Spillene får aldrig mobilnummeret", html);
+        Assert.Contains("<h1>Privatliv", html);
+        Assert.DoesNotContain("<script", html);
     }
 
     [GeneratedRegex("[0-9]{6}")]

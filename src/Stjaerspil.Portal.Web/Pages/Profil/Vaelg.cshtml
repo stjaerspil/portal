@@ -1,0 +1,31 @@
+@page "/profil/vaelg"
+@model Stjaerspil.Portal.Web.Pages.Profil.VaelgModel
+@{
+    ViewData["Title"] = "Hvem spiller?";
+}
+<h1 class="title title-small">Hvem spiller?</h1>
+<div class="players">
+    @foreach (var p in Model.Profiles)
+    {
+        var avatar = Avatars.Get(p.Avatar);
+        var active = p.Id == Model.ActiveId;
+        <form method="post">
+            <input type="hidden" name="profileId" value="@p.Id" />
+            <button type="submit" class="player @(active ? "player-active" : "")" data-testid="player"
+                    aria-pressed="@(active ? "true" : "false")" aria-label="@p.FirstName, @avatar.Name@(p.IsOwner ? ", voksen" : "")">
+                @if (active)
+                {
+                    <span class="player-check" aria-hidden="true">✓</span>
+                }
+                <span class="avatar avatar-big" aria-hidden="true">@avatar.Emoji</span>
+                <span class="who-name">@p.FirstName</span>
+                @if (p.IsOwner)
+                {
+                    <span class="small">Voksen</span>
+                }
+            </button>
+        </form>
+    }
+</div>
+<p><a class="button button-quiet" href="/profil/barn"><span aria-hidden="true">➕</span> Tilføj et barn</a></p>
+<p><a class="link" href="/">← Til forsiden</a></p>

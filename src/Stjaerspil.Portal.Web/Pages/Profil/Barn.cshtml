@@ -1,0 +1,13 @@
+@page "/profil/barn"
+@model Stjaerspil.Portal.Web.Pages.Profil.BarnModel
+@{
+    ViewData["Title"] = "Tilføj et barn";
+}
+<h1 class="title title-small">Tilføj et barn</h1>
+<p class="lead" data-testid="who-for">Hvert barn får sin egen profil og figur. Barnet ser aldrig dit mobilnummer.</p>
+<form method="post" class="card card-wide" novalidate>
+    <input type="hidden" name="foerste" value="@(Model.First ? "1" : "")" />
+    <partial name="Profil/_ProfileForm" model="Model" />
+    <button type="submit" class="button">Gem barnet</button>
+</form>
+<p><a class="link" href="@(Model.First ? "/" : "/profil/vaelg")">@(Model.First ? "Spring over, jeg spiller selv" : "← Tilbage")</a></p>

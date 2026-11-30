@@ -30,17 +30,30 @@ public partial class LoginFlowTests(BrowserFixture fx) : IClassFixture<BrowserFi
         await page.GetByLabel("Mobilnummer").FillAsync(phone);
         await page.GetByRole(AriaRole.Button, new() { Name = "Send kode" }).ClickAsync();
 
-        await page.WaitForURLAsync("**/log-ind/kode");
+        await page.WaitForURLAsync("**/log-ind/kode", new() { WaitUntil = WaitUntilState.Commit });
         var code = CodeRegex().Match(fx.Sms.LastTo("+45" + phone)!.Text).Value;
         await page.GetByLabel("Kode fra SMS").FillAsync(code);
         await page.GetByRole(AriaRole.Button, new() { Name = "Log ind" }).ClickAsync();
 
-        await page.WaitForURLAsync("**/profil/ny");
-        await page.GetByLabel("Dit fornavn eller kaldenavn").FillAsync("Ida");
-        await page.GetByRole(AriaRole.Radio, new() { Name = "Enhjørning" }).CheckAsync();
-        await page.GetByRole(AriaRole.Button, new() { Name = "Gem" }).ClickAsync();
+        await page.WaitForURLAsync("**/profil/ny", new() { WaitUntil = WaitUntilState.Commit });
+        await Assertions.Expect(page.GetByTestId("who-for")).ToContainTextAsync("den voksne");
+        await page.GetByLabel("Dit fornavn eller kaldenavn").FillAsync("Martin");
+        await page.GetByRole(AriaRole.Radio, new() { Name = "Bjørn" }).CheckAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Gem min profil" }).ClickAsync();
 
-        await page.WaitForURLAsync(fx.BaseUrl + "/");
+        // Tilføj et barn og vælg det som spiller.
+        await page.WaitForURLAsync("**/profil/barn?foerste=1", new() { WaitUntil = WaitUntilState.Commit });
+        await page.GetByLabel("Barnets fornavn eller kaldenavn").FillAsync("Ida");
+        await page.GetByRole(AriaRole.Radio, new() { Name = "Enhjørning" }).CheckAsync();
+        await ScreenshotAsync(page, device, "tilfoej-barn");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Gem barnet" }).ClickAsync();
+
+        await page.WaitForURLAsync("**/profil/vaelg", new() { WaitUntil = WaitUntilState.Commit });
+        await AssertNoHorizontalScrollAsync(page);
+        await ScreenshotAsync(page, device, "hvem-spiller");
+        await page.GetByTestId("player").Filter(new() { HasText = "Ida" }).ClickAsync();
+
+        await page.WaitForURLAsync(fx.BaseUrl + "/", new() { WaitUntil = WaitUntilState.Commit });
         await Assertions.Expect(page.GetByTestId("active-profile")).ToContainTextAsync("Ida");
         await AssertNoHorizontalScrollAsync(page);
         await ScreenshotAsync(page, device, "forside-logget-ind");
@@ -73,7 +86,7 @@ public partial class LoginFlowTests(BrowserFixture fx) : IClassFixture<BrowserFi
         await page.GotoAsync(fx.BaseUrl + "/log-ind");
         await page.GetByLabel("Mobilnummer").FillAsync("41000003");
         await page.GetByRole(AriaRole.Button, new() { Name = "Send kode" }).ClickAsync();
-        await page.WaitForURLAsync("**/log-ind/kode");
+        await page.WaitForURLAsync("**/log-ind/kode", new() { WaitUntil = WaitUntilState.Commit });
 
         var code = CodeRegex().Match(fx.Sms.LastTo("+4541000003")!.Text).Value;
         await page.GetByLabel("Kode fra SMS").FillAsync(code == "000000" ? "111111" : "000000");

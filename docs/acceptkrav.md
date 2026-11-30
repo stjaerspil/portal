@@ -40,3 +40,10 @@
 - [x] Oprydning: koder efter 1 døgn, SMS-log efter 90 dage, gamle sessioner efter 30 dage.
 - [x] Rigtig SMS-gateway nægtes i Development.
 - [x] Browsertest af hele login-flowet i iPhone- og iPad-størrelse med falsk SMS.
+
+## PR 4: Tydelige profiler for voksen og børn
+
+- [x] Første profil er tydeligt den voksnes egen ("Din egen profil", "Dit fornavn eller kaldenavn").
+- [x] Ny side "Tilføj et barn" med "Barnets fornavn eller kaldenavn", "Barnets figur", "Barnets navn må vises"; kan springes over.
+- [x] "Hvem spiller?": vælg profil på enheden uden nyt login (huskes 6 måneder). Kun egne profiler kan vælges.
+- [x] Højst 10 børneprofiler pr. konto.

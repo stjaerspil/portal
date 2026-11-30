@@ -1,20 +1,15 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Stjaerspil.Portal.Application.Accounts;
-using Stjaerspil.Portal.Domain.Accounts;
 using Stjaerspil.Portal.Web.Auth;
 
 namespace Stjaerspil.Portal.Web.Pages.Profil;
 
+/// <summary>Den voksnes egen profil, som oprettes ved første login.</summary>
 [Authorize]
-public sealed class NyModel(ProfileService profiles, PortalCookies cookies) : PageModel
+public sealed class NyModel(ProfileService profiles, PortalCookies cookies) : ProfileFormModel
 {
-    [BindProperty] public string? FirstName { get; set; }
-    [BindProperty] public string? Avatar { get; set; }
-    [BindProperty] public int? BirthYear { get; set; }
-    [BindProperty] public bool NameMayBeShown { get; set; }
-    public string? Error { get; private set; }
+    public override bool IsChild => false;
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
@@ -25,17 +20,13 @@ public sealed class NyModel(ProfileService profiles, PortalCookies cookies) : Pa
 
     public async Task<IActionResult> OnPostAsync(CancellationToken ct)
     {
+        if (!Validate()) return Page();
         var accountId = User.GetAccountId()!.Value;
-        var name = FirstName?.Trim() ?? "";
-        if (name.Length is 0 or > Profile.MaxNameLength) Error = "Skriv et navn.";
-        else if (!Avatars.IsValid(Avatar)) Error = "Vælg en figur.";
-        if (Error is not null) return Page();
-
         try
         {
-            var profile = await profiles.CreateOwnProfileAsync(accountId, name, Avatar!, BirthYear, NameMayBeShown, ct);
+            var profile = await profiles.CreateOwnProfileAsync(accountId, FirstName!.Trim(), Avatar!, BirthYear, NameMayBeShown, ct);
             cookies.SetActiveProfile(Response, accountId, profile.Id);
-            return Redirect("/");
+            return Redirect("/profil/barn?foerste=1");
         }
         catch (ArgumentException)
         {

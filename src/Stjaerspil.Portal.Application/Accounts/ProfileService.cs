@@ -36,4 +36,33 @@ public sealed class ProfileService(IPortalDbContext db, TimeProvider clock)
             return await db.Profiles.FirstAsync(p => p.AccountId == accountId && p.IsOwner, ct);
         }
     }
+
+    public const int MaxChildren = 10;
+
+    /// <summary>Tilføjer en børneprofil. Kræver at kontoen har sin egen profil.</summary>
+    /// <remarks>Kontorækken låses (FOR UPDATE), så samtidige indsendelser ikke kan komme over grænsen.</remarks>
+    public async Task<AddChildResult> AddChildProfileAsync(
+        Guid accountId, string firstName, string avatar, int? birthYear, bool nameMayBeShown, CancellationToken ct)
+    {
+        var strategy = db.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async () =>
+        {
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            await db.Database.ExecuteSqlAsync($"SELECT 1 FROM accounts WHERE \"Id\" = {accountId} FOR UPDATE", ct);
+            var account = await db.Accounts.Include(a => a.Profiles).FirstAsync(a => a.Id == accountId, ct);
+            if (account.OwnProfile is null)
+                return new AddChildResult(AddChildStatus.NoOwnProfile, null);
+            if (account.Profiles.Count(p => !p.IsOwner) >= MaxChildren)
+                return new AddChildResult(AddChildStatus.LimitReached, null);
+
+            var profile = account.AddProfile(firstName, avatar, birthYear, nameMayBeShown, clock.GetUtcNow());
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+            return new AddChildResult(AddChildStatus.Added, profile);
+        });
+    }
 }
+
+public enum AddChildStatus { Added, NoOwnProfile, LimitReached }
+
+public sealed record AddChildResult(AddChildStatus Status, Profile? Profile);
