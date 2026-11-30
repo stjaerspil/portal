@@ -23,7 +23,13 @@ builder.Services.AddSingleton<FrontPageGames>();
 builder.Services.AddRazorPages();
 // Skriv æ, ø og å direkte i HTML i stedet for &#xE6; osv.
 builder.Services.Configure<WebEncoderOptions>(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
-builder.Services.AddHsts(o => o.MaxAge = TimeSpan.FromDays(365));
+builder.Services.AddHsts(o =>
+{
+    o.MaxAge = TimeSpan.FromDays(365);
+    o.IncludeSubDomains = true; // spillene og login-cookien deler *.stjaerspillet.dk
+});
+// Ingen formular har brug for mere; API'et har sit eget, lavere loft (600 KB).
+builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 1024 * 1024);
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
     // Coolify (Traefik) terminerer TLS foran containeren, og containeren kan kun nås gennem den.

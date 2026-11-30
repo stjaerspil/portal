@@ -20,6 +20,7 @@ internal sealed class ContentConfiguration : IEntityTypeConfiguration<ContentIte
         b.Property(c => c.PreviewType).HasMaxLength(32);
         b.Property(c => c.Status).HasConversion<string>().HasMaxLength(16);
         b.Property(c => c.ReviewNote).HasMaxLength(ContentItem.MaxNoteLength);
+        b.Property(c => c.ApprovedCreatorName).HasMaxLength(Domain.Accounts.Profile.MaxNameLength);
 
         b.HasIndex(c => new { c.Game, c.Type, c.Status });
         b.HasIndex(c => c.ProfileId);

@@ -69,6 +69,15 @@ public partial class GameLoginTests(SubdomainFixture fx) : IClassFixture<Subdoma
         await page.WaitForURLAsync("**/profil/vaelg?**", new() { WaitUntil = WaitUntilState.Commit });
         await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = "Tilbage til spillet" })).ToBeVisibleAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Martin, Bjørn, voksen" }).ClickAsync();
+
+        // Fra barn til voksen: voksen-spørgsmål (regnestykke) først.
+        await page.WaitForURLAsync("**/profil/voksen?**", new() { WaitUntil = WaitUntilState.Commit });
+        var question = await page.Locator("label[for=answer]").TextContentAsync();
+        var numbers = Regex.Matches(question!, "[0-9]+").Select(m => int.Parse(m.Value)).ToArray();
+        await AssertNoHorizontalScrollAsync(page);
+        await ScreenshotAsync(page, device, "voksen-spoergsmaal");
+        await page.GetByLabel(question!).FillAsync((numbers[0] * numbers[1]).ToString());
+        await page.GetByRole(AriaRole.Button, new() { Name = "Fortsæt" }).ClickAsync();
         await page.WaitForURLAsync(fx.GameUrl + "/", new() { WaitUntil = WaitUntilState.Commit });
         await Assertions.Expect(page.Locator("#name")).ToHaveTextAsync("Martin");
         await Assertions.Expect(page.Locator("#status")).ToHaveTextAsync("Den voksne spiller.");

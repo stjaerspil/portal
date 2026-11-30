@@ -42,7 +42,6 @@ dotnet run tools/license-check.cs   # efter restore; afviser pakker der ikke er 
 | `ConnectionStrings__Portal` eller `DATABASE_URL` | PostgreSQL-forbindelse (Npgsql-format eller `postgres://`-URL, fx Coolifys interne URL) |
 | `Portal__CanonicalHost` | Kanonisk værtsnavn (standard `stjaerspillet.dk`) |
 | `Portal__RedirectHosts__0..n` | Værter der omdirigeres dertil (standard www.stjaerspillet.dk, stjaerspil.dk, www.stjaerspil.dk) |
-
 | `Portal__CookieDomain` | Cookie-domæne for login (standard `.stjaerspillet.dk`) |
 | `Portal__GameDomain` | Spil ligger på `https://<navn>.<GameDomain>` (standard `stjaerspillet.dk`). Kun dem må kalde spil-API'et |
 | `FrontPage__Games__0..n__Place` / `__Name` / `__Url` | Spil på forsidens kort. `Place` er et af: `skolen`, `boernehaven`, `hallen`, `tavernaen`, `soeen`, `kirken`, `brugsen`, `bakkegaarden`, `legepladsen`. `Url` er `https://<navn>.stjaerspillet.dk/…` eller en lokal sti |
@@ -51,6 +50,8 @@ dotnet run tools/license-check.cs   # efter restore; afviser pakker der ikke er 
 | `Sms__Provider` | `Fake` (standard, sender intet) eller `Inmobile` |
 | `Inmobile__ApiKey` | Inmobile API-nøgle (kun i Coolify) |
 | `Login__AdminPhones__0..n` | Mobilnumre med admin-rolle |
+| `Login__MaxSmsPerDay` | Samlet SMS-loft pr. døgn (standard 200; admin-numre er undtaget) |
+| `Login__MaxSmsPerPhonePerDay` | Højst så mange kode-SMS pr. nummer pr. døgn (standard 10, admin undtaget) |
 | `Login__SmsOnlyToAdmins` | `true` (standard): kun admin-numre får SMS. Sæt `false` for at åbne login for alle |
 
 Hemmeligheder ligger kun i Coolify, aldrig i repoet.

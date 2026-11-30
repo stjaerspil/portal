@@ -11,6 +11,7 @@ namespace Stjaerspil.Portal.Web.Pages.Slet;
 
 /// <summary>Trin 1 af sletning: vis hvad der slettes, og send en kode på SMS til den voksnes nummer.</summary>
 [Authorize]
+[AdultOnly]
 [EnableRateLimiting(AuthSetup.DeleteRateLimit)]
 public sealed class IndexModel(AccountService accounts, LoginService login, PortalCookies cookies) : PageModel
 {

@@ -56,6 +56,12 @@ public sealed partial class ContentItem
     public DateTimeOffset UpdatedAt { get; private set; }
     public DateTimeOffset? ReviewedAt { get; private set; }
 
+    /// <summary>
+    /// Skaberens navn som admin så det ved godkendelsen (kun hvis navnet måtte vises). Andre spillere ser kun dette,
+    /// så et senere omdøbt navn ikke når ud til børnene uden godkendelse.
+    /// </summary>
+    public string? ApprovedCreatorName { get; private set; }
+
     /// <summary>Ny udgave fra skaberen: skal godkendes igen.</summary>
     public void Change(string title, string data, ContentPreview? preview, DateTimeOffset now)
     {
@@ -75,9 +81,14 @@ public sealed partial class ContentItem
         Status = ContentStatus.Pending;
         ReviewNote = null;
         ReviewedAt = null;
+        ApprovedCreatorName = null;
     }
 
-    public void Approve(DateTimeOffset now) => Review(ContentStatus.Approved, null, now);
+    public void Approve(DateTimeOffset now, string? shownCreatorName = null)
+    {
+        Review(ContentStatus.Approved, null, now);
+        ApprovedCreatorName = string.IsNullOrWhiteSpace(shownCreatorName) ? null : shownCreatorName.Trim();
+    }
     public void Reject(string? note, DateTimeOffset now) => Review(ContentStatus.Rejected, note, now);
     public void Hide(string? note, DateTimeOffset now) => Review(ContentStatus.Hidden, note, now);
 

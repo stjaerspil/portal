@@ -91,7 +91,7 @@
 - [x] SMS-forbrug seneste døgn mod loftet og 30 dage, fordelt på slags og status. Ingen mobilnumre.
 - [x] Browsertest: barn gemmer stjerne i spillet → admin godkender på telefon og iPad → spillet viser den godkendt.
 
-## PR 9: Forsidens kort over Stjær
+## PR 11: Forsidens kort over Stjær
 
 - [x] Forsiden er et isometrisk kort over Stjær, der fylder hele skærmen, tegnet som SVG i browseren (ingen npm, intet byggetrin, ingen eksterne filer).
 - [x] Overskriften "Stjær Spillet" står i en bue over kortet og er stadig sidens `h1`.
@@ -104,3 +104,14 @@
 - [x] Respekterer "reducer bevægelse": ingen vrikken, blink eller kørsel.
 - [x] Smal skærm: kortet kan trækkes til siden. Siden kan ikke rulle.
 - [x] Browsertest i iPhone- og iPad-størrelse (stående og liggende): alle steder, tryk på sted uden og med spil, køretøjer kører, ingen konsolfejl.
+## PR 9: Sikkerhedsgennemgang og finpudsning
+
+- [x] Voksen-sider (Min side, ret/tilføj/slet profiler, sletning, admin) kræver den voksnes egen profil. Et barn sendes til "Hvem spiller?".
+- [x] Skift fra et barn til den voksne kræver et voksen-spørgsmål (regnestykke, svaret ligger krypteret og gælder 5 min). Børn på 7-8 kan ikke læse/regne det.
+- [x] Andre spillere ser kun skaberens navn, som det var, da admin godkendte (og kun hvis det stadig må vises). Omdøbning når ikke ud til andre uden ny godkendelse. Admin-køen viser, om navnet vises for andre.
+- [x] Forkerte koder låser kun nummeret fra samme IP (en fremmed kan ikke låse ejeren ude). Højst 10 sendte login-SMS pr. nummer pr. døgn (mod SMS-bombning; admin undtaget) og højst 30 forkerte koder pr. nummer fra alle IP'er.
+- [x] Admin-numre er undtaget det samlede SMS-loft, så admin altid kan logge ind.
+- [x] "Log ud på alle enheder" på Min side.
+- [x] HSTS med includeSubDomains (portal og testspil). Højst 1 MB pr. forespørgsel.
+- [x] Et barn, der vælger sig selv fra "Hvem spiller?", sendes til forsiden eller spillet (aldrig tilbage til en voksen-side). "Tilføj et barn" vises kun for den voksne.
+- [x] Admin godkender det navn, der stod i køen: er det ændret siden, afvises godkendelsen. Allerede godkendt indhold får skaberens navn med (migration).

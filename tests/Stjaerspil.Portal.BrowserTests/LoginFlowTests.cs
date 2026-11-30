@@ -59,7 +59,20 @@ public partial class LoginFlowTests(BrowserFixture fx) : IClassFixture<BrowserFi
         await ScreenshotAsync(page, device, "forside-logget-ind");
 
         // Min side: slet Ida med kode fra SMS.
+        // Ida spiller, så Min side kræver først skift til den voksne + voksen-spørgsmål.
         await page.GetByRole(AriaRole.Link, new() { Name = "Min side" }).ClickAsync();
+        await page.WaitForURLAsync("**/profil/vaelg?tilbage=%2Fmin-side", new() { WaitUntil = WaitUntilState.Commit });
+        await page.GetByRole(AriaRole.Button, new() { Name = "Martin, Bjørn, voksen" }).ClickAsync();
+        await page.WaitForURLAsync("**/profil/voksen?**", new() { WaitUntil = WaitUntilState.Commit });
+        var question = (await page.Locator("label[for=answer]").TextContentAsync())!;
+        await page.GetByLabel(question).FillAsync("1");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Fortsæt" }).ClickAsync();
+        await Assertions.Expect(page.GetByTestId("error")).ToHaveTextAsync("Forkert svar. Prøv igen.");
+        question = (await page.Locator("label[for=answer]").TextContentAsync())!;
+        var n = Regex.Matches(question, "[0-9]+").Select(m => int.Parse(m.Value)).ToArray();
+        await page.GetByLabel(question).FillAsync((n[0] * n[1]).ToString());
+        await page.GetByRole(AriaRole.Button, new() { Name = "Fortsæt" }).ClickAsync();
+        await page.WaitForURLAsync("**/min-side", new() { WaitUntil = WaitUntilState.Commit });
         await Assertions.Expect(page.GetByTestId("profile-row")).ToHaveCountAsync(2);
         await AssertNoHorizontalScrollAsync(page);
         await ScreenshotAsync(page, device, "min-side");

@@ -11,7 +11,12 @@ namespace Stjaerspil.Portal.Application.Admin;
 
 public sealed record QueueItem(
     Guid Id, string Game, string Type, string Title, ContentStatus Status, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
-    bool HasPreview, int DataBytes, string? CreatorName, string? CreatorAvatar, bool? CreatorIsAdult, string? ReviewNote);
+    bool HasPreview, int DataBytes, string? CreatorName, string? CreatorAvatar, bool? CreatorIsAdult, string? ReviewNote,
+    bool CreatorNameShown = false)
+{
+    /// <summary>Navnet andre spillere vil se, hvis det godkendes.</summary>
+    public string? ShownName => CreatorNameShown ? CreatorName : null;
+}
 
 public sealed record AccountRow(
     Guid Id, string MaskedPhone, DateTimeOffset CreatedAt, DateTimeOffset? LastLoginAt, bool IsBlocked, bool IsAdmin,
@@ -39,7 +44,7 @@ public sealed partial class AdminService(
                       from p in creators.DefaultIfEmpty()
                       select new QueueItem(c.Id, c.Game, c.Type, c.Title, c.Status, c.CreatedAt, c.UpdatedAt,
                           c.Preview != null, c.Data.Length, p == null ? null : p.FirstName, p == null ? null : p.Avatar,
-                          p == null ? null : p.IsOwner, c.ReviewNote))
+                          p == null ? null : p.IsOwner, c.ReviewNote, p != null && p.NameMayBeShown))
             .ToListAsync(ct);
     }
 
@@ -60,7 +65,7 @@ public sealed partial class AdminService(
          from p in creators.DefaultIfEmpty()
          select new QueueItem(c.Id, c.Game, c.Type, c.Title, c.Status, c.CreatedAt, c.UpdatedAt,
              c.Preview != null, c.Data.Length, p == null ? null : p.FirstName, p == null ? null : p.Avatar,
-             p == null ? null : p.IsOwner, c.ReviewNote))
+             p == null ? null : p.IsOwner, c.ReviewNote, p != null && p.NameMayBeShown))
         .FirstOrDefaultAsync(ct);
 
     public async Task<(string ContentType, byte[] Bytes)?> GetPreviewAsync(Guid id, CancellationToken ct)
@@ -74,7 +79,9 @@ public sealed partial class AdminService(
     /// Godkend, afvis eller skjul. Kun hvis indholdet ikke er ændret siden admin så det (UpdatedAt),
     /// så en ny udgave ikke bliver godkendt uset.
     /// </summary>
-    public async Task<ReviewResult> ReviewAsync(Guid id, long seenVersion, ReviewAction action, string? note, CancellationToken ct)
+    /// <param name="seenName">Det navn (der vises for andre), som admin så i køen. Er det ændret siden, godkendes intet.</param>
+    public async Task<ReviewResult> ReviewAsync(Guid id, long seenVersion, ReviewAction action, string? note, CancellationToken ct,
+        string? seenName = null)
     {
         var strategy = db.Database.CreateExecutionStrategy();
         var result = await strategy.ExecuteAsync(async () =>
@@ -91,7 +98,14 @@ public sealed partial class AdminService(
             var now = clock.GetUtcNow();
             switch (action)
             {
-                case ReviewAction.Approve: item.Approve(now); break;
+                case ReviewAction.Approve:
+                    // Navnet, som admin ser i køen lige nu, er det andre spillere får at se.
+                    var shown = await db.Profiles.Where(p => p.Id == item.ProfileId && p.NameMayBeShown)
+                        .Select(p => p.FirstName).FirstOrDefaultAsync(ct);
+                    if (!string.Equals(shown, string.IsNullOrEmpty(seenName) ? null : seenName, StringComparison.Ordinal))
+                        return ReviewResult.Changed;
+                    item.Approve(now, shown);
+                    break;
                 case ReviewAction.Reject: item.Reject(note, now); break;
                 default: item.Hide(note, now); break;
             }

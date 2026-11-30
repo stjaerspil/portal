@@ -147,8 +147,11 @@ public partial class ProfileTests(PortalFactory factory) : IClassFixture<PortalF
         var code = CodeRegex().Match(factory.Sms.LastTo("+45" + phone)!.Text).Value;
         await client.PostFormAsync("/log-ind/kode", new Dictionary<string, string> { ["Code"] = code }, Ct);
 
+        // Først "Hvem spiller?", som sender videre til den voksnes egen profil.
         var response = await client.GetAsync("/profil/barn", Ct);
-        Assert.Equal("/profil/ny", response.Headers.Location?.ToString());
+        Assert.Equal("/profil/vaelg?tilbage=%2Fprofil%2Fbarn", response.Headers.Location?.ToString());
+        var next = await client.GetAsync(response.Headers.Location, Ct);
+        Assert.StartsWith("/profil/ny", next.Headers.Location?.ToString());
     }
 
     [Fact]

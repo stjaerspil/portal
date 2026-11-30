@@ -92,6 +92,7 @@ await Stjaer.slet(bane.id);                                    // kun egne
 - Hvert spil ser kun sit eget indhold (spillet afgøres af subdomænet).
 - `status`: `pending` (venter), `approved` (godkendt), `rejected` (ikke godkendt), `hidden` (skjult af admin).
 - `creator` er `null`, hvis kontoen er slettet: godkendte ting bliver liggende uden navn.
+- `creator.name` på andres ting er navnet, som admin så ved godkendelsen (kun hvis det må vises). Omdøber spilleren sig, ser andre det gamle navn, indtil tingen godkendes igen.
 - `previewUrl` kan bruges direkte i `<img src>`. Tilføj `https://stjaerspillet.dk` til `img-src` i spillets CSP.
 - Fejl kommer som `{ "fejl": "…" }` på dansk; `Stjaer`-hjælperen kaster en `Error` med den tekst.
 - Den voksne kan se og trække børnenes ting tilbage på Min side.

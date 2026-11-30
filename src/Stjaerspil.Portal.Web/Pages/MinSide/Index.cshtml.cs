@@ -10,6 +10,7 @@ namespace Stjaerspil.Portal.Web.Pages.MinSide;
 
 /// <summary>Den voksnes side: mobilnummer (skjult), nyheder til/fra, profiler (ret/slet) og sletning af konto.</summary>
 [Authorize]
+[AdultOnly]
 public sealed class IndexModel(AccountService accounts, ContentService content) : PageModel
 {
     public string MaskedPhone { get; private set; } = "";

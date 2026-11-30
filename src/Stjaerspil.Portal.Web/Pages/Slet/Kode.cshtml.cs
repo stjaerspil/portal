@@ -11,6 +11,7 @@ namespace Stjaerspil.Portal.Web.Pages.Slet;
 
 /// <summary>Trin 2 af sletning: den rigtige kode fra SMS'en sletter børneprofilen eller hele kontoen.</summary>
 [Authorize]
+[AdultOnly]
 [EnableRateLimiting(AuthSetup.DeleteRateLimit)]
 public sealed class KodeModel(
     LoginService login, AccountService accounts, ProfileService profiles, PortalCookies cookies) : PageModel

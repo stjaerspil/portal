@@ -273,6 +273,60 @@ public partial class MinSideTests(PortalFactory factory) : IClassFixture<PortalF
     [GeneratedRegex("name=\"Target\" value=\"([^\"]+)\"")]
     private static partial Regex TargetRegex();
 
+    [Fact]
+    public async Task Child_profile_cannot_open_adult_pages_or_switch_to_adult_without_the_adult_check()
+    {
+        var phone = NewPhone();
+        var client = await SignUpAsync(phone, "Ida");
+        var (_, ids) = await IdsAsync(phone);
+        await client.PostFormAsync("/profil/vaelg", new Dictionary<string, string> { ["profileId"] = ids["Ida"].ToString() }, Ct);
+
+        foreach (var path in new[] { "/min-side", $"/profil/ret/{ids["Ida"]}", "/profil/barn", "/slet?konto=1" })
+        {
+            var res = await client.GetAsync(path, Ct);
+            Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+            Assert.StartsWith("/profil/vaelg?tilbage=", res.Headers.Location!.ToString());
+        }
+
+        // Barnet vælger sig selv igen: til forsiden, ikke tilbage til Min side.
+        var self = await client.PostFormAsync("/profil/vaelg", new Dictionary<string, string> { ["profileId"] = ids["Ida"].ToString(), ["tilbage"] = "/min-side" }, Ct);
+        Assert.Equal("/", self.Headers.Location!.ToString());
+        Assert.DoesNotContain("Tilføj et barn", await client.GetStringAsync("/profil/vaelg?tilbage=%2Fmin-side", Ct));
+
+        // Skift til den voksne kræver voksen-spørgsmålet.
+        var pick = await client.PostFormAsync("/profil/vaelg", new Dictionary<string, string> { ["profileId"] = ids["Martin"].ToString(), ["tilbage"] = "/min-side" }, Ct);
+        Assert.StartsWith("/profil/voksen", pick.Headers.Location!.ToString());
+        Assert.Equal(HttpStatusCode.Redirect, (await client.GetAsync("/min-side", Ct)).StatusCode);
+
+        var html = await client.GetStringAsync("/profil/voksen?tilbage=%2Fmin-side", Ct);
+        var numbers = Regex.Matches(Regex.Match(html, "Hvad er ([0-9]+) gange ([0-9]+)").Value, "[0-9]+").Select(m => int.Parse(m.Value)).ToArray();
+        var token = Regex.Match(html, "name=\"token\" value=\"([^\"]+)\"").Groups[1].Value;
+
+        var wrong = await client.PostFormAsync("/profil/voksen", new Dictionary<string, string> { ["token"] = token, ["answer"] = "1" }, Ct);
+        Assert.Equal(HttpStatusCode.OK, wrong.StatusCode);
+        Assert.Contains("Forkert svar", await wrong.Content.ReadAsStringAsync(Ct));
+
+        var right = await client.PostFormAsync("/profil/voksen?tilbage=%2Fmin-side",
+            new Dictionary<string, string> { ["token"] = token, ["answer"] = (numbers[0] * numbers[1]).ToString(), ["tilbage"] = "/min-side" }, Ct);
+        Assert.Equal("/min-side", right.Headers.Location!.ToString());
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/min-side", Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Log_out_everywhere_ends_all_sessions()
+    {
+        var phone = NewPhone();
+        var first = await SignUpAsync(phone);
+        var second = factory.CreateBrowser();
+        await second.PostFormAsync("/log-ind", new Dictionary<string, string> { ["Phone"] = phone }, Ct);
+        await second.PostFormAsync("/log-ind/kode", new Dictionary<string, string> { ["Code"] = LastCode(phone) }, Ct);
+        Assert.Equal(HttpStatusCode.OK, (await second.GetAsync("/min-side", Ct)).StatusCode);
+
+        await first.PostFormAsync("/min-side", new Dictionary<string, string>(), Ct, "/log-ud?handler=Alle");
+        Assert.Equal(HttpStatusCode.Redirect, (await second.GetAsync("/min-side", Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, (await first.GetAsync("/min-side", Ct)).StatusCode);
+    }
+
     [GeneratedRegex("[0-9]{6}")]
     private static partial Regex CodeRegex();
 }

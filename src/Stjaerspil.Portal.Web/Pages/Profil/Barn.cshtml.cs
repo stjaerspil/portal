@@ -7,6 +7,7 @@ namespace Stjaerspil.Portal.Web.Pages.Profil;
 
 /// <summary>Den voksne tilføjer en børneprofil.</summary>
 [Authorize]
+[AdultOnly]
 public sealed class BarnModel(ProfileService profiles) : ProfileFormModel
 {
     public override bool IsChild => true;

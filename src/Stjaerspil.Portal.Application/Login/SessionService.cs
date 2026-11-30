@@ -36,4 +36,8 @@ public sealed class SessionService(IPortalDbContext db, IOptions<LoginOptions> o
         session.Revoke(clock.GetUtcNow());
         await db.SaveChangesAsync(ct);
     }
+
+    /// <summary>Log ud på alle enheder (fx hvis en telefon er mistet).</summary>
+    public Task RevokeAllAsync(Guid accountId, CancellationToken ct) =>
+        db.LoginSessions.Where(s => s.AccountId == accountId).ExecuteDeleteAsync(ct);
 }
