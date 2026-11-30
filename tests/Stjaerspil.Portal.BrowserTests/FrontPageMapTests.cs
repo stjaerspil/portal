@@ -51,19 +51,25 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
         await using var _ = context;
 
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Stjær Spillet" })).ToBeVisibleAsync();
-        await Assertions.Expect(page.Locator("#kort .bld")).ToHaveCountAsync(9);
+        await Assertions.Expect(page.Locator("#kort .bld")).ToHaveCountAsync(10);
         await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = "Log ind" })).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = "Privatliv" })).ToBeVisibleAsync();
         // Spillet fra konfigurationen er et link på kortet; de andre steder er knapper.
         await Assertions.Expect(page.Locator(".bld[data-id=hallen]")).ToHaveAttributeAsync("role", "link");
         await Assertions.Expect(page.Locator(".bld[data-id=hallen]")).ToHaveAttributeAsync("aria-label", "Testspil");
         await Assertions.Expect(page.Locator(".bld[data-id=kirken]")).ToHaveAttributeAsync("role", "button");
+        await Assertions.Expect(page.Locator(".bld[data-id=borgen]")).ToHaveAttributeAsync("aria-label", "Borgen");
         await Assertions.Expect(page.Locator("#kort .mark")).ToHaveCountAsync(1);
         // Kortet fylder skærmen, og siden kan ikke rulle.
         Assert.True(await page.EvaluateAsync<bool>("() => { const r = document.getElementById('kort').getBoundingClientRect(); return r.width === innerWidth && r.height === innerHeight && document.documentElement.scrollHeight <= innerHeight; }"));
 
         // Et sted uden spil hopper bare.
         await TapAsync(page, "kirken");
+        await Assertions.Expect(page.Locator("#kort .bub")).ToHaveCountAsync(1);
+        Assert.EndsWith("/", page.Url);
+        // Borgen bag Børnehaven og Skolen kan også rammes (den står tæt på de andre bygninger).
+        await Assertions.Expect(page.Locator("#kort .bub")).ToHaveCountAsync(0);
+        await TapAsync(page, "borgen");
         await Assertions.Expect(page.Locator("#kort .bub")).ToHaveCountAsync(1);
         Assert.EndsWith("/", page.Url);
 

@@ -115,3 +115,9 @@
 - [x] HSTS med includeSubDomains (portal og testspil). Højst 1 MB pr. forespørgsel.
 - [x] Et barn, der vælger sig selv fra "Hvem spiller?", sendes til forsiden eller spillet (aldrig tilbage til en voksen-side). "Tilføj et barn" vises kun for den voksne.
 - [x] Admin godkender det navn, der stod i køen: er det ændret siden, afvises godkendelsen. Allerede godkendt indhold får skaberens navn med (migration).
+
+## PR 12: Borgen på kortet
+
+- [x] En mini-borg (en tredjedel så stor som husene, så den ikke forveksles med byens bygninger) med fire tårne, port og flag står øverst på kortet bag Børnehaven og Skolen (mellem træerne). Stedet hedder `borgen` og kan trykkes som de andre.
+- [x] Med `FrontPage__Games__N__Place=borgen` får borgen det hoppende mærke og åbner spillet (Borgvogterne på `https://borg.stjaerspillet.dk/`).
+- [x] Browsertest på telefon og iPad: ti steder, og borgen kan rammes med et tryk.
