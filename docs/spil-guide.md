@@ -13,7 +13,7 @@ Spillet har ingen database, ingen login og ingen hemmeligheder.
    - Domæne: `https://bane.stjaerspillet.dk`. DNS har allerede `*.stjaerspillet.dk`, og Coolify laver certifikatet.
 3. Spillets navn skal være ét ord med små bogstaver, tal og bindestreg. `www` er reserveret.
 4. Sæt spillet på forsidens kort ved at give portalen tre miljøvariabler i Coolify og genstarte den (ingen kodeændring):
-   - `FrontPage__Games__0__Place=hallen` (et af `skolen`, `boernehaven`, `hallen`, `tavernaen`, `soeen`, `kirken`, `brugsen`, `bakkegaarden`, `legepladsen`)
+   - `FrontPage__Games__0__Place=hallen` (et af `skolen`, `boernehaven`, `hallen`, `tavernaen`, `soeen`, `kirken`, `brugsen`, `bakkegaarden`, `legepladsen`, `borgen`)
    - `FrontPage__Games__0__Name=Banespillet`
    - `FrontPage__Games__0__Url=https://bane.stjaerspillet.dk/`
 

@@ -13,6 +13,7 @@ const PLACES=[
   {id:'brugsen',   name:'Brugsen',     kind:'brugs',  iso:[15.2,8.9], col:'#d8232a', icon:'car'},
   {id:'bakkegaarden',   name:'Bakkegården', kind:'farm',   iso:[10.6,13.4],col:'#b5563c', icon:'star'},
   {id:'legepladsen',     name:'Legepladsen', kind:'play',   iso:[2.4,9.7],  col:'#3da9fc', icon:'ball'},
+  {id:'borgen',   name:'Borgen',      kind:'castle', iso:[1.15,-1.8],col:'#7d6bd6', icon:'tower'},
 ];
 const ROADS=[ // hovedveje som rektangler: [i0,j0,i1,j1]
   [0,11.7,NI,12.7],     // Vesterbro / Østerbro
@@ -35,6 +36,7 @@ const ICON={
   star:'<polygon points="0,-18 5,-6 18,-6 8,2 12,16 0,8 -12,16 -8,2 -18,-6 -5,-6" fill="#fff"/>',
   heart:'<path d="M0 14 C-22 0 -16 -18 0 -8 C16 -18 22 0 0 14Z" fill="#fff"/>',
   ball:'<circle r="15" fill="#fff"/><path d="M-15 0 Q0 -10 15 0 M0 -15 Q-8 0 0 15" stroke="#888" stroke-width="3" fill="none"/>',
+  tower:'<path d="M-13 16 V-16 H-7 V-9 H-3 V-16 H3 V-9 H7 V-16 H13 V16Z" fill="#fff"/><path d="M-4 16 V6 A4 4 0 0 1 4 6 V16Z" fill="#888"/>',
   car:'<rect x="-18" y="-6" width="36" height="14" rx="4" fill="#fff"/><path d="M-10 -6 L-6 -15 H8 L12 -6Z" fill="#fff"/><circle cx="-9" cy="9" r="5" fill="#333"/><circle cx="9" cy="9" r="5" fill="#333"/>',
 };
 const bubble=(g,x,y)=>`<g transform="translate(${f(x)},${f(y)})"><g class="bub"><circle r="30" fill="${g.col}" stroke="#fff" stroke-width="5"/>${ICON[g.icon]}</g></g>`;
@@ -153,6 +155,21 @@ function building(g,n){
     for(let k=0;k<3;k++)s+=wL(i,j,1,1.05+k*.42,.3,.22,.3,dk);
     s+=box(i,j+1,.9,1.8,.9,br)+gableJ(i,j+1,.9,1.8,.9,.7,tl,br)+wL(i,j+1,1.8,.3,.25,.3,.35,dk);
     top=P(i+w/2,j+d/2,2.9);h=1.8;
+  }else if(g.kind==='castle'){w=1.9;d=1.5;h=2.6;const st='#c9c6bd',dk='#8f8b82',rf='#7d6bd6',t=.55,wh=.75;
+    // tinder: små klodser langs en mur (ad i eller j)
+    const cren=(a,b,len,ax,z)=>{let o='';for(let k=0;k<len-.01;k+=.3)o+=ax?box(a,b+k,.14,.15,.13,st,z):box(a+k,b,.15,.14,.13,st,z);return o};
+    const tower=(a,b,th)=>box(a,b,t,t,th,st)+box(a-.06,b-.06,t+.12,t+.12,.12,shade(st,-.12),th)+pyr(a-.08,b-.08,t+.16,t+.16,th+.12,.75,rf)+wL(a,b,t,.2,th-.45,.14,.26,'#4a4f5a');
+    s=flat(i-.15,j-.15,i+w+.15,j+d+.15,'#79c257')+tower(i,j,1.35)+
+      box(i+t,j+.12,w-2*t,.2,wh,st)+cren(i+t,j+.15,w-2*t,0,wh)+box(i+.12,j+t,.2,d-2*t,wh,st)+
+      tower(i+w-t,j,1.35)+tower(i,j+d-t,1.35)+flat(i+.3,j+.3,i+w-.3,j+d-.3,dk)+
+      box(i+.6,j+.4,.7,.65,1.55,shade(st,.1))+box(i+.54,j+.34,.82,.77,.12,shade(st,-.12),1.55)+pyr(i+.5,j+.3,.9,.85,1.67,.8,'#d8473b')+wL(i+.6,j+.4,.65,.26,1,.18,.3,'#4a4f5a')+wR(i+.6,j+.4,.7,.24,1,.18,.3,'#3f434c')+
+      box(i+w-.32,j+t,.2,d-2*t,wh,st)+cren(i+w-.29,j+t,d-2*t,1,wh)+
+      box(i+t,j+d-.32,w-2*t,.2,wh,st)+cren(i+t,j+d-.29,w-2*t,0,wh)+
+      wL(i+t,j+d-.32,.2,.2,0,.4,.5,'#6b4a2f')+wL(i+t,j+d-.32,.2,.38,0,.04,.5,'#4a3326')+
+      tower(i+w-t,j+d-t,1.35);
+    const [fx,fy]=P(i+.95,j+.725,2.47);
+    s+=`<line x1="${f(fx)}" y1="${f(fy)}" x2="${f(fx)}" y2="${f(fy-26)}" stroke="#5a3a24" stroke-width="3" stroke-linecap="round"/><polygon points="${f(fx)},${f(fy-26)} ${f(fx+20)},${f(fy-20)} ${f(fx)},${f(fy-13)}" fill="#ffd23f"/>`;
+    top=P(i+.95,j+.725,4.5);
   }else if(g.kind==='pit'){w=2.6;d=2.4;h=1;
     s=flat(i,j,i+w,j+d,'#dcc9a0')+flat(i+.3,j+.3,i+w-.3,j+d-.3,'#c6ae80')+flat(i+.65,j+.65,i+w-.65,j+d-.65,'#b0986a')+
       pyr(i+.25,j+.15,.9,.9,0,.6,'#cdbb98')+pyr(i+1.55,j+.3,.8,.8,0,.5,'#b9a37c')+
@@ -197,7 +214,7 @@ function scene(){
   const houses=[[12,-.4],[14.4,.4],[12.2,2.2],[15,2.6],[12.4,6.4],[14.8,6.6],[8.2,4.4],[8.6,7.8],[7.8,-1.7],[13.4,-1.8],
     [.8,13.4],[4.4,13.6],[5.2,15],[8.2,13.6],[8.6,15],[1.6,15],[15.6,13.6]].map(([i,j],k)=>[i,j,hc[k%4]]);
   houses.forEach(([i,j,c])=>obj.push({i,j,depth:i+j+1.1,svg:box(i,j,1.2,1,.9,c)+gable(i,j,1.2,1,.9,.6,'#7a4b2a',c)+wL(i,j,1,.35,.3,.4,.35,'#bfe9f7')}));
-  [[.5,-.5],[3,-.4],[9.2,-.4],[16.3,-.5],[16.2,4],[13.6,4.2],[16.3,6.6],[9.4,5.6],[6.8,8.6],[1.2,10.6],[6,13.4],[2.4,13.6],[9.4,14.4],[6.4,15.6],[16.2,15.4],[16.3,13.4],[11.8,8.6],[7.4,2.8],[17.3,2],[17.4,13.6],[2,-1.6],[16.6,-1.6]]
+  [[.3,-.2],[.3,-1.5],[3.7,-1.5],[9.2,-.4],[16.3,-.5],[16.2,4],[13.6,4.2],[16.3,6.6],[9.4,5.6],[6.8,8.6],[1.2,10.6],[6,13.4],[2.4,13.6],[9.4,14.4],[6.4,15.6],[16.2,15.4],[16.3,13.4],[11.8,8.6],[7.4,2.8],[17.3,2],[17.4,13.6],[16.6,-1.6]]
     .forEach(([i,j])=>obj.push({i,j,depth:i+j+.2,svg:tree(i,j)}));
   [[.6,4.6],[1.6,5],[.8,5.5],[2.6,5.4]].forEach(([i,j])=>obj.push({i,j,depth:i+j+.2,svg:fir(i,j,1)}));
   obj.sort((a,b)=>a.depth-b.depth);
