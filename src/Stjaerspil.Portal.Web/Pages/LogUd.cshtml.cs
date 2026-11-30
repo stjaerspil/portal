@@ -19,4 +19,14 @@ public sealed class LogUdModel(SessionService sessions, PortalCookies cookies) :
         cookies.ClearActiveProfile(Response);
         return Redirect("/");
     }
+
+    /// <summary>Log ud på alle enheder (fra Min side).</summary>
+    public async Task<IActionResult> OnPostAlleAsync(CancellationToken ct)
+    {
+        if (User.GetAccountId() is { } accountId)
+            await sessions.RevokeAllAsync(accountId, ct);
+        await HttpContext.SignOutAsync(PortalClaims.Scheme);
+        cookies.ClearActiveProfile(Response);
+        return Redirect("/");
+    }
 }

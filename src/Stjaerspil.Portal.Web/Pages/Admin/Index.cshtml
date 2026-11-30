@@ -26,6 +26,7 @@
                 <partial name="_AdminItem" model="item" />
                 <form method="post" asp-page-handler="Review" asp-route-id="@item.Id" class="admin-actions">
                     <input type="hidden" name="version" value="@AdminService.Version(item.UpdatedAt)" />
+                    <input type="hidden" name="name" value="@item.ShownName" />
                     <label class="small" for="note-@item.Id">Note til afvisning (valgfri)</label>
                     <input id="note-@item.Id" name="note" maxlength="200" class="input input-small" autocomplete="off" />
                     <div class="admin-buttons">

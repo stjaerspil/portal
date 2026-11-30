@@ -1,0 +1,18 @@
+@page "/profil/voksen"
+@model Stjaerspil.Portal.Web.Pages.Profil.VoksenModel
+@{
+    ViewData["Title"] = "Kun for voksne";
+}
+<h1 class="title title-small">Kun for voksne</h1>
+<form method="post" class="card stack">
+    <input type="hidden" name="token" value="@Model.Token" />
+    <input type="hidden" name="tilbage" value="@Model.ReturnUrl" />
+    <label for="answer">Hvad er @Model.A gange @Model.B?</label>
+    <input id="answer" name="answer" class="input" inputmode="numeric" pattern="[0-9]*" autocomplete="off" required />
+    @if (Model.Wrong)
+    {
+        <p class="error" role="alert" data-testid="error">Forkert svar. Prøv igen.</p>
+    }
+    <button type="submit" class="button">Fortsæt</button>
+</form>
+<p><a class="link" href="/profil/vaelg@(Model.ReturnUrl is { } r ? "?tilbage=" + Uri.EscapeDataString(r) : "")">← Hvem spiller?</a></p>
