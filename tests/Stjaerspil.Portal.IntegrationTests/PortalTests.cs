@@ -21,6 +21,32 @@ public class PortalTests(PortalFactory factory) : IClassFixture<PortalFactory>
         Assert.Contains("<title>Stjær Spillet</title>", html);
     }
 
+    [Theory]
+    [InlineData("/favicon.ico", "image/x-icon")]
+    [InlineData("/favicon.svg", "image/svg+xml")]
+    [InlineData("/apple-touch-icon.png", "image/png")]
+    [InlineData("/icon-192.png", "image/png")]
+    [InlineData("/icon-512.png", "image/png")]
+    [InlineData("/icon-maskable-512.png", "image/png")]
+    [InlineData("/site.webmanifest", "application/manifest+json")]
+    public async Task Icons_and_manifest_are_served(string path, string contentType)
+    {
+        var response = await factory.CreateClient().GetAsync(path, Ct);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(contentType, response.Content.Headers.ContentType?.MediaType);
+    }
+
+    [Fact]
+    public async Task Layout_links_favicons_and_manifest()
+    {
+        var html = await factory.CreateClient().GetStringAsync("/", Ct);
+
+        Assert.Contains("rel=\"apple-touch-icon\"", html);
+        Assert.Contains("rel=\"manifest\"", html);
+        Assert.Matches("rel=\"icon\" href=\"/favicon[^\"]*\\.ico\"", html);
+    }
+
     [Fact]
     public async Task Front_page_sends_security_headers()
     {
