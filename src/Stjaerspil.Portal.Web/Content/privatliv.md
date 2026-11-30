@@ -1,23 +1,21 @@
-# Privatliv på Stjær Spillet
+# Privatliv på stjaerspillet.dk
 
-> Udkast. Teksten bliver rettet til, før portalen åbner for alle.
-
-Stjær Spillet er gratis, og vi gemmer så lidt som muligt.
+Stjær Spillet er et gratis spilunivers målrettet børn i Stjær (postnummer 8464).
 
 ## Hvem står bag?
 
-{{NAVN}}, {{KONTAKT}}. Skriv hvis du har spørgsmål eller vil have dine data slettet.
+Aarhus IT ApS (CVR: 37978183). Skriv hvis du har spørgsmål.
 
 ## Hvad gemmer vi?
 
-- **Den voksnes mobilnummer.** Det bruges til login med pinkode. Hvis I siger ja, kan vi også sende en sjælden besked om nyt på Stjær Spillet.
+- **Mobilnummer.** Det bruges til login med pinkode. I kan acceptere at modtage besked med nyt om Stjær Spillet.
 - **Barnets fornavn eller kaldenavn.** Det vises kun for andre, hvis I har sagt ja til det.
-- **Den valgte figur** (profilbillede).
-- **Baner og andet, barnet laver.** Det bliver først synligt for andre, når vi har godkendt det.
+- **Den valgte figur** (avatar).
+- **Nye baner som barnet designer.** Det bliver først synligt for andre, når vi har godkendt det.
 
 - **Teknisk log over login.** Når der sendes en kode, gemmer vi nummer, tidspunkt og IP-adresse for at forhindre misbrug. Koden slettes efter et døgn og loggen efter 90 dage.
 
-Vi sælger og deler aldrig jeres oplysninger. Spillene får aldrig mobilnummeret.
+Vi sælger og deler aldrig jeres oplysninger. mobilnummeret kan ikke ses af andre spillere.
 
 ## Cookies
 
