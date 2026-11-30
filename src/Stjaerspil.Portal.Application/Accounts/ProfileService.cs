@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Stjaerspil.Portal.Application.Abstractions;
 using Stjaerspil.Portal.Domain.Accounts;
+using Stjaerspil.Portal.Domain.Content;
 
 namespace Stjaerspil.Portal.Application.Accounts;
 
@@ -73,9 +74,26 @@ public sealed class ProfileService(IPortalDbContext db, TimeProvider clock)
         return true;
     }
 
-    /// <summary>Sletter en børneprofil. Den voksnes egen profil slettes kun sammen med kontoen.</summary>
-    public async Task<bool> DeleteChildAsync(Guid accountId, Guid profileId, CancellationToken ct) =>
-        await db.Profiles.Where(p => p.AccountId == accountId && p.Id == profileId && !p.IsOwner).ExecuteDeleteAsync(ct) > 0;
+    /// <summary>
+    /// Sletter en børneprofil. Den voksnes egen profil slettes kun sammen med kontoen.
+    /// Barnets ikke-godkendte indhold slettes; godkendt indhold bliver liggende uden navn (stadig under kontoen).
+    /// </summary>
+    public async Task<bool> DeleteChildAsync(Guid accountId, Guid profileId, CancellationToken ct)
+    {
+        var strategy = db.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async () =>
+        {
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            var locked = await db.Database
+                .SqlQuery<Guid>($"SELECT \"Id\" AS \"Value\" FROM profiles WHERE \"Id\" = {profileId} AND \"AccountId\" = {accountId} AND NOT \"IsOwner\" FOR UPDATE")
+                .ToListAsync(ct);
+            if (locked.Count == 0) return false;
+            await db.ContentItems.Where(c => c.ProfileId == profileId && c.Status != ContentStatus.Approved).ExecuteDeleteAsync(ct);
+            await db.Profiles.Where(p => p.Id == profileId).ExecuteDeleteAsync(ct);
+            await tx.CommitAsync(ct);
+            return true;
+        });
+    }
 }
 
 public enum AddChildStatus { Added, NoOwnProfile, LimitReached }

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Stjaerspil.Portal.Application.Accounts;
+using Stjaerspil.Portal.Application.Content;
 using Stjaerspil.Portal.Application.Login;
 
 namespace Stjaerspil.Portal.Application;
@@ -13,6 +14,8 @@ public static class DependencyInjection
         services.AddScoped<SessionService>();
         services.AddScoped<ProfileService>();
         services.AddScoped<AccountService>();
+        services.AddScoped<ContentService>();
+        services.AddScoped<AdminNoticeService>();
         return services;
     }
 }

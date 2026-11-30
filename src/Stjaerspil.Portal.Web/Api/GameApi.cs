@@ -22,7 +22,7 @@ public static class GameApi
         services.AddOptions<CorsOptions>().Configure<GameOrigins>((o, games) => o.AddPolicy(CorsPolicy, p => p
             .SetIsOriginAllowed(games.IsAllowedOrigin)
             .AllowCredentials()
-            .WithMethods("GET", "POST")
+            .WithMethods("GET", "POST", "PUT", "DELETE")
             .WithHeaders("Content-Type", "Accept")
             .SetPreflightMaxAge(TimeSpan.FromHours(1))));
         return services;
@@ -44,7 +44,10 @@ public static class GameApi
                 var origin = http.Request.Headers.Origin.ToString();
                 var games = http.RequestServices.GetRequiredService<GameOrigins>();
                 var self = $"{http.Request.Scheme}://{http.Request.Host}";
-                var json = http.Request.ContentType?.StartsWith("application/json", StringComparison.OrdinalIgnoreCase) == true;
+                // Med en krop skal det være JSON (en formular eller text/plain fra en anden side bliver afvist).
+                var hasBody = http.Request.ContentLength > 0 || http.Request.ContentType is not null
+                              || http.Request.Headers.TransferEncoding.Count > 0;
+                var json = !hasBody || http.Request.ContentType?.StartsWith("application/json", StringComparison.OrdinalIgnoreCase) == true;
                 if (!(origin == self || games.IsAllowedOrigin(origin)) || !json)
                     return Results.StatusCode(StatusCodes.Status403Forbidden);
             }
@@ -52,6 +55,7 @@ public static class GameApi
         });
 
         api.MapGet("/mig", GetMeAsync);
+        api.MapContentApi();
         return app;
     }
 

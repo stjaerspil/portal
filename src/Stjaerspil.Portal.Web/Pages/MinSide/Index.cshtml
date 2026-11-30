@@ -37,6 +37,37 @@
 </section>
 
 <section class="card card-wide">
+    <h2 class="subtitle">Det I har lavet</h2>
+    @if (Model.Items.Count == 0)
+    {
+        <p class="small">Intet endnu. Når en spiller gemmer noget i et spil, kan du se det her.</p>
+    }
+    else
+    {
+        <ul class="profile-list">
+            @foreach (var item in Model.Items)
+            {
+                <li class="profile-row" data-testid="content-row">
+                    @if (item.HasPreview)
+                    {
+                        <img class="thumb" src="/min-side?handler=Billede&amp;id=@item.Id" alt="" />
+                    }
+                    <span class="profile-info">
+                        <strong>@item.Title</strong>
+                        <span class="small">@Model.ProfileName(item.Creator?.ProfileId) · @item.Game · @IndexModel.StatusText(item.Status)</span>
+                    </span>
+                    <form method="post" asp-page-handler="DeleteContent" asp-route-id="@item.Id">
+                        <button type="submit" class="link link-danger link-button" aria-label="Slet @item.Title">
+                            @(item.Status == Stjaerspil.Portal.Domain.Content.ContentStatus.Pending ? "Træk tilbage" : "Slet")
+                        </button>
+                    </form>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+<section class="card card-wide">
     <h2 class="subtitle">Din konto</h2>
     <p>Mobilnummer: <strong>@Model.MaskedPhone</strong></p>
     <form method="post" asp-page-handler="Updates" class="stack">

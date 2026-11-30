@@ -67,3 +67,15 @@
 - [x] Slet et barn eller hele kontoen kræver en kode sendt på SMS til den voksnes nummer (samme regler: 6 cifre, 5 min, 5 forsøg, lofter). Den voksnes egen profil slettes kun med kontoen.
 - [x] Slettekoder og loginkoder kan ikke bruges i stedet for hinanden, og en kode virker kun for den konto, den blev sendt til.
 - [x] Sletning af konto fjerner med det samme mobilnummer, profiler, logins (alle enheder), koder og SMS-log for nummeret.
+
+## PR 7: Indholdslager og godkendelseskø
+
+- [x] `POST /api/v1/indhold` gemmer uigennemsigtig JSON (højst 256 KB) + valgfrit billede (PNG/JPEG/WebP, højst 200 KB, tjekket på indhold) med status "venter".
+- [x] Synlighed: godkendt for alle i samme spil, eget indhold uanset status, admin (når den voksne selv spiller) ser alt. Spil kan ikke se hinandens indhold.
+- [x] Navnet på skaberen vises kun, hvis det må vises.
+- [x] Kun skaberen kan rette (→ skal godkendes igen) eller slette fra spillet. Ingen loft over ventende ting; 30 nye pr. spiller pr. døgn mod misbrug.
+- [x] Ændringer kræver Origin fra et spil og JSON (ingen formular-POST).
+- [x] Admin får SMS, når der er noget der venter, højst én pr. time, og den tæller med i SMS-loftet.
+- [x] Min side viser alt, som kontoens spillere har lavet, med status, og den voksne kan trække det tilbage/slette.
+- [x] Sletning af konto/barn: godkendt indhold bliver liggende uden skaber, resten slettes.
+- [x] Testspillet kan gemme og vise stjerner (browsertest på iPhone og iPad).

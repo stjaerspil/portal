@@ -45,6 +45,8 @@ dotnet run tools/license-check.cs   # efter restore; afviser pakker der ikke er 
 
 | `Portal__CookieDomain` | Cookie-domæne for login (standard `.stjaerspillet.dk`) |
 | `Portal__GameDomain` | Spil ligger på `https://<navn>.<GameDomain>` (standard `stjaerspillet.dk`). Kun dem må kalde spil-API'et |
+| `Content__AdminNoticeInterval` | Højst én admin-SMS om ventende indhold pr. interval (standard `01:00:00`) |
+| `Content__MaxNewPerProfilePerDay` | Højst så mange nye ting pr. spiller pr. døgn (standard 30) |
 | `Sms__Provider` | `Fake` (standard, sender intet) eller `Inmobile` |
 | `Inmobile__ApiKey` | Inmobile API-nøgle (kun i Coolify) |
 | `Login__AdminPhones__0..n` | Mobilnumre med admin-rolle |
@@ -62,7 +64,9 @@ Lokalt (`Development`) bruges en falsk SMS-gateway. De "sendte" SMS'er kan ses p
 - `/health` sundhed inkl. database (Coolify healthcheck)
 - `/health/live` processen kører
 - `/api/v1/mig` hvem spiller (til spillene, CORS for `https://*.stjaerspillet.dk`)
+- `/api/v1/indhold` indholdslager for spillene (gem, hent, ret, slet; godkendelse)
 - `/sdk/stjaer.js` lille JavaScript-hjælper til spillene
+- `/min-side` den voksnes side: spillere, det de har lavet, sletning
 
 ## Spil
 

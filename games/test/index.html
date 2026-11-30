@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta http-equiv="Content-Security-Policy"
-          content="default-src 'self'; script-src 'self' https://stjaerspillet.dk; connect-src https://stjaerspillet.dk; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'" />
+          content="default-src 'self'; script-src 'self' https://stjaerspillet.dk; connect-src https://stjaerspillet.dk; style-src 'self'; img-src 'self' data: https://stjaerspillet.dk; base-uri 'none'; form-action 'none'" />
     <title>Testspil · Stjær Spillet</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="style.css" />
@@ -20,6 +20,14 @@
         <span id="admin" class="small" hidden>Admin</span>
     </div>
     <p id="status" class="small" role="status">Henter…</p>
+
+    <section id="stars" hidden>
+        <h2>Stjerner</h2>
+        <canvas id="canvas" width="160" height="160" aria-hidden="true"></canvas>
+        <button id="save" type="button"><span aria-hidden="true">⭐</span> Gem stjernen</button>
+        <p id="saved" class="small" role="status"></p>
+        <ul id="list" class="list"></ul>
+    </section>
 
     <div class="actions">
         <button id="login" type="button" hidden><span aria-hidden="true">🔑</span> Log ind</button>

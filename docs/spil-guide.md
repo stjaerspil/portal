@@ -63,17 +63,45 @@ Svaret fra `GET https://stjaerspillet.dk/api/v1/mig` (med `credentials: "include
 
 Links til portalen tager `?tilbage=<adresse i spillet>`. Portalen sender kun tilbage til `https://<navn>.stjaerspillet.dk`.
 
-## 3. Regler for spillet
+## 3. Gem ting (baner, tegninger …)
+
+Portalen gemmer det spillerne laver. Spillet bestemmer selv formatet: `data` er bare JSON.
+Alt nyt (og alt der rettes) skal godkendes af en admin, før andre kan se det. Admin får en SMS.
+
+```js
+// Gem: type er spillets eget ord (små bogstaver, tal, bindestreg). Billedet er valgfrit (PNG/JPEG/WebP, højst 200 KB).
+const ny = await Stjaer.gem("bane", "Min første bane", { felter: [...] }, canvas.toDataURL("image/png"));
+// ny.status === "pending"
+
+// Hent: godkendte baner fra alle + spillerens egne (også dem der venter eller er afvist).
+const { items } = await Stjaer.hent("bane");
+// items[i] = { id, type, title, status, mine, creator: { avatar, avatarEmoji, name|null } | null, previewUrl, ... }
+
+const bane = await Stjaer.hentEn(items[0].id);   // med bane.data
+await Stjaer.ret(bane.id, "Ny titel", nyData, nytBillede);   // kun egne; skal godkendes igen
+await Stjaer.slet(bane.id);                                    // kun egne
+```
+
+- `data` må højst fylde 256 KB. Højst 30 nye ting pr. spiller pr. døgn.
+- Hvert spil ser kun sit eget indhold (spillet afgøres af subdomænet).
+- `status`: `pending` (venter), `approved` (godkendt), `rejected` (ikke godkendt), `hidden` (skjult af admin).
+- `creator` er `null`, hvis kontoen er slettet: godkendte ting bliver liggende uden navn.
+- `previewUrl` kan bruges direkte i `<img src>`. Tilføj `https://stjaerspillet.dk` til `img-src` i spillets CSP.
+- Fejl kommer som `{ "fejl": "…" }` på dansk; `Stjaer`-hjælperen kaster en `Error` med den tekst.
+- Den voksne kan se og trække børnenes ting tilbage på Min side.
+
+## 4. Regler for spillet
 
 - Brug figuren (`avatarEmoji`) frem for tekst. Børnene på 7–8 år kan ikke nødvendigvis læse.
 - Store knapper (mindst 48 px høje), ingen vandret scroll på telefon og iPad.
-- Tillad portalen i spillets Content-Security-Policy: `script-src 'self' https://stjaerspillet.dk; connect-src https://stjaerspillet.dk`.
+- Tillad portalen i spillets Content-Security-Policy: `script-src 'self' https://stjaerspillet.dk; connect-src https://stjaerspillet.dk; img-src 'self' data: https://stjaerspillet.dk`.
 - Spillet må ikke logge cookies eller request-headers. Login-cookien gælder hele `.stjaerspillet.dk` og sendes derfor også til spillets server.
   nginx-opsætningen i `games/test` har `access_log off`.
 - Ingen tredjeparts-scripts, trackere eller annoncer. Alt skal være gratis og open source.
 
-## 4. Afprøv
+## 5. Afprøv
 
-Åbn `https://test.stjaerspillet.dk`: den viser, hvem der spiller, og har knapperne "Log ind" og "Skift spiller".
+Åbn `https://test.stjaerspillet.dk`: den viser, hvem der spiller, har knapperne "Log ind" og "Skift spiller",
+og kan gemme en tilfældig stjerne i indholdslageret.
 Lokalt testes hele flowet automatisk i `tests/Stjaerspil.Portal.BrowserTests/GameLoginTests.cs`
 (portal og spil på to subdomæner, telefon og iPad).

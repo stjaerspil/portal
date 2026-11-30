@@ -17,6 +17,10 @@ public sealed partial class GameOrigins(IOptions<PortalOptions> options)
         Uri.TryCreate(origin, UriKind.Absolute, out var uri) && uri.AbsolutePath == "/" && string.IsNullOrEmpty(uri.Query)
         && IsGameUri(uri);
 
+    /// <summary>Spillets navn (subdomænet, fx "bane") ud fra Origin-headeren, eller null hvis det ikke er et af vores spil.</summary>
+    public string? GameName(string? origin) =>
+        IsAllowedOrigin(origin) ? new Uri(origin!).IdnHost.ToLowerInvariant().Split('.')[0] : null;
+
     /// <summary>
     /// Sikker "tilbage"-adresse: en lokal sti på portalen ("/profil/vaelg") eller en adresse i et af spillene.
     /// Alt andet (fremmede domæner, "//evil.dk", javascript:) giver null.
