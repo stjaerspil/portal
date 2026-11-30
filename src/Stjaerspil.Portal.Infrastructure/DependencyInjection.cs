@@ -11,9 +11,12 @@ public static class DependencyInjection
 
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString(ConnectionStringName)
+        // ConnectionStrings__Portal (Npgsql-format) eller DATABASE_URL (postgres://..., fx Coolifys interne URL).
+        var raw = configuration.GetConnectionString(ConnectionStringName)
+            ?? configuration["DATABASE_URL"]
             ?? throw new InvalidOperationException(
-                $"Mangler forbindelsesstreng 'ConnectionStrings:{ConnectionStringName}' (env ConnectionStrings__{ConnectionStringName}).");
+                $"Mangler database: sæt env ConnectionStrings__{ConnectionStringName} eller DATABASE_URL.");
+        var connectionString = ConnectionStrings.ToNpgsql(raw);
 
         services.AddDbContext<PortalDbContext>(o => o.UseNpgsql(connectionString, npgsql => npgsql.EnableRetryOnFailure()));
         services.AddHostedService<DatabaseMigrator>();

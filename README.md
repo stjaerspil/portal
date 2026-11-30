@@ -39,7 +39,7 @@ dotnet run tools/license-check.cs   # efter restore; afviser pakker der ikke er 
 
 | Variabel | Formål |
 |---|---|
-| `ConnectionStrings__Portal` | PostgreSQL-forbindelse |
+| `ConnectionStrings__Portal` eller `DATABASE_URL` | PostgreSQL-forbindelse (Npgsql-format eller `postgres://`-URL, fx Coolifys interne URL) |
 | `Portal__CanonicalHost` | Kanonisk værtsnavn (standard `stjaerspillet.dk`) |
 | `Portal__RedirectHosts__0..n` | Værter der omdirigeres dertil (standard www.stjaerspillet.dk, stjaerspil.dk, www.stjaerspil.dk) |
 

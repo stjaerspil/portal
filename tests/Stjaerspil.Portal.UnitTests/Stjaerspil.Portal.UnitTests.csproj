@@ -9,6 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Stjaerspil.Portal.Application\Stjaerspil.Portal.Application.csproj" />
     <ProjectReference Include="..\..\src\Stjaerspil.Portal.Web\Stjaerspil.Portal.Web.csproj" />
+    <ProjectReference Include="..\..\src\Stjaerspil.Portal.Infrastructure\Stjaerspil.Portal.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
