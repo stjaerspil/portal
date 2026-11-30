@@ -1,4 +1,4 @@
-// Forsidens landsbylyde: svag vind, fugle og en gang imellem en hund, en kat, en and, et dyt eller kirkeklokken.
+// Forsidens landsbylyde: fugle og en gang imellem en hund, en kat, en and, et dyt eller kirkeklokken.
 // Alt laves i browseren (Web Audio), så der er ingen lydfiler at hente og ingen licenser.
 // Browsere giver først lyd efter et tryk, så lyden starter ved første berøring.
 // Knappen [data-lyd-knap] i menuen slår lyden til og fra; valget huskes i localStorage.
@@ -35,17 +35,6 @@
         var f = c.createBiquadFilter();
         f.type = type; f.frequency.value = freq; f.Q.value = q || 1;
         return f;
-    }
-
-    // Vinden: støj gennem et lavpasfilter, der langsomt ånder. Kører, til stop() kaldes.
-    function wind(c, out, buf) {
-        var src = c.createBufferSource(), lp = filter(c, 'lowpass', 800, 0.4), g = c.createGain();
-        var lfo = c.createOscillator(), depth = c.createGain();
-        src.buffer = buf; src.loop = true;
-        g.gain.value = 0.06; lfo.frequency.value = 0.07; depth.gain.value = 0.03;
-        lfo.connect(depth); depth.connect(g.gain);
-        src.connect(lp); lp.connect(g); g.connect(out);
-        src.start(); lfo.start();
     }
 
     function bird(c, out, t, rnd) {
@@ -180,11 +169,9 @@
         if (!ctx) {
             ctx = new AC();
             master = ctx.createGain();
-            master.gain.setValueAtTime(0.0001, ctx.currentTime);
-            master.gain.exponentialRampToValueAtTime(LEVEL, ctx.currentTime + 2);
+            master.gain.value = LEVEL;
             master.connect(ctx.destination);
             buf = noise(ctx);
-            wind(ctx, master, buf);
             ctx.addEventListener('statechange', show);
             next(true);
         }
@@ -210,5 +197,5 @@
     show();
 
     // Til test og forhåndslytning: de samme lyde kan tegnes ind i en OfflineAudioContext.
-    global.StjaerLandsby = { noise: noise, wind: wind, playRandom: playRandom, lyde: { bird: bird, dog: dog, cat: cat, duck: duck, honk: honk, bell: bell } };
+    global.StjaerLandsby = { noise: noise, playRandom: playRandom, lyde: { bird: bird, dog: dog, cat: cat, duck: duck, honk: honk, bell: bell } };
 })(window);
