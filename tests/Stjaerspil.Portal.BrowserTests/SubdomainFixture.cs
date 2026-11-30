@@ -14,6 +14,9 @@ public sealed class SubdomainFixture : BrowserFixture
 {
     public const string Domain = "stjaerspil.test";
 
+    /// <summary>Admin-nummer (lokalt, uden +45).</summary>
+    public const string AdminPhone = "42999999";
+
     public string PortalUrl => $"http://portal.{Domain}:{Port}";
     public string GameUrl => $"http://spil.{Domain}:{Port}";
 
@@ -22,6 +25,7 @@ public sealed class SubdomainFixture : BrowserFixture
         builder.UseSetting("Portal:CookieDomain", "." + Domain);
         builder.UseSetting("Portal:GameDomain", Domain);
         builder.UseSetting("Portal:AllowInsecureGameOrigins", "true");
+        builder.UseSetting("Login:AdminPhones:0", "+45" + AdminPhone);
         builder.ConfigureServices(s => s.AddSingleton<IStartupFilter>(new GameHost()));
     }
 

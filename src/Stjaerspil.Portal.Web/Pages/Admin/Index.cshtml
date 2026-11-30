@@ -1,0 +1,64 @@
+@page "/admin"
+@model Stjaerspil.Portal.Web.Pages.Admin.IndexModel
+@using Stjaerspil.Portal.Application.Admin
+@{
+    ViewData["Title"] = "Admin";
+    ViewData["AdminNav"] = "ko";
+}
+<h1 class="title title-small">Admin</h1>
+<partial name="_AdminNav" />
+
+@if (Model.MessageText is { } message)
+{
+    <p class="notice" role="status" data-testid="notice">@message</p>
+}
+
+<section class="card card-wide">
+    <h2 class="subtitle">Venter på godkendelse (@Model.PendingTotal)</h2>
+    @if (Model.Pending.Count == 0)
+    {
+        <p class="small" data-testid="queue-empty">Intet venter.</p>
+    }
+    <ul class="admin-list">
+        @foreach (var item in Model.Pending)
+        {
+            <li class="admin-item" data-testid="queue-item">
+                <partial name="_AdminItem" model="item" />
+                <form method="post" asp-page-handler="Review" asp-route-id="@item.Id" class="admin-actions">
+                    <input type="hidden" name="version" value="@AdminService.Version(item.UpdatedAt)" />
+                    <label class="small" for="note-@item.Id">Note til afvisning (valgfri)</label>
+                    <input id="note-@item.Id" name="note" maxlength="200" class="input input-small" autocomplete="off" />
+                    <div class="admin-buttons">
+                        <button type="submit" name="action" value="godkend" class="button button-small" aria-label="Godkend @item.Title">Godkend</button>
+                        <button type="submit" name="action" value="afvis" class="button button-small button-quiet" aria-label="Afvis @item.Title">Afvis</button>
+                    </div>
+                </form>
+            </li>
+        }
+    </ul>
+    @if (Model.PendingTotal > Model.Pending.Count)
+    {
+        <p class="small">Viser de @Model.Pending.Count ældste.</p>
+    }
+</section>
+
+<section class="card card-wide">
+    <h2 class="subtitle">Senest godkendt</h2>
+    @if (Model.Approved.Count == 0)
+    {
+        <p class="small">Intet endnu.</p>
+    }
+    <ul class="admin-list">
+        @foreach (var item in Model.Approved)
+        {
+            <li class="admin-item" data-testid="approved-item">
+                <partial name="_AdminItem" model="item" />
+                <form method="post" asp-page-handler="Review" asp-route-id="@item.Id" class="admin-actions">
+                    <input type="hidden" name="version" value="@AdminService.Version(item.UpdatedAt)" />
+                    <input type="hidden" name="note" value="" />
+                    <button type="submit" name="action" value="skjul" class="button button-small button-quiet" aria-label="Skjul @item.Title">Skjul</button>
+                </form>
+            </li>
+        }
+    </ul>
+</section>

@@ -20,6 +20,10 @@
     <div class="actions">
         <a class="button" href="/profil/vaelg"><span aria-hidden="true">🔄</span> Skift spiller</a>
         <a class="button button-quiet" href="/min-side"><span aria-hidden="true">⚙️</span> Min side</a>
+        @if (Model.ShowAdmin)
+        {
+            <a class="button button-quiet" href="/admin"><span aria-hidden="true">🛡️</span> Admin</a>
+        }
     </div>
     <form method="post" asp-page="/LogUd" class="actions">
         <button type="submit" class="button button-quiet">Log ud</button>

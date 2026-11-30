@@ -16,6 +16,7 @@ public static class DependencyInjection
         services.AddScoped<AccountService>();
         services.AddScoped<ContentService>();
         services.AddScoped<AdminNoticeService>();
+        services.AddScoped<Admin.AdminService>();
         return services;
     }
 }

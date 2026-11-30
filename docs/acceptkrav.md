@@ -79,3 +79,14 @@
 - [x] Min side viser alt, som kontoens spillere har lavet, med status, og den voksne kan trække det tilbage/slette.
 - [x] Sletning af konto/barn: godkendt indhold bliver liggende uden skaber, resten slettes.
 - [x] Testspillet kan gemme og vise stjerner (browsertest på iPhone og iPad).
+
+## PR 8: Admin-side
+
+- [x] `/admin`, `/admin/brugere`, `/admin/sms` og `/admin/indhold/{id}` kræver admin-rollen (nummer i `Login:AdminPhones`) og at den voksnes egen profil er aktiv. Andre sendes væk; et barn på admins telefon sendes til "Hvem spiller?". Admin-knap på forsiden kun for admin.
+- [x] Godkendelseskø, ældste først, med billede, skaber (figur + navn), spil/type, tid (dansk) og størrelse. Godkend eller afvis med valgfri note.
+- [x] Godkendelse afvises, hvis skaberen har rettet indholdet, efter admin så det (rækken låses under tjekket).
+- [x] Senest godkendte kan skjules igen.
+- [x] Data (JSON) kan ses pænt formateret og HTML-kodet.
+- [x] Brugere: senest aktive eller søg på mobilnummer, vist skjult (+45 ******NN), profiler, antal ting. Spær (logger ud på alle enheder med det samme, og login afvises) og ophæv. En admin kan ikke spærres.
+- [x] SMS-forbrug seneste døgn mod loftet og 30 dage, fordelt på slags og status. Ingen mobilnumre.
+- [x] Browsertest: barn gemmer stjerne i spillet → admin godkender på telefon og iPad → spillet viser den godkendt.

@@ -1,0 +1,28 @@
+@page "/admin/sms"
+@model Stjaerspil.Portal.Web.Pages.Admin.SmsModel
+@{
+    ViewData["Title"] = "SMS";
+    ViewData["AdminNav"] = "sms";
+}
+<h1 class="title title-small">SMS-forbrug</h1>
+<partial name="_AdminNav" />
+
+<section class="card card-wide">
+    <p data-testid="sms-today">Seneste døgn: <strong>@Model.Usage.SentLast24Hours</strong> af højst @Model.Usage.DailyLimit</p>
+    @if (Model.Usage.Rows.Count == 0)
+    {
+        <p class="small">Ingen SMS'er de seneste 30 dage.</p>
+    }
+    else
+    {
+        <table class="admin-table">
+            <thead><tr><th scope="col">Slags</th><th scope="col">Status</th><th scope="col">Døgn</th><th scope="col">30 dage</th></tr></thead>
+            <tbody>
+                @foreach (var r in Model.Usage.Rows)
+                {
+                    <tr data-testid="sms-row"><td>@SmsModel.KindText(r.Kind)</td><td>@SmsModel.StatusText(r.Status)</td><td>@r.Last24Hours</td><td>@r.Last30Days</td></tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>

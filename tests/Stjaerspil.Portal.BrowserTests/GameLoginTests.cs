@@ -76,6 +76,94 @@ public partial class GameLoginTests(SubdomainFixture fx) : IClassFixture<Subdoma
         Assert.Empty(errors);
     }
 
+    public static TheoryData<string, string> AdminDevices => new()
+    {
+        { "iPhone 13", "42000011" },
+        { "iPad (gen 7)", "42000012" },
+    };
+
+    [Theory]
+    [MemberData(nameof(AdminDevices))]
+    public async Task Admin_approves_a_star_and_the_game_shows_it_approved(string device, string phone)
+    {
+        // Et barn gemmer en stjerne i spillet.
+        await using var kid = await fx.Browser.NewContextAsync(fx.Playwright.Devices[device]);
+        var game = await kid.NewPageAsync();
+        await game.GotoAsync(fx.PortalUrl + "/log-ind");
+        await SignInAsync(game, phone);
+        await game.WaitForURLAsync("**/profil/ny", new() { WaitUntil = WaitUntilState.Commit });
+        await game.GetByLabel("Dit fornavn eller kaldenavn").FillAsync("Far");
+        await game.GetByRole(AriaRole.Radio, new() { Name = "Bjørn" }).CheckAsync();
+        await game.GetByRole(AriaRole.Button, new() { Name = "Gem min profil" }).ClickAsync();
+        await game.WaitForURLAsync("**/profil/barn?**", new() { WaitUntil = WaitUntilState.Commit });
+        await game.GetByLabel("Barnets fornavn eller kaldenavn").FillAsync("Bo");
+        await game.GetByRole(AriaRole.Radio, new() { Name = "Ræv" }).CheckAsync();
+        await game.GetByRole(AriaRole.Button, new() { Name = "Gem barnet" }).ClickAsync();
+        await game.WaitForURLAsync("**/profil/vaelg", new() { WaitUntil = WaitUntilState.Commit });
+        await game.GetByRole(AriaRole.Button, new() { Name = "Bo, Ræv" }).ClickAsync();
+        await game.WaitForURLAsync(fx.PortalUrl + "/", new() { WaitUntil = WaitUntilState.Commit });
+        await game.GotoAsync(fx.GameUrl + "/");
+        await game.GetByRole(AriaRole.Button, new() { Name = "Gem stjernen" }).ClickAsync();
+        var pending = game.GetByTestId("star").Filter(new() { HasText = "Venter" });
+        await Assertions.Expect(pending).ToHaveCountAsync(1);
+        var approvedBefore = await game.GetByTestId("star").Filter(new() { HasText = "Godkendt" }).CountAsync();
+
+        // Admin godkender den på /admin.
+        await using var adminContext = await fx.Browser.NewContextAsync(fx.Playwright.Devices[device]);
+        var admin = await adminContext.NewPageAsync();
+        var errors = new List<string>();
+        admin.Console += (_, m) => { if (m.Type == "error") errors.Add(m.Text); };
+        await admin.GotoAsync(fx.PortalUrl + "/log-ind?tilbage=%2Fadmin");
+        await SignInAsync(admin, SubdomainFixture.AdminPhone);
+        await admin.WaitForURLAsync(new Regex("/admin$|/profil/ny"), new() { WaitUntil = WaitUntilState.Commit });
+        if (admin.Url.Contains("/profil/ny"))
+        {
+            await admin.GetByLabel("Dit fornavn eller kaldenavn").FillAsync("Admin");
+            await admin.GetByRole(AriaRole.Radio, new() { Name = "Ugle" }).CheckAsync();
+            await admin.GetByRole(AriaRole.Button, new() { Name = "Gem min profil" }).ClickAsync();
+            await admin.WaitForURLAsync("**/profil/barn?**", new() { WaitUntil = WaitUntilState.Commit });
+            await admin.GotoAsync(fx.PortalUrl + "/admin");
+        }
+
+        var item = admin.GetByTestId("queue-item").Filter(new() { HasText = "Bo" });
+        await Assertions.Expect(item).ToHaveCountAsync(1);
+        await Assertions.Expect(item.Locator("img.admin-preview")).ToBeVisibleAsync();
+        Assert.True(await item.Locator("img.admin-preview").EvaluateAsync<bool>("i => i.complete && i.naturalWidth > 0"), "Billedet vises ikke");
+        await AssertNoHorizontalScrollAsync(admin);
+        await ScreenshotAsync(admin, device, "admin-koe");
+        await item.GetByRole(AriaRole.Button, new() { Name = "Godkend Stjerne" }).ClickAsync();
+        await Assertions.Expect(admin.GetByTestId("notice")).ToHaveTextAsync("Godkendt.");
+
+        foreach (var path in new[] { "/admin/brugere", "/admin/sms" })
+        {
+            await admin.GotoAsync(fx.PortalUrl + path);
+            await AssertNoHorizontalScrollAsync(admin);
+            await ScreenshotAsync(admin, device, "admin-" + path.Split('/')[^1]);
+        }
+        Assert.Empty(errors);
+
+        // Spillet viser nu stjernen som godkendt.
+        await game.ReloadAsync();
+        await Assertions.Expect(game.GetByTestId("star").Filter(new() { HasText = "Godkendt" })).ToHaveCountAsync(approvedBefore + 1);
+        await Assertions.Expect(pending).ToHaveCountAsync(0);
+    }
+
+    private async Task SignInAsync(IPage page, string phone)
+    {
+        await page.GetByLabel("Mobilnummer").FillAsync(phone);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Send kode" }).ClickAsync();
+        await page.WaitForURLAsync("**/log-ind/kode**", new() { WaitUntil = WaitUntilState.Commit });
+        var code = CodeRegex().Match(fx.Sms.LastTo("+45" + phone)!.Text).Value;
+        await page.GetByLabel("Kode fra SMS").FillAsync(code);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Log ind" }).ClickAsync();
+    }
+
+    private static async Task AssertNoHorizontalScrollAsync(IPage page)
+    {
+        var overflow = await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth > window.innerWidth");
+        Assert.False(overflow, "Siden kan scrolles vandret");
+    }
+
     private static async Task ScreenshotAsync(IPage page, string device, string name)
     {
         var dir = Environment.GetEnvironmentVariable("SCREENSHOT_DIR");

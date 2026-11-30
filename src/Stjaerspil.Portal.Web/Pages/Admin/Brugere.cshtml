@@ -1,0 +1,48 @@
+@page "/admin/brugere"
+@model Stjaerspil.Portal.Web.Pages.Admin.BrugereModel
+@{
+    ViewData["Title"] = "Brugere";
+    ViewData["AdminNav"] = "brugere";
+}
+<h1 class="title title-small">Brugere</h1>
+<partial name="_AdminNav" />
+
+@if (Model.MessageText is { } message)
+{
+    <p class="notice" role="status" data-testid="notice">@message</p>
+}
+
+<form method="post" asp-page-handler="Search" class="card card-wide stack" role="search">
+    <label for="q">Søg på mobilnummer</label>
+    <input id="q" name="q" class="input" inputmode="tel" autocomplete="off" />
+    <button type="submit" class="button button-quiet">Søg</button>
+</form>
+
+<section class="card card-wide">
+    <h2 class="subtitle">@(string.IsNullOrWhiteSpace(Model.Search) ? "Senest aktive" : "Resultat")</h2>
+    @if (Model.Accounts.Count == 0)
+    {
+        <p class="small">Ingen konti.</p>
+    }
+    <ul class="admin-list">
+        @foreach (var a in Model.Accounts)
+        {
+            <li class="admin-item" data-testid="account-row">
+                <div class="profile-info">
+                    <strong>@a.MaskedPhone</strong>
+                    <span class="small">@(a.ProfileNames.Count == 0 ? "Ingen profiler" : string.Join(", ", a.ProfileNames)) · @a.ContentCount ting</span>
+                    <span class="small">Oprettet @AdminFormat.Time(a.CreatedAt) · sidst logget ind @AdminFormat.Time(a.LastLoginAt)</span>
+                    @if (a.IsAdmin) { <span class="small">Admin</span> }
+                    @if (a.IsBlocked) { <span class="small link-danger" data-testid="blocked">Spærret</span> }
+                </div>
+                @if (!a.IsAdmin || a.IsBlocked)
+                {
+                    <form method="post" asp-page-handler="Block" asp-route-id="@a.Id" class="admin-actions">
+                        <input type="hidden" name="blocked" value="@(a.IsBlocked ? "false" : "true")" />
+                        <button type="submit" class="button button-small button-quiet">@(a.IsBlocked ? "Ophæv spærring" : "Spær")</button>
+                    </form>
+                }
+            </li>
+        }
+    </ul>
+</section>

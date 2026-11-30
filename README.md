@@ -67,6 +67,7 @@ Lokalt (`Development`) bruges en falsk SMS-gateway. De "sendte" SMS'er kan ses p
 - `/api/v1/indhold` indholdslager for spillene (gem, hent, ret, slet; godkendelse)
 - `/sdk/stjaer.js` lille JavaScript-hjælper til spillene
 - `/min-side` den voksnes side: spillere, det de har lavet, sletning
+- `/admin` godkendelseskø, brugere (spær) og SMS-forbrug (kun admin, når den voksne selv spiller)
 
 ## Spil
 

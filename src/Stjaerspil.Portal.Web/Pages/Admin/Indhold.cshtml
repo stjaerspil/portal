@@ -1,0 +1,25 @@
+@page "/admin/indhold/{id:guid}"
+@model Stjaerspil.Portal.Web.Pages.Admin.IndholdModel
+@{
+    ViewData["Title"] = "Indhold";
+    ViewData["AdminNav"] = "ko";
+    var item = Model.Item!;
+}
+<h1 class="title title-small">@item.Title</h1>
+<partial name="_AdminNav" />
+<section class="card card-wide">
+    <partial name="_AdminItem" model="item" />
+    <p class="small">Status: <strong data-testid="status">@Stjaerspil.Portal.Web.Pages.MinSide.IndexModel.StatusText(item.Status)</strong>
+        @if (item.ReviewNote is { } note) { <span>· Note: @note</span> }
+    </p>
+    @if (item.Status == Stjaerspil.Portal.Domain.Content.ContentStatus.Approved)
+    {
+        <form method="post" asp-page="/Admin/Index" asp-page-handler="Review" asp-route-id="@item.Id">
+            <input type="hidden" name="version" value="@Stjaerspil.Portal.Application.Admin.AdminService.Version(item.UpdatedAt)" />
+            <button type="submit" name="action" value="skjul" class="button button-small button-quiet">Skjul</button>
+        </form>
+    }
+    <h2 class="subtitle">Data</h2>
+    <pre class="admin-json" data-testid="json">@Model.Json</pre>
+</section>
+<p><a class="link" href="/admin">← Til køen</a></p>

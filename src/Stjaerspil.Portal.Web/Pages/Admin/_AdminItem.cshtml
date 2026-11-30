@@ -1,0 +1,20 @@
+@model Stjaerspil.Portal.Application.Admin.QueueItem
+@using Stjaerspil.Portal.Web.Pages.Admin
+@{
+    var avatar = Model.CreatorAvatar is { } a ? Avatars.Get(a) : null;
+}
+<div class="admin-item-head">
+    @if (Model.HasPreview)
+    {
+        <img class="admin-preview" src="/admin?handler=Billede&amp;id=@Model.Id" alt="Billede af @Model.Title" />
+    }
+    <div class="profile-info">
+        <strong>@Model.Title</strong>
+        <span class="small">
+            @if (avatar is not null) { <span aria-hidden="true">@avatar.Emoji</span> }
+            @Stjaerspil.Portal.Web.Pages.Admin.IndexModel.Who(Model) · @Model.Game / @Model.Type
+        </span>
+        <span class="small">@AdminFormat.Time(Model.UpdatedAt) · @((Model.DataBytes + 1023) / 1024) kB</span>
+        <a class="link small" href="/admin/indhold/@Model.Id">Se data</a>
+    </div>
+</div>

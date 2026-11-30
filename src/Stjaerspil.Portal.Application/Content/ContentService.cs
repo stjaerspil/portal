@@ -99,7 +99,10 @@ public sealed partial class ContentService(
 
         var saved = await InProfileLockAsync(viewer.ProfileId, async now =>
         {
-            var item = await db.ContentItems.FirstOrDefaultAsync(c => c.Id == id && c.Game == game && c.ProfileId == viewer.ProfileId, ct);
+            // Lås rækken, så en samtidig godkendelse ikke kan ende som "godkendt" med de nye, usete data.
+            var item = await db.ContentItems
+                .FromSql($"SELECT * FROM content_items WHERE \"Id\" = {id} FOR UPDATE")
+                .FirstOrDefaultAsync(c => c.Game == game && c.ProfileId == viewer.ProfileId, ct);
             if (item is null) return new SaveResult(SaveStatus.NotFound);
             var dayAgo = now.AddDays(-1);
             if (await db.ContentItems.CountAsync(c => c.ProfileId == viewer.ProfileId && c.UpdatedAt > dayAgo, ct)
