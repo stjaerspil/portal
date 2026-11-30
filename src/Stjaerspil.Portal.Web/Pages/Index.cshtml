@@ -1,41 +1,61 @@
 @page
 @model IndexModel
-<h1 class="title">Stjær Spillet</h1>
+@{
+    ViewData["BodyClass"] = "forside";
+}
+@section Head {
+    <link rel="stylesheet" href="~/css/kort.css" asp-append-version="true" />
+}
+<h1 class="kort-titel"><svg viewBox="0 0 700 200" aria-hidden="true" focusable="false"><defs><path id="titel-bue" d="M30,185 Q350,10 670,185" /></defs><text><textPath href="#titel-bue" startOffset="50%">Stjær Spillet</textPath></text></svg>Stjær Spillet</h1>
+
+<svg id="kort" class="kort" role="group" aria-label="Kort over Stjær" data-testid="kort"></svg>
+
+@* Spillene fra konfigurationen. Kortet læser dem herfra; uden JavaScript vises de som knapper. *@
+<nav id="spil" class="spil-liste" aria-label="Spil">
+    @if (Model.Games.Count > 0)
+    {
+        <ul>
+            @foreach (var game in Model.Games)
+            {
+                <li><a class="button" href="@game.Url" data-sted="@game.Place">@game.Name</a></li>
+            }
+        </ul>
+    }
+</nav>
 
 @if (Model.AccountDeleted)
 {
-    <p class="notice" role="status" data-testid="notice">Kontoen er slettet. Tak fordi I spillede med.</p>
+    <p class="notice kort-notice" role="status" data-testid="notice">Kontoen er slettet. Tak fordi I spillede med.</p>
 }
 
-@if (Model.IsLoggedIn)
-{
-    @if (Model.Profile is { } profile)
+<div class="kort-bar">
+    @if (Model.IsLoggedIn)
     {
-        var avatar = Avatars.Get(profile.Avatar);
-        <div class="who" data-testid="active-profile">
-            <span class="avatar avatar-big" role="img" aria-label="@avatar.Name">@avatar.Emoji</span>
-            <span class="who-name">@profile.FirstName</span>
-        </div>
-    }
-    <div class="actions">
+        @if (Model.Profile is { } profile)
+        {
+            var avatar = Avatars.Get(profile.Avatar);
+            <div class="who" data-testid="active-profile">
+                <span class="avatar avatar-big" role="img" aria-label="@avatar.Name">@avatar.Emoji</span>
+                <span class="who-name">@profile.FirstName</span>
+            </div>
+        }
         <a class="button" href="/profil/vaelg"><span aria-hidden="true">🔄</span> Skift spiller</a>
         <a class="button button-quiet" href="/min-side"><span aria-hidden="true">⚙️</span> Min side</a>
         @if (Model.ShowAdmin)
         {
             <a class="button button-quiet" href="/admin"><span aria-hidden="true">🛡️</span> Admin</a>
         }
-    </div>
-    <form method="post" asp-page="/LogUd" class="actions">
-        <button type="submit" class="button button-quiet">Log ud</button>
-    </form>
-}
-else
-{
-    <div class="actions">
+        <form method="post" asp-page="/LogUd">
+            <button type="submit" class="button button-quiet">Log ud</button>
+        </form>
+    }
+    else
+    {
         <a class="button" href="/log-ind">🔑 Log ind</a>
-    </div>
-}
+    }
+    <a class="kort-privatliv" href="/privatliv">Privatliv</a>
+</div>
 
-<footer class="footer">
-    <a href="/privatliv">Privatliv</a>
-</footer>
+@section Scripts {
+    <script src="~/js/kort.js" asp-append-version="true" defer></script>
+}

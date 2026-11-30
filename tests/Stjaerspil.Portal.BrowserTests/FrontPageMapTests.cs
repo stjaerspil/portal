@@ -1,0 +1,102 @@
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Playwright;
+
+namespace Stjaerspil.Portal.BrowserTests;
+
+/// <summary>Portalen med ét spil på kortet (i Hallen), som peger på en lokal side.</summary>
+public sealed class MapFixture : BrowserFixture
+{
+    protected override void ConfigurePortal(IWebHostBuilder builder)
+    {
+        builder.UseSetting("FrontPage:Games:0:Place", "hallen");
+        builder.UseSetting("FrontPage:Games:0:Name", "Testspil");
+        builder.UseSetting("FrontPage:Games:0:Url", "/privatliv");
+    }
+}
+
+/// <summary>Forsidens kort i en rigtig browser i telefon- og iPad-størrelse.</summary>
+public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
+{
+    public static TheoryData<string> Devices => new() { "iPhone 13", "iPad (gen 7)", "iPad (gen 7) landscape" };
+
+    private async Task<(IBrowserContext Context, IPage Page, List<string> Errors)> OpenAsync(string device, bool reducedMotion)
+    {
+        // Kopi: Devices giver den samme instans hver gang, så ændringer ville smitte af på andre tests.
+        var options = new BrowserNewContextOptions(fx.Playwright.Devices[device])
+        {
+            ReducedMotion = reducedMotion ? ReducedMotion.Reduce : ReducedMotion.NoPreference,
+        };
+        var context = await fx.Browser.NewContextAsync(options);
+        var page = await context.NewPageAsync();
+        var errors = new List<string>();
+        page.Console += (_, m) => { if (m.Type == "error") errors.Add(m.Text); };
+        page.PageError += (_, e) => errors.Add(e);
+        page.Response += (_, r) => { if (r.Status >= 400) errors.Add($"{r.Status} {r.Url}"); };
+        await page.GotoAsync(fx.BaseUrl + "/");
+        return (context, page, errors);
+    }
+
+    private static async Task TapAsync(IPage page, string place)
+    {
+        var box = await page.Locator($".bld[data-id={place}] .wob").BoundingBoxAsync();
+        Assert.NotNull(box);
+        await page.Touchscreen.TapAsync(box.X + box.Width / 2, box.Y + box.Height * 0.6f);
+    }
+
+    [Theory]
+    [MemberData(nameof(Devices))]
+    public async Task Map_shows_all_places_and_tapping_a_game_opens_it(string device)
+    {
+        var (context, page, errors) = await OpenAsync(device, reducedMotion: true);
+        await using var _ = context;
+
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Stjær Spillet" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator("#kort .bld")).ToHaveCountAsync(9);
+        await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = "Log ind" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = "Privatliv" })).ToBeVisibleAsync();
+        // Spillet fra konfigurationen er et link på kortet; de andre steder er knapper.
+        await Assertions.Expect(page.Locator(".bld[data-id=hallen]")).ToHaveAttributeAsync("role", "link");
+        await Assertions.Expect(page.Locator(".bld[data-id=hallen]")).ToHaveAttributeAsync("aria-label", "Testspil");
+        await Assertions.Expect(page.Locator(".bld[data-id=kirken]")).ToHaveAttributeAsync("role", "button");
+        await Assertions.Expect(page.Locator("#kort .mark")).ToHaveCountAsync(1);
+        // Kortet fylder skærmen, og siden kan ikke rulle.
+        Assert.True(await page.EvaluateAsync<bool>("() => { const r = document.getElementById('kort').getBoundingClientRect(); return r.width === innerWidth && r.height === innerHeight && document.documentElement.scrollHeight <= innerHeight; }"));
+
+        // Et sted uden spil hopper bare.
+        await TapAsync(page, "kirken");
+        await Assertions.Expect(page.Locator("#kort .bub")).ToHaveCountAsync(1);
+        Assert.EndsWith("/", page.Url);
+
+        // Et sted med spil åbner spillet.
+        await TapAsync(page, "hallen");
+        await page.WaitForURLAsync("**/privatliv");
+
+        Assert.Empty(errors);
+    }
+
+    [Fact]
+    public async Task Cars_and_tractors_drive_on_the_roads()
+    {
+        var (context, page, errors) = await OpenAsync("iPad (gen 7) landscape", reducedMotion: false);
+        await using var _ = context;
+
+        await Assertions.Expect(page.Locator("#vEW > g, #vNS > g")).ToHaveCountAsync(10);
+        const string positions = "() => [...document.querySelectorAll('#vEW > g, #vNS > g')].map(g => g.getAttribute('transform') + g.style.display).join('|')";
+        var before = await page.EvaluateAsync<string>(positions);
+        await page.WaitForFunctionAsync($"before => ({positions})() !== before", before);
+
+        Assert.Empty(errors);
+    }
+
+    [Fact]
+    public async Task Without_javascript_the_games_are_ordinary_links()
+    {
+        var options = new BrowserNewContextOptions(fx.Playwright.Devices["iPhone 13"]) { JavaScriptEnabled = false };
+        await using var context = await fx.Browser.NewContextAsync(options);
+        var page = await context.NewPageAsync();
+        await page.GotoAsync(fx.BaseUrl + "/");
+
+        await page.GetByRole(AriaRole.Link, new() { Name = "Testspil" }).ClickAsync();
+        await page.WaitForURLAsync("**/privatliv");
+    }
+}

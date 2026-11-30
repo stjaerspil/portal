@@ -91,6 +91,19 @@
 - [x] SMS-forbrug seneste døgn mod loftet og 30 dage, fordelt på slags og status. Ingen mobilnumre.
 - [x] Browsertest: barn gemmer stjerne i spillet → admin godkender på telefon og iPad → spillet viser den godkendt.
 
+## PR 11: Forsidens kort over Stjær
+
+- [x] Forsiden er et isometrisk kort over Stjær, der fylder hele skærmen, tegnet som SVG i browseren (ingen npm, intet byggetrin, ingen eksterne filer).
+- [x] Overskriften "Stjær Spillet" står i en bue over kortet og er stadig sidens `h1`.
+- [x] Ni steder kan trykkes: Skolen, Børnehaven, Hallen, Tavernaen (med blinkende lyskæde), Søen, Kirken, Brugsen, Bakkegården og Legepladsen. De vrikker og hopper ved tryk.
+- [x] Vesterbro/Østerbro og Stjærvej er med, og biler og traktorer kører frem og tilbage på dem.
+- [x] Spillene styres af konfiguration (`FrontPage__Games__N__Place/Name/Url`): et nyt spil kan sættes på et sted uden kodeændring. Steder med et spil har et hoppende mærke og åbner spillet ved tryk.
+- [x] Kun lokale stier og adresser på spil-subdomænerne accepteres; ukendte steder, tomme navne og fremmede adresser springes over (og logges).
+- [x] De kendte knapper er der stadig: Log ind eller spiller, Skift spiller, Min side, Admin (kun admin), Log ud og Privatliv.
+- [x] Virker med den stramme CSP (ingen inline scripts eller style-attributter), med tastatur og skærmlæser (stederne er knapper/links med navn), og uden JavaScript vises spillene som almindelige links.
+- [x] Respekterer "reducer bevægelse": ingen vrikken, blink eller kørsel.
+- [x] Smal skærm: kortet kan trækkes til siden. Siden kan ikke rulle.
+- [x] Browsertest i iPhone- og iPad-størrelse (stående og liggende): alle steder, tryk på sted uden og med spil, køretøjer kører, ingen konsolfejl.
 ## PR 9: Sikkerhedsgennemgang og finpudsning
 
 - [x] Voksen-sider (Min side, ret/tilføj/slet profiler, sletning, admin) kræver den voksnes egen profil. Et barn sendes til "Hvem spiller?".

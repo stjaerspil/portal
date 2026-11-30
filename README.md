@@ -44,6 +44,7 @@ dotnet run tools/license-check.cs   # efter restore; afviser pakker der ikke er 
 | `Portal__RedirectHosts__0..n` | Værter der omdirigeres dertil (standard www.stjaerspillet.dk, stjaerspil.dk, www.stjaerspil.dk) |
 | `Portal__CookieDomain` | Cookie-domæne for login (standard `.stjaerspillet.dk`) |
 | `Portal__GameDomain` | Spil ligger på `https://<navn>.<GameDomain>` (standard `stjaerspillet.dk`). Kun dem må kalde spil-API'et |
+| `FrontPage__Games__0..n__Place` / `__Name` / `__Url` | Spil på forsidens kort. `Place` er et af: `skolen`, `boernehaven`, `hallen`, `tavernaen`, `soeen`, `kirken`, `brugsen`, `bakkegaarden`, `legepladsen`. `Url` er `https://<navn>.stjaerspillet.dk/…` eller en lokal sti |
 | `Content__AdminNoticeInterval` | Højst én admin-SMS om ventende indhold pr. interval (standard `01:00:00`) |
 | `Content__MaxNewPerProfilePerDay` | Højst så mange nye ting pr. spiller pr. døgn (standard 30) |
 | `Sms__Provider` | `Fake` (standard, sender intet) eller `Inmobile` |
@@ -61,7 +62,7 @@ Lokalt (`Development`) bruges en falsk SMS-gateway. De "sendte" SMS'er kan ses p
 
 ## Endpoints
 
-- `/` forside
+- `/` forside med kort over Stjær (`wwwroot/js/kort.js`, `wwwroot/css/kort.css`)
 - `/health` sundhed inkl. database (Coolify healthcheck)
 - `/health/live` processen kører
 - `/api/v1/mig` hvem spiller (til spillene, CORS for `https://*.stjaerspillet.dk`)

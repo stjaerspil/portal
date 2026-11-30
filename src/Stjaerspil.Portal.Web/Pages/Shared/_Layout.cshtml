@@ -10,10 +10,12 @@
     <link rel="apple-touch-icon" href="~/apple-touch-icon.png" />
     <link rel="manifest" href="~/site.webmanifest" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Head", required: false)
 </head>
-<body>
+<body class="@ViewData["BodyClass"]">
     <main class="page">
         @RenderBody()
     </main>
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
