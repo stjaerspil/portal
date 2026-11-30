@@ -43,11 +43,6 @@ body.forside { background: #7fd3ee; overflow: hidden; -webkit-tap-highlight-colo
 .spil-liste li { display: contents; }
 .har-kort .spil-liste { display: none; }
 
-/* Log ind-knappen i bunden (kun når man ikke er logget ind) */
-.kort-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; justify-content: center; padding: .5rem .75rem calc(.5rem + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
-.kort-bar > * { pointer-events: auto; }
-.kort-bar .button { min-height: 48px; min-width: 0; padding: .6rem 1.1rem; font-size: 1.05rem; box-shadow: 0 3px 12px rgba(0, 0, 0, .18); }
-
 /* Menuen øverst til højre. Hører sammen med /js/menu.js. */
 .menu { position: fixed; top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(8px + env(safe-area-inset-right, 0px)); z-index: 7; }
 .menu-knap { position: relative; z-index: 2; display: grid; place-items: center; width: 52px; height: 52px; margin-left: auto; border-radius: 50%; background: rgba(255, 255, 255, .94); color: var(--ink); box-shadow: 0 3px 12px rgba(0, 0, 0, .18); cursor: pointer; list-style: none; user-select: none; -webkit-user-select: none; }

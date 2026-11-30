@@ -24,6 +24,7 @@ public partial class LoginFlowTests(BrowserFixture fx) : IClassFixture<BrowserFi
 
         await page.GotoAsync(fx.BaseUrl + "/");
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Stjær Spillet" })).ToBeVisibleAsync();
+        await page.GetByTestId("menu").ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Log ind" }).ClickAsync();
 
         await Assertions.Expect(page.GetByTestId("consent")).ToContainTextAsync("Bed en voksen om hjælp");
@@ -95,6 +96,7 @@ public partial class LoginFlowTests(BrowserFixture fx) : IClassFixture<BrowserFi
 
         await page.GetByTestId("menu").ClickAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Log ud" }).ClickAsync();
+        await page.GetByTestId("menu").ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = "Log ind" })).ToBeVisibleAsync();
         Assert.Empty(errors);
     }
