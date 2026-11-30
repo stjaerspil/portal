@@ -93,7 +93,7 @@ public partial class LoginTests(PortalFactory factory) : IClassFixture<PortalFac
     }
 
     [Fact]
-    public async Task Sms_contains_code_and_autofill_line()
+    public async Task Login_sms_contains_code()
     {
         var phone = NewPhone();
         await RequestCodeAsync(factory.CreateBrowser(), phone);
@@ -101,7 +101,7 @@ public partial class LoginTests(PortalFactory factory) : IClassFixture<PortalFac
         var code = LastCode(phone);
 
         Assert.Matches("^[0-9]{6}$", code);
-        Assert.EndsWith($"@stjaerspillet.dk #{code}", sms.Text);
+        Assert.Equal($"Din kode til login på Stjær Spillet er {code}", sms.Text);
     }
 
     [Fact]
