@@ -21,8 +21,11 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
 
     private async Task<(IBrowserContext Context, IPage Page, List<string> Errors)> OpenAsync(string device, bool reducedMotion)
     {
-        var options = fx.Playwright.Devices[device];
-        options.ReducedMotion = reducedMotion ? ReducedMotion.Reduce : ReducedMotion.NoPreference;
+        // Kopi: Devices giver den samme instans hver gang, så ændringer ville smitte af på andre tests.
+        var options = new BrowserNewContextOptions(fx.Playwright.Devices[device])
+        {
+            ReducedMotion = reducedMotion ? ReducedMotion.Reduce : ReducedMotion.NoPreference,
+        };
         var context = await fx.Browser.NewContextAsync(options);
         var page = await context.NewPageAsync();
         var errors = new List<string>();
@@ -88,8 +91,7 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
     [Fact]
     public async Task Without_javascript_the_games_are_ordinary_links()
     {
-        var options = fx.Playwright.Devices["iPhone 13"];
-        options.JavaScriptEnabled = false;
+        var options = new BrowserNewContextOptions(fx.Playwright.Devices["iPhone 13"]) { JavaScriptEnabled = false };
         await using var context = await fx.Browser.NewContextAsync(options);
         var page = await context.NewPageAsync();
         await page.GotoAsync(fx.BaseUrl + "/");
