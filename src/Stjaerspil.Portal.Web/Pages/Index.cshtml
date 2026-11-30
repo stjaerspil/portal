@@ -68,13 +68,6 @@
     </nav>
 </details>
 
-@if (!Model.IsLoggedIn)
-{
-    <div class="kort-bar">
-        <a class="button" href="/log-ind">🔑 Log ind</a>
-    </div>
-}
-
 @section Scripts {
     <script src="~/js/kort.js" asp-append-version="true" defer></script>
     <script src="~/js/menu.js" asp-append-version="true" defer></script>
