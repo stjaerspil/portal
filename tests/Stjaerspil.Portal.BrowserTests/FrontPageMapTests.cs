@@ -53,7 +53,17 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Stjær Spillet" })).ToBeVisibleAsync();
         await Assertions.Expect(page.Locator("#kort .bld")).ToHaveCountAsync(10);
         await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = "Log ind" })).ToBeVisibleAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = "Privatliv" })).ToBeVisibleAsync();
+        // Menuen øverst til højre: åbner ved tryk, og lukker igen ved tryk udenfor uden at ramme kortet.
+        var om = page.GetByRole(AriaRole.Link, new() { Name = "Om.." });
+        await Assertions.Expect(om).ToBeHiddenAsync();
+        await page.GetByTestId("menu").TapAsync();
+        await Assertions.Expect(om).ToBeVisibleAsync();
+        await Assertions.Expect(om).ToHaveAttributeAsync("href", "/privatliv");
+        Assert.True(await page.EvaluateAsync<bool>("() => { const r = document.querySelector('.menu-panel').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }"));
+        var size = page.ViewportSize!;
+        await page.Touchscreen.TapAsync(size.Width / 2f, size.Height * 0.75f);
+        await Assertions.Expect(om).ToBeHiddenAsync();
+        await Assertions.Expect(page.Locator("#kort .bub")).ToHaveCountAsync(0);
         // Spillet fra konfigurationen er et link på kortet; de andre steder er knapper.
         await Assertions.Expect(page.Locator(".bld[data-id=hallen]")).ToHaveAttributeAsync("role", "link");
         await Assertions.Expect(page.Locator(".bld[data-id=hallen]")).ToHaveAttributeAsync("aria-label", "Testspil");

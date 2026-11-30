@@ -54,9 +54,15 @@ public partial class LoginFlowTests(BrowserFixture fx) : IClassFixture<BrowserFi
         await page.GetByTestId("player").Filter(new() { HasText = "Ida" }).ClickAsync();
 
         await page.WaitForURLAsync(fx.BaseUrl + "/", new() { WaitUntil = WaitUntilState.Commit });
-        await Assertions.Expect(page.GetByTestId("active-profile")).ToContainTextAsync("Ida");
         await AssertNoHorizontalScrollAsync(page);
         await ScreenshotAsync(page, device, "forside-logget-ind");
+        // Knapperne ligger i menuen øverst til højre.
+        await page.GetByTestId("menu").ClickAsync();
+        await Assertions.Expect(page.GetByTestId("active-profile")).ToContainTextAsync("Ida");
+        await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = "Skift spiller" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = "Om.." })).ToBeVisibleAsync();
+        await AssertNoHorizontalScrollAsync(page);
+        await ScreenshotAsync(page, device, "forside-menu");
 
         // Min side: slet Ida med kode fra SMS.
         // Ida spiller, så Min side kræver først skift til den voksne + voksen-spørgsmål.
@@ -87,6 +93,7 @@ public partial class LoginFlowTests(BrowserFixture fx) : IClassFixture<BrowserFi
         await Assertions.Expect(page.GetByTestId("profile-row")).ToHaveCountAsync(1);
         await page.GetByRole(AriaRole.Link, new() { Name = "Til forsiden" }).ClickAsync();
 
+        await page.GetByTestId("menu").ClickAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Log ud" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = "Log ind" })).ToBeVisibleAsync();
         Assert.Empty(errors);

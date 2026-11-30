@@ -9,6 +9,9 @@ body.forside { background: #7fd3ee; overflow: hidden; -webkit-tap-highlight-colo
 .kort-titel svg { display: block; width: 100%; overflow: visible; }
 .kort-titel text { font: 800 92px ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif; text-anchor: middle; fill: #fff; stroke: #1d4e89; stroke-width: 16px; stroke-linejoin: round; paint-order: stroke; letter-spacing: 1px; }
 
+/* Smal skærm: buen rykker lidt ned, så dens højre ende går fri af menuknappen. */
+@media (max-width: 600px) and (orientation: portrait) { .kort-titel { top: calc(30px + env(safe-area-inset-top, 0px)); } }
+
 /* Bygninger */
 .bld { cursor: pointer; outline: none; }
 .bld:focus-visible .hit { stroke: #fff; stroke-width: 4; stroke-dasharray: 8 6; }
@@ -40,16 +43,29 @@ body.forside { background: #7fd3ee; overflow: hidden; -webkit-tap-highlight-colo
 .spil-liste li { display: contents; }
 .har-kort .spil-liste { display: none; }
 
-/* Knapperne fra før: log ind, spiller, Min side, admin, privatliv */
-.kort-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; align-items: center; padding: .5rem .75rem calc(.5rem + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
-.kort-bar > *, .kort-bar form > * { pointer-events: auto; }
-.kort-bar form { display: contents; }
+/* Log ind-knappen i bunden (kun når man ikke er logget ind) */
+.kort-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; justify-content: center; padding: .5rem .75rem calc(.5rem + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
+.kort-bar > * { pointer-events: auto; }
 .kort-bar .button { min-height: 48px; min-width: 0; padding: .6rem 1.1rem; font-size: 1.05rem; box-shadow: 0 3px 12px rgba(0, 0, 0, .18); }
-.kort-bar .button-quiet { background: rgba(255, 255, 255, .94); border-width: 2px; }
-.kort-bar .who { flex-direction: row; gap: .4rem; padding: .2rem .9rem .2rem .3rem; background: rgba(255, 255, 255, .94); border-radius: 999px; box-shadow: 0 3px 12px rgba(0, 0, 0, .18); }
-.kort-bar .avatar-big { font-size: 1.6rem; width: 40px; height: 40px; }
-.kort-bar .who-name { font-size: 1.1rem; }
-.kort-privatliv { padding: .5rem .8rem; border-radius: 999px; background: rgba(255, 255, 255, .8); color: var(--ink); font-size: .95rem; }
+
+/* Menuen øverst til højre. Hører sammen med /js/menu.js. */
+.menu { position: fixed; top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(8px + env(safe-area-inset-right, 0px)); z-index: 7; }
+.menu-knap { position: relative; z-index: 2; display: grid; place-items: center; width: 52px; height: 52px; margin-left: auto; border-radius: 50%; background: rgba(255, 255, 255, .94); color: var(--ink); box-shadow: 0 3px 12px rgba(0, 0, 0, .18); cursor: pointer; list-style: none; user-select: none; -webkit-user-select: none; }
+.menu-knap::-webkit-details-marker { display: none; }
+.menu-knap:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+/* Den aktive spillers figur som et lille mærke på knappen */
+.menu-avatar { position: absolute; left: -10px; bottom: -10px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); font-size: 1.2rem; line-height: 1; }
+.menu-burger { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; }
+.menu-bag { position: fixed; inset: 0; z-index: 1; background: rgba(29, 53, 87, .25); }
+.menu-panel { position: relative; z-index: 2; display: flex; flex-direction: column; gap: .25rem; width: min(18rem, calc(100vw - 16px)); max-height: calc(100vh - 84px); max-height: calc(100dvh - 84px); overflow-y: auto; margin-top: .5rem; padding: .5rem; border-radius: 1.5rem; background: #fff; box-shadow: 0 8px 28px rgba(0, 0, 0, .28); text-align: left; }
+.menu-panel form { display: contents; }
+.menu-hvem { display: flex; align-items: center; gap: .75rem; padding: .35rem .75rem .6rem; margin-bottom: .25rem; border-bottom: 2px solid #eef1f5; }
+.menu-hvem .avatar { font-size: 2rem; width: 52px; height: 52px; flex: none; }
+.menu-hvem .who-name { font-size: 1.35rem; min-width: 0; overflow-wrap: anywhere; }
+.menu-punkt { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 60px; padding: .5rem .75rem; border: 0; border-radius: 1rem; background: none; color: var(--ink); font-family: inherit; font-size: 1.3rem; font-weight: 700; line-height: 1.2; text-align: left; text-decoration: none; cursor: pointer; }
+.menu-punkt:hover, .menu-punkt:active { background: #eef6fb; }
+.menu-punkt:focus-visible { outline: 4px solid var(--ink); outline-offset: -4px; }
+.menu-ikon { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50%; background: #f1ead6; font-size: 1.6rem; line-height: 1; }
 .kort-notice { position: fixed; top: calc(34vh); left: 50%; transform: translateX(-50%); z-index: 6; max-width: 90vw; box-shadow: 0 3px 12px rgba(0, 0, 0, .18); }
 
 @media (prefers-reduced-motion: reduce) {

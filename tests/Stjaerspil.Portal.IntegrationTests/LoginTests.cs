@@ -346,6 +346,7 @@ public partial class LoginTests(PortalFactory factory) : IClassFixture<PortalFac
         var html = await factory.CreateBrowser().GetStringAsync("/privatliv", Ct);
         Assert.Contains("<h1", html);
         Assert.Contains("<h1>Privatliv", html);
+        Assert.Contains("<title>Om.. · Stjær Spillet</title>", html);
         Assert.DoesNotContain("<script", html);
     }
 
