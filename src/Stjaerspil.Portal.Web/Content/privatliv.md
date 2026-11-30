@@ -1,10 +1,13 @@
 # Privatliv på stjaerspillet.dk
 
-Stjær Spillet er et gratis spilunivers målrettet børn i Stjær (postnummer 8464).
+**Stjær Spillet** er et gratis spilunivers for børn i Stjær (8464).
+Her kan børnene lære deres egen by at kende på en sjov og lærerig måde, alle de steder de kender fra hverdagen, bliver til spil, de kan udforske.
+Spillene kan spilles af alle uden login. Med en konto kan børn og forældre også bygge deres egne baner og dele dem med de andre børn.
+Alt er gratis, uden reklamer, og det bliver ved med at være sådan.
 
 ## Hvem står bag?
 
-Aarhus IT ApS (CVR: 37978183). Skriv hvis du har spørgsmål.
+Aarhus IT ApS, Vestebro 80 (CVR: 37978183). Skriv hvis du har spørgsmål.
 
 ## Hvad gemmer vi?
 
