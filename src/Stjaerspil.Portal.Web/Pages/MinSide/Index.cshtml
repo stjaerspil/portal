@@ -1,0 +1,53 @@
+@page "/min-side"
+@model Stjaerspil.Portal.Web.Pages.MinSide.IndexModel
+@{
+    ViewData["Title"] = "Min side";
+}
+<h1 class="title title-small">Min side</h1>
+<p class="lead">Kun for den voksne.</p>
+
+@if (Model.MessageText is { } message)
+{
+    <p class="notice" role="status" data-testid="notice">@message</p>
+}
+
+<section class="card card-wide">
+    <h2 class="subtitle">Spillere</h2>
+    <ul class="profile-list">
+        @foreach (var p in Model.Profiles)
+        {
+            var avatar = Avatars.Get(p.Avatar);
+            <li class="profile-row" data-testid="profile-row">
+                <span class="avatar" role="img" aria-label="@avatar.Name">@avatar.Emoji</span>
+                <span class="profile-info">
+                    <strong>@p.FirstName</strong>
+                    <span class="small">@(p.IsOwner ? "Dig (voksen)" : "Barn")@(p.BirthYear is { } y ? $", født {y}" : "")@(p.NameMayBeShown ? "" : ", navn skjult")</span>
+                </span>
+                <span class="profile-actions">
+                    <a class="link" href="/profil/ret/@p.Id" aria-label="Ret @p.FirstName">Ret</a>
+                    @if (!p.IsOwner)
+                    {
+                        <a class="link link-danger" href="/slet?profil=@p.Id" aria-label="Slet @p.FirstName">Slet</a>
+                    }
+                </span>
+            </li>
+        }
+    </ul>
+    <a class="button button-quiet" href="/profil/barn"><span aria-hidden="true">➕</span> Tilføj et barn</a>
+</section>
+
+<section class="card card-wide">
+    <h2 class="subtitle">Din konto</h2>
+    <p>Mobilnummer: <strong>@Model.MaskedPhone</strong></p>
+    <form method="post" asp-page-handler="Updates" class="stack">
+        <label class="check">
+            <input type="checkbox" name="wantsUpdates" value="true" @(Model.WantsUpdates ? "checked" : "") />
+            <span>Ja tak til en sjælden SMS om nyt på Stjær Spillet</span>
+        </label>
+        <button type="submit" class="button button-quiet">Gem</button>
+    </form>
+    <p class="small">Læs om <a href="/privatliv">privatliv</a>.</p>
+    <a class="link link-danger" href="/slet?konto=1">Slet min konto</a>
+</section>
+
+<p><a class="link" href="/">← Til forsiden</a></p>

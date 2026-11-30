@@ -32,6 +32,14 @@ public class BrowserFixture : IAsyncLifetime
         _app.StartServer();
         BaseUrl = _app.ClientOptions.BaseAddress.ToString().TrimEnd('/');
 
+        // Varm appen op (JIT, EF-model, første databasekald), så første browser-assertion ikke rammer koldstart på CI.
+        using (var http = new HttpClient { BaseAddress = new Uri(BaseUrl), Timeout = TimeSpan.FromSeconds(60) })
+        {
+            (await http.GetAsync("/health")).EnsureSuccessStatusCode();
+            (await http.GetAsync("/api/v1/mig")).EnsureSuccessStatusCode();
+            (await http.GetAsync("/log-ind")).EnsureSuccessStatusCode();
+        }
+
         Playwright = await Microsoft.Playwright.Playwright.CreateAsync();
         var executable = Environment.GetEnvironmentVariable("PLAYWRIGHT_CHROMIUM_EXECUTABLE");
         Browser = await Playwright.Chromium.LaunchAsync(new()

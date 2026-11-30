@@ -132,3 +132,17 @@ body {
     background: var(--accent); color: #fff; font-weight: 700; display: grid; place-items: center;
 }
 .player:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
+
+/* Min side og sletning */
+.subtitle { font-size: 1.4rem; margin: 0; }
+.notice { background: #e8f5e9; color: #1b5e20; border-radius: 1rem; padding: 0.75rem 1rem; font-weight: 700; margin: 0; }
+.profile-list, .plain-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.plain-list li::before { content: "• "; }
+.profile-row { display: flex; align-items: center; gap: 0.75rem; }
+.profile-row .avatar { font-size: 2.5rem; line-height: 1; }
+.profile-info { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.profile-actions { display: flex; gap: 1rem; }
+.profile-actions a { padding: 0.5rem 0.25rem; }
+.link-danger { color: #b00020; font-weight: 700; }
+.button-danger { background: #b00020; color: #fff; }
+.stack { display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-start; }

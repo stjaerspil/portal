@@ -41,6 +41,24 @@ public sealed partial class LoginService(
     {
         if (!PhoneNumber.TryParse(phoneInput, out var phone))
             return new(RequestCodeStatus.InvalidPhone);
+        return await SendCodeAsync(phone, LoginPurpose.Login, ipKey, ct);
+    }
+
+    /// <summary>Kode til at bekræfte sletning af en profil eller hele kontoen. Sendes til kontoens eget nummer.</summary>
+    public async Task<RequestCodeResult> RequestDeleteCodeAsync(Guid accountId, bool wholeAccount, string? ipKey, CancellationToken ct)
+    {
+        var phoneValue = await db.Accounts.Where(a => a.Id == accountId).Select(a => a.Phone).FirstOrDefaultAsync(ct);
+        if (phoneValue is null || !PhoneNumber.TryParse(phoneValue, out var phone))
+            return new(RequestCodeStatus.InvalidPhone);
+        return await SendCodeAsync(phone, LoginPurpose.DeleteAccount, ipKey, ct,
+            code => ComposeDeleteText(code, wholeAccount ? "hele din konto" : "en spiller"));
+    }
+
+    private async Task<RequestCodeResult> SendCodeAsync(
+        PhoneNumber phone, LoginPurpose purpose, string? ipKey, CancellationToken ct, Func<string, string>? compose = null)
+    {
+        compose ??= ComposeText;
+        var kind = purpose == LoginPurpose.Login ? SmsKind.LoginCode : SmsKind.DeleteCode;
 
         // 1) Under lås: tjek lofter og gem kode + SMS-log (status Pending). Kort transaktion uden netværkskald.
         var strategy = db.Database.CreateExecutionStrategy();
@@ -57,7 +75,7 @@ public sealed partial class LoginService(
                 if (await IsRateLimitedAsync(phone, ipKey, now, ct))
                     return null;
 
-                message = new SmsMessage(phone.Value, SmsKind.LoginCode, ipKey, now);
+                message = new SmsMessage(phone.Value, kind, ipKey, now);
                 var blocked = await db.Accounts.AnyAsync(a => a.Phone == phone.Value && a.IsBlocked, ct);
                 var skipReason = blocked ? "spærret konto"
                     : Options.SmsOnlyToAdmins && !IsAdmin(phone) ? "kun admin-numre"
@@ -66,8 +84,8 @@ public sealed partial class LoginService(
                 // Uden SMS gemmes en kode, som ikke kan gættes; svaret er det samme som ellers.
                 var code = LoginCode.Generate(Options.CodeLength);
                 loginCode = skipReason is null
-                    ? new LoginCode(phone.Value, LoginPurpose.Login, code, Options.CodeLifetime, ipKey, now)
-                    : LoginCode.Decoy(phone.Value, LoginPurpose.Login, Options.CodeLifetime, ipKey, now);
+                    ? new LoginCode(phone.Value, purpose, code, Options.CodeLifetime, ipKey, now)
+                    : LoginCode.Decoy(phone.Value, purpose, Options.CodeLifetime, ipKey, now);
                 if (skipReason is not null) message.MarkSkipped(skipReason);
 
                 db.SmsMessages.Add(message);
@@ -98,7 +116,7 @@ public sealed partial class LoginService(
         var status = RequestCodeStatus.Sent;
         try
         {
-            await sms.SendAsync(phone, ComposeText(prepared.Code), prepared.Message.Id.ToString("N"), Options.CodeLifetime, ct);
+            await sms.SendAsync(phone, compose(prepared.Code), prepared.Message.Id.ToString("N"), Options.CodeLifetime, ct);
             prepared.Message.MarkSent(sms.Name);
             LogSent(phone.Masked, sms.Name);
         }
@@ -119,37 +137,11 @@ public sealed partial class LoginService(
         Guid codeId, string? code, bool wantsUpdates, string? userAgent, CancellationToken ct)
     {
         var now = clock.GetUtcNow();
-        var max = Options.MaxAttempts;
-        var loginCode = await db.LoginCodes.AsNoTracking()
-            .FirstOrDefaultAsync(c => c.Id == codeId && c.Purpose == LoginPurpose.Login, ct);
-        if (loginCode is null)
-            return new(VerifyCodeStatus.Expired);
+        var (check, phoneValue) = await ClaimCodeAsync(codeId, LoginPurpose.Login, code, now, ct);
+        if (check.Status != VerifyCodeStatus.Ok)
+            return check;
 
-        var state = loginCode.StateAt(now, max);
-        if (state != CodeCheck.Ok)
-            return Rejected(state);
-
-        if (!loginCode.Matches(code))
-        {
-            // Atomar optælling: parallelle gæt kan ikke komme forbi loftet.
-            var counted = await db.LoginCodes
-                .Where(c => c.Id == codeId && c.UsedAt == null && c.FailedAttempts < max)
-                .ExecuteUpdateAsync(u => u.SetProperty(c => c.FailedAttempts, c => c.FailedAttempts + 1), ct);
-            if (counted == 0)
-                return new(VerifyCodeStatus.TooManyAttempts);
-
-            var failed = await db.LoginCodes.Where(c => c.Id == codeId).Select(c => c.FailedAttempts).FirstAsync(ct);
-            return failed >= max ? new(VerifyCodeStatus.TooManyAttempts) : new(VerifyCodeStatus.Wrong, max - failed);
-        }
-
-        // Atomar engangsbrug: kun én forespørgsel kan bruge koden.
-        var claimed = await db.LoginCodes
-            .Where(c => c.Id == codeId && c.UsedAt == null && c.FailedAttempts < max && c.ExpiresAt > now)
-            .ExecuteUpdateAsync(u => u.SetProperty(c => c.UsedAt, now), ct);
-        if (claimed == 0)
-            return new(VerifyCodeStatus.Expired);
-
-        var phone = PhoneNumber.Parse(loginCode.Phone);
+        var phone = PhoneNumber.Parse(phoneValue!);
         var account = await GetOrCreateAccountAsync(phone, wantsUpdates, now, ct);
         if (account.IsBlocked)
             return new(VerifyCodeStatus.Blocked);
@@ -162,6 +154,52 @@ public sealed partial class LoginService(
         LogLoggedIn(phone.Masked);
 
         return new(VerifyCodeStatus.Ok, 0, account.Id, session.Id, isAdmin, account.OwnProfile is not null);
+    }
+
+    /// <summary>Bekræfter en slette-kode. Koden skal være sendt til netop denne kontos nummer.</summary>
+    public async Task<VerifyCodeResult> VerifyDeleteCodeAsync(Guid codeId, Guid accountId, string? code, CancellationToken ct)
+    {
+        var phone = await db.Accounts.Where(a => a.Id == accountId).Select(a => a.Phone).FirstOrDefaultAsync(ct);
+        var owned = phone is not null && await db.LoginCodes.AnyAsync(c => c.Id == codeId && c.Phone == phone, ct);
+        if (!owned)
+            return new(VerifyCodeStatus.Expired);
+
+        var (check, _) = await ClaimCodeAsync(codeId, LoginPurpose.DeleteAccount, code, clock.GetUtcNow(), ct);
+        return check.Status == VerifyCodeStatus.Ok ? new(VerifyCodeStatus.Ok, 0, accountId) : check;
+    }
+
+    /// <summary>Fælles tjek: rigtig kode, ikke udløbet, ikke for mange forsøg, og brug den præcis én gang (atomart).</summary>
+    private async Task<(VerifyCodeResult Result, string? Phone)> ClaimCodeAsync(
+        Guid codeId, LoginPurpose purpose, string? code, DateTimeOffset now, CancellationToken ct)
+    {
+        var max = Options.MaxAttempts;
+        var loginCode = await db.LoginCodes.AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Id == codeId && c.Purpose == purpose, ct);
+        if (loginCode is null)
+            return (new(VerifyCodeStatus.Expired), null);
+
+        var state = loginCode.StateAt(now, max);
+        if (state != CodeCheck.Ok)
+            return (Rejected(state), null);
+
+        if (!loginCode.Matches(code))
+        {
+            // Atomar optælling: parallelle gæt kan ikke komme forbi loftet.
+            var counted = await db.LoginCodes
+                .Where(c => c.Id == codeId && c.UsedAt == null && c.FailedAttempts < max)
+                .ExecuteUpdateAsync(u => u.SetProperty(c => c.FailedAttempts, c => c.FailedAttempts + 1), ct);
+            if (counted == 0)
+                return (new(VerifyCodeStatus.TooManyAttempts), null);
+
+            var failed = await db.LoginCodes.Where(c => c.Id == codeId).Select(c => c.FailedAttempts).FirstAsync(ct);
+            return (failed >= max ? new(VerifyCodeStatus.TooManyAttempts) : new(VerifyCodeStatus.Wrong, max - failed), null);
+        }
+
+        // Atomar engangsbrug: kun én forespørgsel kan bruge koden.
+        var claimed = await db.LoginCodes
+            .Where(c => c.Id == codeId && c.UsedAt == null && c.FailedAttempts < max && c.ExpiresAt > now)
+            .ExecuteUpdateAsync(u => u.SetProperty(c => c.UsedAt, now), ct);
+        return claimed == 0 ? (new(VerifyCodeStatus.Expired), null) : (new(VerifyCodeStatus.Ok), loginCode.Phone);
     }
 
     private async Task<Account> GetOrCreateAccountAsync(PhoneNumber phone, bool wantsUpdates, DateTimeOffset now, CancellationToken ct)
@@ -198,6 +236,9 @@ public sealed partial class LoginService(
     internal string ComposeText(string code) =>
         $"Din kode til Stjær Spillet er {code}\n\n@{smsOptions.Value.AutofillDomain} #{code}";
 
+    internal string ComposeDeleteText(string code, string what) =>
+        $"Din kode til at SLETTE {what} på Stjær Spillet er {code}. Har du ikke bedt om det, så ignorer beskeden.\n\n@{smsOptions.Value.AutofillDomain} #{code}";
+
     private async Task<bool> IsRateLimitedAsync(PhoneNumber phone, string? ipKey, DateTimeOffset now, CancellationToken ct)
     {
         var codeKinds = new[] { SmsKind.LoginCode, SmsKind.DeleteCode };
@@ -225,13 +266,13 @@ public sealed partial class LoginService(
         return total >= Options.MaxSmsPerDay;
     }
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Login-SMS sendt til {Phone} via {Provider}")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Kode-SMS sendt til {Phone} via {Provider}")]
     private partial void LogSent(string phone, string provider);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Login-SMS til {Phone} afvist af loft")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Kode-SMS til {Phone} afvist af loft")]
     private partial void LogRateLimited(string phone);
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "Login-SMS til {Phone} kunne ikke sendes: {Reason}")]
+    [LoggerMessage(Level = LogLevel.Error, Message = "Kode-SMS til {Phone} kunne ikke sendes: {Reason}")]
     private partial void LogSendFailed(string phone, string reason);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Logget ind: {Phone}")]

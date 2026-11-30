@@ -2,6 +2,11 @@
 @model IndexModel
 <h1 class="title">Stjær Spillet</h1>
 
+@if (Model.AccountDeleted)
+{
+    <p class="notice" role="status" data-testid="notice">Kontoen er slettet. Tak fordi I spillede med.</p>
+}
+
 @if (Model.IsLoggedIn)
 {
     @if (Model.Profile is { } profile)
@@ -14,6 +19,7 @@
     }
     <div class="actions">
         <a class="button" href="/profil/vaelg"><span aria-hidden="true">🔄</span> Skift spiller</a>
+        <a class="button button-quiet" href="/min-side"><span aria-hidden="true">⚙️</span> Min side</a>
     </div>
     <form method="post" asp-page="/LogUd" class="actions">
         <button type="submit" class="button button-quiet">Log ud</button>

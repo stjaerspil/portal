@@ -1,0 +1,42 @@
+@page "/slet"
+@model Stjaerspil.Portal.Web.Pages.Slet.IndexModel
+@{
+    ViewData["Title"] = Model.DeletesAccount ? "Slet konto" : "Slet profil";
+}
+@if (Model.DeletesAccount)
+{
+    <h1 class="title title-small">Slet din konto?</h1>
+    <div class="card card-wide">
+        <p>Vi sletter med det samme:</p>
+        <ul class="plain-list" data-testid="what">
+            <li>Dit mobilnummer</li>
+            <li>@(Model.ProfileCount <= 1 ? "Din profil (navn, figur og fødselsår)" : $"Alle {Model.ProfileCount} spillere (navne, figurer og fødselsår)")</li>
+            <li>Alle logins på alle enheder</li>
+        </ul>
+        <p><strong>Det kan ikke fortrydes.</strong></p>
+    </div>
+}
+else
+{
+    var avatar = Avatars.Get(Model.Child!.Avatar);
+    <h1 class="title title-small">Slet @Model.Child.FirstName?</h1>
+    <div class="card card-wide">
+        <div class="who">
+            <span class="avatar avatar-big" role="img" aria-label="@avatar.Name">@avatar.Emoji</span>
+            <span class="who-name">@Model.Child.FirstName</span>
+        </div>
+        <p data-testid="what">Profilen slettes med det samme. Det kan ikke fortrydes.</p>
+    </div>
+}
+
+<form method="post" class="card card-wide">
+    <input type="hidden" name="profil" value="@Model.ProfileId" />
+    <input type="hidden" name="konto" value="@Model.AccountParam" />
+    <p>For at være sikker sender vi en kode til <strong>@Model.MaskedPhone</strong>.</p>
+    @if (Model.Error is { } error)
+    {
+        <p class="error" role="alert" data-testid="error">@error</p>
+    }
+    <button type="submit" class="button button-danger">Send kode</button>
+</form>
+<p><a class="link" href="/min-side">← Nej, tilbage</a></p>

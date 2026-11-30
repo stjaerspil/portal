@@ -58,3 +58,12 @@
 - [x] Testspil i `games/test` til `https://test.stjaerspillet.dk`.
 - [x] Browsertest: spil på andet subdomæne → login → voksen + barn → vælg barn → tilbage i spillet med barnets figur → skift spiller (iPhone og iPad).
 - [x] Guide: `docs/spil-guide.md`.
+
+## PR 6: Min side og sletning med SMS-kode
+
+- [x] `/min-side` (kun logget ind): spillere med figur, voksen/barn, fødselsår, om navnet er skjult; mobilnummer kun skjult (+45 ******NN).
+- [x] Ret en profil (`/profil/ret/{id}`) med "barnets"/"din" tekster. Kun kontoens egne profiler.
+- [x] Nyheds-SMS til/fra.
+- [x] Slet et barn eller hele kontoen kræver en kode sendt på SMS til den voksnes nummer (samme regler: 6 cifre, 5 min, 5 forsøg, lofter). Den voksnes egen profil slettes kun med kontoen.
+- [x] Slettekoder og loginkoder kan ikke bruges i stedet for hinanden, og en kode virker kun for den konto, den blev sendt til.
+- [x] Sletning af konto fjerner med det samme mobilnummer, profiler, logins (alle enheder), koder og SMS-log for nummeret.

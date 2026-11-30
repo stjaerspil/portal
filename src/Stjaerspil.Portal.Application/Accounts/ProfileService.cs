@@ -61,6 +61,21 @@ public sealed class ProfileService(IPortalDbContext db, TimeProvider clock)
             return new AddChildResult(AddChildStatus.Added, profile);
         });
     }
+
+    /// <summary>Retter navn, figur, fødselsår og "navn må vises". Kun kontoens egne profiler.</summary>
+    public async Task<bool> UpdateProfileAsync(
+        Guid accountId, Guid profileId, string firstName, string avatar, int? birthYear, bool nameMayBeShown, CancellationToken ct)
+    {
+        var profile = await GetProfileAsync(accountId, profileId, ct);
+        if (profile is null) return false;
+        profile.Update(firstName, avatar, birthYear, nameMayBeShown, clock.GetUtcNow());
+        await db.SaveChangesAsync(ct);
+        return true;
+    }
+
+    /// <summary>Sletter en børneprofil. Den voksnes egen profil slettes kun sammen med kontoen.</summary>
+    public async Task<bool> DeleteChildAsync(Guid accountId, Guid profileId, CancellationToken ct) =>
+        await db.Profiles.Where(p => p.AccountId == accountId && p.Id == profileId && !p.IsOwner).ExecuteDeleteAsync(ct) > 0;
 }
 
 public enum AddChildStatus { Added, NoOwnProfile, LimitReached }

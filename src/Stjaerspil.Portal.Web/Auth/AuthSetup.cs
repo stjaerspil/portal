@@ -9,6 +9,7 @@ namespace Stjaerspil.Portal.Web.Auth;
 public static class AuthSetup
 {
     public const string LoginRateLimit = "login";
+    public const string DeleteRateLimit = "slet";
 
     public static IServiceCollection AddPortalAuth(this IServiceCollection services, IConfiguration configuration, IHostEnvironment env)
     {
@@ -43,6 +44,12 @@ public static class AuthSetup
             o.AddPolicy(LoginRateLimit, ctx => RateLimitPartition.GetFixedWindowLimiter(
                 IpKey.For(ctx.Connection.RemoteIpAddress) ?? "ukendt",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = login.MaxRequestsPerIpPer10Minutes, Window = TimeSpan.FromMinutes(10), QueueLimit = 0 }));
+            // Sletning: kun POST tæller (at se bekræftelsessiden må ikke ramme loftet).
+            o.AddPolicy(DeleteRateLimit, ctx => HttpMethods.IsPost(ctx.Request.Method)
+                ? RateLimitPartition.GetFixedWindowLimiter(
+                    "slet:" + (IpKey.For(ctx.Connection.RemoteIpAddress) ?? "ukendt"),
+                    _ => new FixedWindowRateLimiterOptions { PermitLimit = login.MaxRequestsPerIpPer10Minutes, Window = TimeSpan.FromMinutes(10), QueueLimit = 0 })
+                : RateLimitPartition.GetNoLimiter("slet-get"));
             o.OnRejected = async (ctx, ct) =>
             {
                 ctx.HttpContext.Response.ContentType = "text/plain; charset=utf-8";

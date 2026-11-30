@@ -12,6 +12,7 @@ public static class DependencyInjection
         services.AddScoped<LoginService>();
         services.AddScoped<SessionService>();
         services.AddScoped<ProfileService>();
+        services.AddScoped<AccountService>();
         return services;
     }
 }

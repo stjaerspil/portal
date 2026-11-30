@@ -13,7 +13,10 @@ public sealed class CurrentUser(IHttpContextAccessor http, ProfileService profil
     public Guid? AccountId => http.HttpContext?.User.GetAccountId();
     public bool IsAdmin => http.HttpContext?.User.IsInRole(PortalClaims.AdminRole) == true;
 
-    /// <summary>Den valgte profil på denne enhed, ellers kontoens egen. Null hvis ingen profil er oprettet endnu.</summary>
+    /// <summary>
+    /// Den valgte profil på denne enhed, ellers kontoens egen. Null hvis ingen profil er oprettet endnu,
+    /// eller hvis den valgte profil er slettet (så et barns enhed ikke pludselig spiller som den voksne).
+    /// </summary>
     public async Task<Profile?> GetActiveProfileAsync(CancellationToken ct)
     {
         if (_loaded) return _profile;
@@ -22,7 +25,9 @@ public sealed class CurrentUser(IHttpContextAccessor http, ProfileService profil
 
         var all = await profiles.GetProfilesAsync(accountId, ct);
         var chosen = cookies.GetActiveProfileId(ctx.Request, accountId);
-        _profile = all.FirstOrDefault(p => p.Id == chosen) ?? all.FirstOrDefault(p => p.IsOwner) ?? all.FirstOrDefault();
+        _profile = chosen is { } id
+            ? all.FirstOrDefault(p => p.Id == id)
+            : all.FirstOrDefault(p => p.IsOwner) ?? all.FirstOrDefault();
         return _profile;
     }
 }

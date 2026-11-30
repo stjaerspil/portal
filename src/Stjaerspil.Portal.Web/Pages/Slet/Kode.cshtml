@@ -1,0 +1,27 @@
+@page "/slet/kode"
+@model Stjaerspil.Portal.Web.Pages.Slet.KodeModel
+@{
+    ViewData["Title"] = "Bekræft sletning";
+}
+<h1 class="title title-small">@(Model.DeletesAccount ? "Slet din konto" : $"Slet {Model.ChildName}")</h1>
+
+@if (Model.Dead)
+{
+    <p class="error" role="alert" data-testid="error">@Model.Error</p>
+    <a class="button button-quiet" href="/min-side">Til Min side</a>
+}
+else
+{
+    <form method="post" class="card" novalidate>
+        <input type="hidden" name="Target" value="@Model.ShownTarget" />
+        <label for="code" class="label">Kode fra SMS</label>
+        <input id="code" name="Code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*"
+               maxlength="6" class="input input-code" required autofocus />
+        @if (Model.Error is { } error)
+        {
+            <p class="error" role="alert" data-testid="error">@error</p>
+        }
+        <button type="submit" class="button button-danger">@(Model.DeletesAccount ? "Slet kontoen" : "Slet profilen")</button>
+    </form>
+    <p><a class="link" href="/min-side">← Nej, tilbage</a></p>
+}

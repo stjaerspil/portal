@@ -9,5 +9,10 @@ public sealed class IndexModel(CurrentUser user) : PageModel
     public bool IsLoggedIn => user.IsLoggedIn;
     public Profile? Profile { get; private set; }
 
+    [Microsoft.AspNetCore.Mvc.BindProperty(SupportsGet = true, Name = "besked")]
+    public string? Message { get; set; }
+
+    public bool AccountDeleted => Message == "konto-slettet" && !IsLoggedIn;
+
     public async Task OnGetAsync(CancellationToken ct) => Profile = await user.GetActiveProfileAsync(ct);
 }

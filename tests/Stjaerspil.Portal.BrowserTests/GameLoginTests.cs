@@ -26,7 +26,7 @@ public partial class GameLoginTests(SubdomainFixture fx) : IClassFixture<Subdoma
 
         // 1. Ikke logget ind: spillet viser "Log ind".
         await page.GotoAsync(fx.GameUrl + "/");
-        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("Du er ikke logget ind.");
+        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("Du er ikke logget ind.", new() { Timeout = 15_000 });
         await page.GetByRole(AriaRole.Button, new() { Name = "Log ind" }).ClickAsync();
 
         // 2. Login på portalen, ny voksen + et barn.

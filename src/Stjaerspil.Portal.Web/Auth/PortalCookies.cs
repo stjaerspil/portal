@@ -11,9 +11,11 @@ public sealed class PortalCookies(IDataProtectionProvider dp, IOptions<PortalOpt
 {
     public const string ProfileCookie = "stj_profil";
     public const string PendingLoginCookie = "stj_kode";
+    public const string PendingDeleteCookie = "stj_slet";
 
     private readonly IDataProtector _profile = dp.CreateProtector("stj.profile.v1");
     private readonly IDataProtector _pending = dp.CreateProtector("stj.pending-login.v1");
+    private readonly IDataProtector _delete = dp.CreateProtector("stj.pending-delete.v1");
 
     public sealed record PendingLogin(Guid CodeId, string MaskedPhone, bool WantsUpdates, string? ReturnUrl = null);
 
@@ -58,6 +60,30 @@ public sealed class PortalCookies(IDataProtectionProvider dp, IOptions<PortalOpt
 
     public void ClearPendingLogin(HttpResponse response) =>
         response.Cookies.Delete(PendingLoginCookie, Options(TimeSpan.Zero, shared: false));
+
+    /// <summary>Igangværende sletning: hvilken kode og hvad den sletter (en børneprofil, eller hele kontoen når ProfileId er null).</summary>
+    public sealed record PendingDelete(Guid CodeId, Guid AccountId, Guid? ProfileId);
+
+    public PendingDelete? GetPendingDelete(HttpRequest request, Guid accountId)
+    {
+        if (!request.Cookies.TryGetValue(PendingDeleteCookie, out var value)) return null;
+        try
+        {
+            var pending = JsonSerializer.Deserialize<PendingDelete>(_delete.Unprotect(value));
+            return pending?.AccountId == accountId ? pending : null;
+        }
+        catch (Exception ex) when (ex is System.Security.Cryptography.CryptographicException or JsonException)
+        {
+            return null;
+        }
+    }
+
+    public void SetPendingDelete(HttpResponse response, PendingDelete pending) =>
+        response.Cookies.Append(PendingDeleteCookie, _delete.Protect(JsonSerializer.Serialize(pending)),
+            Options(TimeSpan.FromMinutes(10), shared: false));
+
+    public void ClearPendingDelete(HttpResponse response) =>
+        response.Cookies.Delete(PendingDeleteCookie, Options(TimeSpan.Zero, shared: false));
 
     public CookieOptions Options(TimeSpan maxAge, bool shared) => new()
     {

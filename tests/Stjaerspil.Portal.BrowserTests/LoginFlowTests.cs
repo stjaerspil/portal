@@ -58,6 +58,22 @@ public partial class LoginFlowTests(BrowserFixture fx) : IClassFixture<BrowserFi
         await AssertNoHorizontalScrollAsync(page);
         await ScreenshotAsync(page, device, "forside-logget-ind");
 
+        // Min side: slet Ida med kode fra SMS.
+        await page.GetByRole(AriaRole.Link, new() { Name = "Min side" }).ClickAsync();
+        await Assertions.Expect(page.GetByTestId("profile-row")).ToHaveCountAsync(2);
+        await AssertNoHorizontalScrollAsync(page);
+        await ScreenshotAsync(page, device, "min-side");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Slet Ida" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Slet Ida?" })).ToBeVisibleAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Send kode" }).ClickAsync();
+        await page.WaitForURLAsync("**/slet/kode", new() { WaitUntil = WaitUntilState.Commit });
+        var deleteCode = CodeRegex().Match(fx.Sms.LastTo("+45" + phone)!.Text).Value;
+        await page.GetByLabel("Kode fra SMS").FillAsync(deleteCode);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Slet profilen" }).ClickAsync();
+        await Assertions.Expect(page.GetByTestId("notice")).ToHaveTextAsync("Profilen er slettet.");
+        await Assertions.Expect(page.GetByTestId("profile-row")).ToHaveCountAsync(1);
+        await page.GetByRole(AriaRole.Link, new() { Name = "Til forsiden" }).ClickAsync();
+
         await page.GetByRole(AriaRole.Button, new() { Name = "Log ud" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = "Log ind" })).ToBeVisibleAsync();
         Assert.Empty(errors);
