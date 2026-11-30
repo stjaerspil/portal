@@ -1,0 +1,13 @@
+namespace Stjaerspil.Portal.Application;
+
+/// <summary>Portalens faste opsætning. Bindes fra sektionen "Portal".</summary>
+public sealed class PortalOptions
+{
+    public const string SectionName = "Portal";
+
+    /// <summary>Portalens kanoniske værtsnavn, fx "stjaerspillet.dk". Tomt = ingen omdirigering.</summary>
+    public string CanonicalHost { get; set; } = "";
+
+    /// <summary>Værtsnavne som omdirigeres permanent til <see cref="CanonicalHost"/>, fx "www.stjaerspillet.dk".</summary>
+    public string[] RedirectHosts { get; set; } = [];
+}

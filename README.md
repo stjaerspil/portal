@@ -1,0 +1,52 @@
+# Stjær Spillet – portal
+
+Portal med fælles login (SMS) og fælles indhold til børnespil på `*.stjaerspillet.dk`.
+Kører på https://stjaerspillet.dk (`stjaerspil.dk` omdirigeres hertil).
+
+## Struktur (clean architecture)
+
+| Projekt | Ansvar |
+|---|---|
+| `src/Stjaerspil.Portal.Domain` | Entiteter og regler uden afhængigheder |
+| `src/Stjaerspil.Portal.Application` | Use cases og interfaces (fx SMS-gateway) |
+| `src/Stjaerspil.Portal.Infrastructure` | EF Core/PostgreSQL, eksterne tjenester |
+| `src/Stjaerspil.Portal.Web` | Minimal API + Razor Pages, ingen npm/byggetrin |
+| `tests/…UnitTests` | Unit tests |
+| `tests/…IntegrationTests` | API-tests mod rigtig PostgreSQL (Testcontainers, kræver Docker) |
+
+## Kør lokalt
+
+```bash
+docker run -d --name portal-db -e POSTGRES_USER=portal -e POSTGRES_PASSWORD=portal -e POSTGRES_DB=portal -p 5432:5432 postgres:18-alpine
+dotnet run --project src/Stjaerspil.Portal.Web
+```
+
+Migrations køres automatisk ved opstart. Ny migration:
+
+```bash
+dotnet tool restore
+dotnet ef migrations add <Navn> -p src/Stjaerspil.Portal.Infrastructure -s src/Stjaerspil.Portal.Infrastructure -o Persistence/Migrations
+```
+
+## Test og licenstjek
+
+```bash
+dotnet test
+dotnet run tools/license-check.cs   # efter restore; afviser pakker der ikke er gratis/open source
+```
+
+## Konfiguration (miljøvariabler i Coolify)
+
+| Variabel | Formål |
+|---|---|
+| `ConnectionStrings__Portal` | PostgreSQL-forbindelse |
+| `Portal__CanonicalHost` | Kanonisk værtsnavn (standard `stjaerspillet.dk`) |
+| `Portal__RedirectHosts__0..n` | Værter der omdirigeres dertil (standard www.stjaerspillet.dk, stjaerspil.dk, www.stjaerspil.dk) |
+
+Hemmeligheder ligger kun i Coolify, aldrig i repoet.
+
+## Endpoints
+
+- `/` forside
+- `/health` sundhed inkl. database (Coolify healthcheck)
+- `/health/live` processen kører

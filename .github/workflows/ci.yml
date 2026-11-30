@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Licenstjek (kun gratis/open source pakker)
+        run: |
+          dotnet run tools/license-check.cs --self-test
+          dotnet run tools/license-check.cs
+
+      - name: Build
+        run: dotnet build --no-restore -c Release
+
+      - name: Test (unit + integration med PostgreSQL i Testcontainers)
+        run: dotnet test --no-build --configuration Release
+
+      - name: Tjek at migrations matcher modellen
+        run: |
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes \
+            -p src/Stjaerspil.Portal.Infrastructure -s src/Stjaerspil.Portal.Infrastructure --no-build --configuration Release
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Docker build
+        run: docker build -t stjaerspil-portal:ci .

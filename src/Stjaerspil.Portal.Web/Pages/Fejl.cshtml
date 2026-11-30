@@ -1,0 +1,8 @@
+@page
+@model Stjaerspil.Portal.Web.Pages.FejlModel
+@{
+    ViewData["Title"] = Model.IsNotFound ? "Ikke fundet" : "Fejl";
+}
+<h1 class="title">@(Model.IsNotFound ? "Hov!" : "Ups!")</h1>
+<p class="lead">@(Model.IsNotFound ? "Siden findes ikke." : "Noget gik galt. Prøv igen om lidt.")</p>
+<p><a class="button" href="/">Til forsiden</a></p>

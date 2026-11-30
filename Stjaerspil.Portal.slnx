@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Stjaerspil.Portal.Application/Stjaerspil.Portal.Application.csproj" />
+    <Project Path="src/Stjaerspil.Portal.Domain/Stjaerspil.Portal.Domain.csproj" />
+    <Project Path="src/Stjaerspil.Portal.Infrastructure/Stjaerspil.Portal.Infrastructure.csproj" />
+    <Project Path="src/Stjaerspil.Portal.Web/Stjaerspil.Portal.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Stjaerspil.Portal.IntegrationTests/Stjaerspil.Portal.IntegrationTests.csproj" />
+    <Project Path="tests/Stjaerspil.Portal.UnitTests/Stjaerspil.Portal.UnitTests.csproj" />
+  </Folder>
+</Solution>
