@@ -65,10 +65,13 @@
             <a class="menu-punkt" href="/log-ind"><span class="menu-ikon" aria-hidden="true">🔑</span> Log ind</a>
             <a class="menu-punkt" href="/privatliv"><span class="menu-ikon" aria-hidden="true">ℹ️</span> Om..</a>
         }
+        @* Lyd til/fra. Skjult, til lyd.js viser den: uden JavaScript er der ingen lyd at slukke. *@
+        <button type="button" class="menu-punkt" data-lyd-knap data-testid="lyd" aria-pressed="true" hidden><span class="menu-ikon" aria-hidden="true" data-lyd-ikon>🔊</span> <span data-lyd-tekst>Lyd er tændt</span></button>
     </nav>
 </details>
 
 @section Scripts {
     <script src="~/js/kort.js" asp-append-version="true" defer></script>
     <script src="~/js/menu.js" asp-append-version="true" defer></script>
+    <script src="~/js/lyd.js" asp-append-version="true" defer></script>
 }
