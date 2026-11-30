@@ -77,9 +77,7 @@ public sealed partial class LoginService(
 
                 message = new SmsMessage(phone.Value, kind, ipKey, now);
                 var blocked = await db.Accounts.AnyAsync(a => a.Phone == phone.Value && a.IsBlocked, ct);
-                var skipReason = blocked ? "spærret konto"
-                    : Options.SmsOnlyToAdmins && !IsAdmin(phone) ? "kun admin-numre"
-                    : null;
+                var skipReason = blocked ? "spærret konto" : null;
 
                 // Uden SMS gemmes en kode, som ikke kan gættes; svaret er det samme som ellers.
                 var code = LoginCode.Generate(Options.CodeLength);

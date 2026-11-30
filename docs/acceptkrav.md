@@ -23,7 +23,7 @@
 - [x] Samme svar uanset om nummeret har en konto (også for spærrede konti, som ikke får SMS).
 - [x] Loft: 3 SMS pr. nummer pr. time, 10 pr. IP pr. døgn, samlet dagsloft (200), plus generel grænse pr. IP på login-siderne.
 - [x] SMS bag `ISmsGateway`. Falsk udgave er standard (test og lokalt); Inmobile kun når `Sms__Provider=Inmobile`.
-- [x] `Login__SmsOnlyToAdmins=true` (standard): kun admin-numre får SMS, indtil SMS-login er godkendt til alle.
+- [x] SMS-login er åbent for alle danske mobilnumre (indstillingen `Login__SmsOnlyToAdmins` er fjernet).
 - [x] SMS'en slutter med `@stjaerspillet.dk #kode`, så iPhone/Android kan udfylde koden selv.
 - [x] Login holder 6 måneder pr. enhed: cookie `stj_login` er HttpOnly, Secure, SameSite=Lax på `.stjaerspillet.dk`.
 - [x] Hver forespørgsel tjekker sessionen i databasen: log ud, spærring og udløb virker med det samme.
@@ -70,7 +70,7 @@
 
 ## PR 7: Indholdslager og godkendelseskø
 
-- [x] `POST /api/v1/indhold` gemmer uigennemsigtig JSON (højst 256 KB) + valgfrit billede (PNG/JPEG/WebP, højst 200 KB, tjekket på indhold) med status "venter".
+- [x] `POST /api/v1/indhold` gemmer uigennemsigtig JSON (højst 1 MB; hele requesten højst 1,5 MB) + valgfrit billede (PNG/JPEG/WebP, højst 200 KB, tjekket på indhold) med status "venter".
 - [x] Synlighed: godkendt for alle i samme spil, eget indhold uanset status, admin (når den voksne selv spiller) ser alt. Spil kan ikke se hinandens indhold.
 - [x] Navnet på skaberen vises kun, hvis det må vises.
 - [x] Kun skaberen kan rette (→ skal godkendes igen) eller slette fra spillet. Ingen loft over ventende ting; 30 nye pr. spiller pr. døgn mod misbrug.
@@ -112,7 +112,7 @@
 - [x] Forkerte koder låser kun nummeret fra samme IP (en fremmed kan ikke låse ejeren ude). Højst 10 sendte login-SMS pr. nummer pr. døgn (mod SMS-bombning; admin undtaget) og højst 30 forkerte koder pr. nummer fra alle IP'er.
 - [x] Admin-numre er undtaget det samlede SMS-loft, så admin altid kan logge ind.
 - [x] "Log ud på alle enheder" på Min side.
-- [x] HSTS med includeSubDomains (portal og testspil). Højst 1 MB pr. forespørgsel.
+- [x] HSTS med includeSubDomains (portal og testspil). Højst 1 MB pr. forespørgsel (gem i indholdslageret: 1,5 MB).
 - [x] Et barn, der vælger sig selv fra "Hvem spiller?", sendes til forsiden eller spillet (aldrig tilbage til en voksen-side). "Tilføj et barn" vises kun for den voksne.
 - [x] Admin godkender det navn, der stod i køen: er det ændret siden, afvises godkendelsen. Allerede godkendt indhold får skaberens navn med (migration).
 

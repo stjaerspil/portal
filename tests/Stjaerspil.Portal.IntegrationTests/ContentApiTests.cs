@@ -194,11 +194,46 @@ public partial class ContentApiTests(PortalFactory factory) : IClassFixture<Port
     }
 
     [Fact]
+    public async Task Large_level_of_900_kb_with_150_kb_preview_is_saved_and_comes_back_unchanged()
+    {
+        var alice = await PlayerAsync(NewPhone());
+        // En bane i stil med Tiled: mange tal i lag. ~900 KB som JSON-tekst.
+        var layer = Enumerable.Range(0, 96 * 96).Select(i => i % 977).ToArray();
+        var data = new { version = 1, navn = "æøå", lag = Enumerable.Range(0, 26).Select(_ => layer).ToArray() };
+        var json = JsonSerializer.Serialize(data);
+        Assert.InRange(Encoding.UTF8.GetByteCount(json), 850 * 1024, ContentItem.MaxDataBytes);
+        var image = new byte[150 * 1024];
+        new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }.CopyTo(image, 0);
+        var preview = "data:image/png;base64," + Convert.ToBase64String(image);
+
+        var saved = await SaveAsync(alice, "Stor bane", data, preview, origin: "https://aos.stjaerspillet.dk");
+        var id = saved.GetProperty("id").GetGuid();
+
+        var res = await alice.SendAsync(Request(HttpMethod.Get, $"/api/v1/indhold/{id}", origin: "https://aos.stjaerspillet.dk"), Ct);
+        var full = await res.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal(json, full.GetProperty("data").GetRawText());
+        Assert.Equal(image, await alice.GetByteArrayAsync($"/api/v1/indhold/{id}/billede", Ct));
+    }
+
+    [Fact]
+    public void Save_endpoints_allow_a_body_of_one_and_a_half_megabyte()
+    {
+        var endpoints = factory.Services.GetRequiredService<Microsoft.AspNetCore.Routing.EndpointDataSource>().Endpoints
+            .OfType<Microsoft.AspNetCore.Routing.RouteEndpoint>()
+            .Where(e => e.RoutePattern.RawText!.StartsWith("/api/v1/indhold", StringComparison.Ordinal)
+                        && e.Metadata.GetMetadata<Microsoft.AspNetCore.Routing.HttpMethodMetadata>()!.HttpMethods.Any(m => m is "POST" or "PUT"))
+            .ToList();
+        Assert.Equal(2, endpoints.Count);
+        Assert.All(endpoints, e => Assert.Equal(1536 * 1024,
+            e.Metadata.GetMetadata<Microsoft.AspNetCore.Http.Metadata.IRequestSizeLimitMetadata>()!.MaxRequestBodySize));
+    }
+
+    [Fact]
     public async Task Too_large_body_is_refused_before_it_is_read()
     {
         var alice = await PlayerAsync(NewPhone());
         var res = await alice.SendAsync(Request(HttpMethod.Post, "/api/v1/indhold",
-            new { type = "bane", title = "Kæmpe", data = new string('a', 700 * 1024) }), Ct);
+            new { type = "bane", title = "Kæmpe", data = new string('a', 1600 * 1024) }), Ct);
         Assert.Contains(res.StatusCode, new[] { HttpStatusCode.RequestEntityTooLarge, HttpStatusCode.BadRequest });
         Assert.DoesNotContain(await ListAsync(alice), i => i.GetProperty("title").GetString() == "Kæmpe");
     }

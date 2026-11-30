@@ -11,7 +11,7 @@ public sealed partial class ContentItem
     public const int MaxTitleLength = 60;
     public const int MaxTypeLength = 32;
     public const int MaxGameLength = 63;
-    public const int MaxDataBytes = 256 * 1024;
+    public const int MaxDataBytes = 1024 * 1024;
     public const int MaxPreviewBytes = 200 * 1024;
     public const int MaxNoteLength = 200;
 
