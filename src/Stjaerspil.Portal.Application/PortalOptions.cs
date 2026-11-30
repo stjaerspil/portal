@@ -10,4 +10,7 @@ public sealed class PortalOptions
 
     /// <summary>Værtsnavne som omdirigeres permanent til <see cref="CanonicalHost"/>, fx "www.stjaerspillet.dk".</summary>
     public string[] RedirectHosts { get; set; } = [];
+
+    /// <summary>Cookie-domæne for login, fx ".stjaerspillet.dk", så login gælder alle spil. Tomt = kun denne vært.</summary>
+    public string CookieDomain { get; set; } = "";
 }

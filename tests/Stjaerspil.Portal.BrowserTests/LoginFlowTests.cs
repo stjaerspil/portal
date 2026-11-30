@@ -1,0 +1,100 @@
+using System.Text.RegularExpressions;
+using Microsoft.Playwright;
+
+namespace Stjaerspil.Portal.BrowserTests;
+
+/// <summary>Login-flowet i en rigtig browser i telefon- og iPad-størrelse. Ingen rigtige SMS'er.</summary>
+public partial class LoginFlowTests(BrowserFixture fx) : IClassFixture<BrowserFixture>
+{
+    public static TheoryData<string, string> Devices => new()
+    {
+        { "iPhone 13", "41000001" },
+        { "iPad (gen 7)", "41000002" },
+    };
+
+    [Theory]
+    [MemberData(nameof(Devices))]
+    public async Task Adult_can_sign_up_with_sms_code_create_profile_and_log_out(string device, string phone)
+    {
+        await using var context = await fx.Browser.NewContextAsync(fx.Playwright.Devices[device]);
+        var page = await context.NewPageAsync();
+        var errors = new List<string>();
+        page.Console += (_, m) => { if (m.Type == "error") errors.Add(m.Text); };
+        page.Response += (_, r) => { if (r.Status >= 400) errors.Add($"{r.Status} {r.Url}"); };
+
+        await page.GotoAsync(fx.BaseUrl + "/");
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Stjær Spillet" })).ToBeVisibleAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Log ind" }).ClickAsync();
+
+        await Assertions.Expect(page.GetByTestId("consent")).ToContainTextAsync("Bed en voksen om hjælp");
+        await page.GetByLabel("Mobilnummer").FillAsync(phone);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Send kode" }).ClickAsync();
+
+        await page.WaitForURLAsync("**/log-ind/kode");
+        var code = CodeRegex().Match(fx.Sms.LastTo("+45" + phone)!.Text).Value;
+        await page.GetByLabel("Kode fra SMS").FillAsync(code);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Log ind" }).ClickAsync();
+
+        await page.WaitForURLAsync("**/profil/ny");
+        await page.GetByLabel("Dit fornavn eller kaldenavn").FillAsync("Ida");
+        await page.GetByRole(AriaRole.Radio, new() { Name = "Enhjørning" }).CheckAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Gem" }).ClickAsync();
+
+        await page.WaitForURLAsync(fx.BaseUrl + "/");
+        await Assertions.Expect(page.GetByTestId("active-profile")).ToContainTextAsync("Ida");
+        await AssertNoHorizontalScrollAsync(page);
+        await ScreenshotAsync(page, device, "forside-logget-ind");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Log ud" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = "Log ind" })).ToBeVisibleAsync();
+        Assert.Empty(errors);
+    }
+
+    [Theory]
+    [MemberData(nameof(Devices))]
+    public async Task Login_pages_fit_the_screen_and_have_big_touch_targets(string device, string _)
+    {
+        await using var context = await fx.Browser.NewContextAsync(fx.Playwright.Devices[device]);
+        var page = await context.NewPageAsync();
+        await page.GotoAsync(fx.BaseUrl + "/log-ind");
+
+        await AssertNoHorizontalScrollAsync(page);
+        var box = await page.GetByRole(AriaRole.Button, new() { Name = "Send kode" }).BoundingBoxAsync();
+        Assert.NotNull(box);
+        Assert.True(box.Height >= 48, $"Knappen er kun {box.Height}px høj");
+        await ScreenshotAsync(page, device, "log-ind");
+    }
+
+    [Fact]
+    public async Task Wrong_code_shows_danish_error()
+    {
+        await using var context = await fx.Browser.NewContextAsync(fx.Playwright.Devices["iPhone 13"]);
+        var page = await context.NewPageAsync();
+        await page.GotoAsync(fx.BaseUrl + "/log-ind");
+        await page.GetByLabel("Mobilnummer").FillAsync("41000003");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Send kode" }).ClickAsync();
+        await page.WaitForURLAsync("**/log-ind/kode");
+
+        var code = CodeRegex().Match(fx.Sms.LastTo("+4541000003")!.Text).Value;
+        await page.GetByLabel("Kode fra SMS").FillAsync(code == "000000" ? "111111" : "000000");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Log ind" }).ClickAsync();
+        await Assertions.Expect(page.GetByTestId("error")).ToContainTextAsync("Forkert kode. Du har 4 forsøg tilbage.");
+    }
+
+    private static async Task AssertNoHorizontalScrollAsync(IPage page)
+    {
+        var overflow = await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth > window.innerWidth");
+        Assert.False(overflow, "Siden kan scrolles vandret");
+    }
+
+    private static async Task ScreenshotAsync(IPage page, string device, string name)
+    {
+        var dir = Environment.GetEnvironmentVariable("SCREENSHOT_DIR");
+        if (string.IsNullOrEmpty(dir)) return;
+        Directory.CreateDirectory(dir);
+        await page.ScreenshotAsync(new() { Path = Path.Combine(dir, $"{name}-{device.Replace(' ', '-').Replace("(", "").Replace(")", "")}.png"), FullPage = true });
+    }
+
+    [GeneratedRegex("[0-9]{6}")]
+    private static partial Regex CodeRegex();
+}

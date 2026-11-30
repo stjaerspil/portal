@@ -1,0 +1,50 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+
+namespace Stjaerspil.Portal.Infrastructure.Persistence;
+
+/// <summary>
+/// Sletter gamle data: pinkoder efter 1 døgn, SMS-log (nummer og IP) efter 90 dage,
+/// udløbne eller loggede-ud sessioner efter 30 dage.
+/// </summary>
+internal sealed partial class RetentionService(IServiceProvider services, TimeProvider clock, ILogger<RetentionService> logger) : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        await Task.Delay(TimeSpan.FromMinutes(1), clock, stoppingToken);
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            try
+            {
+                await CleanAsync(stoppingToken);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                LogFailed(ex);
+            }
+            await Task.Delay(TimeSpan.FromHours(6), clock, stoppingToken);
+        }
+    }
+
+    internal async Task CleanAsync(CancellationToken ct)
+    {
+        await using var scope = services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<PortalDbContext>();
+        var now = clock.GetUtcNow();
+
+        var codes = await db.LoginCodes.Where(c => c.CreatedAt < now.AddDays(-1)).ExecuteDeleteAsync(ct);
+        var sms = await db.SmsMessages.Where(m => m.CreatedAt < now.AddDays(-90)).ExecuteDeleteAsync(ct);
+        var sessions = await db.LoginSessions
+            .Where(s => s.ExpiresAt < now.AddDays(-30) || s.RevokedAt < now.AddDays(-30))
+            .ExecuteDeleteAsync(ct);
+        if (codes + sms + sessions > 0) LogCleaned(codes, sms, sessions);
+    }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Oprydning: {Codes} koder, {Sms} SMS-logs, {Sessions} sessioner slettet")]
+    private partial void LogCleaned(int codes, int sms, int sessions);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Oprydning fejlede")]
+    private partial void LogFailed(Exception ex);
+}

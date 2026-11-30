@@ -6,6 +6,7 @@
     <Project Path="src/Stjaerspil.Portal.Web/Stjaerspil.Portal.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Stjaerspil.Portal.BrowserTests/Stjaerspil.Portal.BrowserTests.csproj" />
     <Project Path="tests/Stjaerspil.Portal.IntegrationTests/Stjaerspil.Portal.IntegrationTests.csproj" />
     <Project Path="tests/Stjaerspil.Portal.UnitTests/Stjaerspil.Portal.UnitTests.csproj" />
   </Folder>

@@ -29,8 +29,21 @@ jobs:
       - name: Build
         run: dotnet build --no-restore -c Release
 
-      - name: Test (unit + integration med PostgreSQL i Testcontainers)
+      - name: Installér Chromium til browsertests
+        run: pwsh tests/Stjaerspil.Portal.BrowserTests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+
+      - name: Test (unit, integration og browser; PostgreSQL i Testcontainers, falsk SMS)
         run: dotnet test --no-build --configuration Release
+        env:
+          SCREENSHOT_DIR: ${{ github.workspace }}/screenshots
+
+      - name: Gem skærmbilleder fra browsertests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots
+          if-no-files-found: ignore
 
       - name: Tjek at migrations matcher modellen
         run: |

@@ -1,0 +1,42 @@
+@page "/profil/ny"
+@model Stjaerspil.Portal.Web.Pages.Profil.NyModel
+@{
+    ViewData["Title"] = "Din profil";
+}
+<h1 class="title title-small">Hvem er du?</h1>
+<form method="post" class="card card-wide" novalidate>
+    <label for="name" class="label">Dit fornavn eller kaldenavn</label>
+    <input id="name" name="FirstName" value="@Model.FirstName" class="input" maxlength="@Profile.MaxNameLength"
+           autocomplete="given-name" required autofocus />
+
+    <fieldset class="avatars">
+        <legend class="label">Vælg en figur</legend>
+        @foreach (var a in Avatars.All)
+        {
+            <label class="avatar-choice" title="@a.Name">
+                <input type="radio" name="Avatar" value="@a.Key" aria-label="@a.Name" @(Model.Avatar == a.Key ? "checked" : "") required />
+                <span class="avatar" aria-hidden="true">@a.Emoji</span>
+            </label>
+        }
+    </fieldset>
+
+    <label for="year" class="label">Fødselsår (frivilligt)</label>
+    <select id="year" name="BirthYear" class="input">
+        <option value="">Vil ikke oplyse</option>
+        @for (var y = DateTime.UtcNow.Year; y >= DateTime.UtcNow.Year - 100; y--)
+        {
+            <option value="@y" selected="@(Model.BirthYear == y)">@y</option>
+        }
+    </select>
+
+    <label class="check">
+        <input type="checkbox" name="NameMayBeShown" value="true" @(Model.NameMayBeShown ? "checked" : "") />
+        <span>Mit navn må vises for andre spillere</span>
+    </label>
+
+    @if (Model.Error is { } error)
+    {
+        <p class="error" role="alert" data-testid="error">@error</p>
+    }
+    <button type="submit" class="button">Gem</button>
+</form>

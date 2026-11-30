@@ -1,8 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <ItemGroup>
     <ProjectReference Include="..\Stjaerspil.Portal.Infrastructure\Stjaerspil.Portal.Infrastructure.csproj" />
+    <PackageReference Include="Markdig" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Content\*.md" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Stjaerspil.Portal.IntegrationTests" />
+    <InternalsVisibleTo Include="Stjaerspil.Portal.UnitTests" />
+    <InternalsVisibleTo Include="Stjaerspil.Portal.BrowserTests" />
   </ItemGroup>
 </Project>

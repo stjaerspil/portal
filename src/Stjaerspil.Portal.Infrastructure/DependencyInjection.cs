@@ -1,7 +1,11 @@
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Stjaerspil.Portal.Application.Abstractions;
+using Stjaerspil.Portal.Application.Login;
 using Stjaerspil.Portal.Infrastructure.Persistence;
+using Stjaerspil.Portal.Infrastructure.Sms;
 
 namespace Stjaerspil.Portal.Infrastructure;
 
@@ -19,8 +23,30 @@ public static class DependencyInjection
         var connectionString = ConnectionStrings.ToNpgsql(raw);
 
         services.AddDbContext<PortalDbContext>(o => o.UseNpgsql(connectionString, npgsql => npgsql.EnableRetryOnFailure()));
+        services.AddScoped<IPortalDbContext>(sp => sp.GetRequiredService<PortalDbContext>());
         services.AddHostedService<DatabaseMigrator>();
+        services.AddHostedService<RetentionService>();
         services.AddHealthChecks().AddDbContextCheck<PortalDbContext>("database", tags: ["ready"]);
+
+        services.AddDataProtection()
+            .SetApplicationName("stjaerspillet")
+            .PersistKeysToDbContext<PortalDbContext>();
+
+        services.Configure<LoginOptions>(configuration.GetSection(LoginOptions.SectionName));
+        services.Configure<SmsOptions>(configuration.GetSection(SmsOptions.SectionName));
+        services.Configure<InmobileOptions>(configuration.GetSection(InmobileOptions.SectionName));
+
+        var provider = configuration[$"{SmsOptions.SectionName}:Provider"] ?? "Fake";
+        if (string.Equals(provider, "Inmobile", StringComparison.OrdinalIgnoreCase))
+        {
+            services.AddHttpClient<ISmsGateway, InmobileSmsGateway>(c => c.Timeout = TimeSpan.FromSeconds(15));
+        }
+        else
+        {
+            services.AddSingleton<FakeSmsGateway>();
+            services.AddSingleton<ISmsGateway>(sp => sp.GetRequiredService<FakeSmsGateway>());
+        }
+
         return services;
     }
 }

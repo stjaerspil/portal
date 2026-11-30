@@ -15,3 +15,28 @@
 - [x] Basale sikkerhedsheadere (CSP, nosniff, X-Frame-Options, HSTS i produktion).
 - [x] Ingen hemmeligheder i repoet; forbindelsesstreng kommer fra miljøvariabel.
 - [ ] Kører live på https://stjaerspillet.dk via Coolify med gyldigt certifikat; `stjaerspil.dk` omdirigerer dertil.
+
+## PR 3: Konti, profiler og SMS-login
+
+- [x] Konto = ét dansk mobilnummer (+45, 8 cifre). Gemmes normaliseret; logges kun maskeret (`+45 ******58`).
+- [x] Pinkode: 6 cifre, gyldig 5 minutter, højst 5 forsøg, engangs, kun gemt som HMAC med salt.
+- [x] Samme svar uanset om nummeret har en konto (også for spærrede konti, som ikke får SMS).
+- [x] Loft: 3 SMS pr. nummer pr. time, 10 pr. IP pr. døgn, samlet dagsloft (200), plus generel grænse pr. IP på login-siderne.
+- [x] SMS bag `ISmsGateway`. Falsk udgave er standard (test og lokalt); Inmobile kun når `Sms__Provider=Inmobile`.
+- [x] `Login__SmsOnlyToAdmins=true` (standard): kun admin-numre får SMS, indtil SMS-login er godkendt til alle.
+- [x] SMS'en slutter med `@stjaerspillet.dk #kode`, så iPhone/Android kan udfylde koden selv.
+- [x] Login holder 6 måneder pr. enhed: cookie `stj_login` er HttpOnly, Secure, SameSite=Lax på `.stjaerspillet.dk`.
+- [x] Hver forespørgsel tjekker sessionen i databasen: log ud, spærring og udløb virker med det samme.
+- [x] Nøgler til cookies gemmes i databasen, så login overlever en ny udrulning.
+- [x] Første login: opret egen profil med fornavn, figur (fast sæt), valgfrit fødselsår og "navnet må vises".
+- [x] Samtykketekst på login-siden og særskilt, frivilligt flueben for opdateringer.
+- [x] Admin-rolle gives til numre i `Login__AdminPhones__N`.
+- [x] Privatlivsside renderet fra Markdown (udkast med pladsholdere).
+- [x] Parallelle forespørgsler kan ikke snyde lofterne: forsøg tælles atomart i databasen, koden bruges atomart én gang, og SMS-lofterne tjekkes under en databaselås.
+- [x] Højst 10 forkerte koder pr. nummer pr. døgn på tværs af koder; derefter ingen nye koder.
+- [x] Når der ikke sendes SMS (spærret konto, kun-admin-tilstand), gemmes en kode der ikke kan gættes; svaret er det samme.
+- [x] Admin-rollen tjekkes mod den aktuelle konfiguration ved hver forespørgsel.
+- [x] IPv6 samles pr. /64 i lofter; X-Forwarded-For kun fra private netværk (Traefik).
+- [x] Oprydning: koder efter 1 døgn, SMS-log efter 90 dage, gamle sessioner efter 30 dage.
+- [x] Rigtig SMS-gateway nægtes i Development.
+- [x] Browsertest af hele login-flowet i iPhone- og iPad-størrelse med falsk SMS.

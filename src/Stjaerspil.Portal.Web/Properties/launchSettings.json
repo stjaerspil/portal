@@ -8,7 +8,10 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "ConnectionStrings__Portal": "Host=localhost;Port=5432;Database=portal;Username=portal;Password=portal",
-        "Portal__CanonicalHost": ""
+        "Portal__CanonicalHost": "",
+        "Portal__CookieDomain": "",
+        "Login__SmsOnlyToAdmins": "false",
+        "Sms__Provider": "Fake"
       }
     }
   }

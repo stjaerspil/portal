@@ -31,7 +31,7 @@ dotnet ef migrations add <Navn> -p src/Stjaerspil.Portal.Infrastructure -s src/S
 ## Test og licenstjek
 
 ```bash
-dotnet test
+dotnet test                         # browsertests kræver Chromium: pwsh tests/Stjaerspil.Portal.BrowserTests/bin/Debug/net10.0/playwright.ps1 install chromium
 dotnet run tools/license-check.cs   # efter restore; afviser pakker der ikke er gratis/open source
 ```
 
@@ -43,7 +43,17 @@ dotnet run tools/license-check.cs   # efter restore; afviser pakker der ikke er 
 | `Portal__CanonicalHost` | Kanonisk værtsnavn (standard `stjaerspillet.dk`) |
 | `Portal__RedirectHosts__0..n` | Værter der omdirigeres dertil (standard www.stjaerspillet.dk, stjaerspil.dk, www.stjaerspil.dk) |
 
+| `Portal__CookieDomain` | Cookie-domæne for login (standard `.stjaerspillet.dk`) |
+| `Sms__Provider` | `Fake` (standard, sender intet) eller `Inmobile` |
+| `Inmobile__ApiKey` | Inmobile API-nøgle (kun i Coolify) |
+| `Login__AdminPhones__0..n` | Mobilnumre med admin-rolle |
+| `Login__SmsOnlyToAdmins` | `true` (standard): kun admin-numre får SMS. Sæt `false` for at åbne login for alle |
+
 Hemmeligheder ligger kun i Coolify, aldrig i repoet.
+
+## Lokal login uden rigtige SMS'er
+
+Lokalt (`Development`) bruges en falsk SMS-gateway. De "sendte" SMS'er kan ses på `/dev/sms`.
 
 ## Endpoints
 

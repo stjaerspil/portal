@@ -1,0 +1,9 @@
+@page "/privatliv"
+@model Stjaerspil.Portal.Web.Pages.PrivatlivModel
+@{
+    ViewData["Title"] = "Privatliv";
+}
+<article class="prose">
+    @Html.Raw(Model.Html)
+</article>
+<p><a class="link" href="/">← Til forsiden</a></p>

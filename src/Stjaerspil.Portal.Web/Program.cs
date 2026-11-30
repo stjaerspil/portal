@@ -5,12 +5,16 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.WebEncoders;
 using Stjaerspil.Portal.Application;
 using Stjaerspil.Portal.Infrastructure;
+using Stjaerspil.Portal.Infrastructure.Sms;
+using Stjaerspil.Portal.Web.Auth;
 using Stjaerspil.Portal.Web.Hosting;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.Configure<PortalOptions>(builder.Configuration.GetSection(PortalOptions.SectionName));
+builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddPortalAuth(builder.Configuration, builder.Environment);
 builder.Services.AddRazorPages();
 // Skriv æ, ø og å direkte i HTML i stedet for &#xE6; osv.
 builder.Services.Configure<WebEncoderOptions>(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
@@ -19,11 +23,19 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
     // Coolify (Traefik) terminerer TLS foran containeren, og containeren kan kun nås gennem den.
     o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
+    // Stol kun på X-Forwarded-* fra private netværk (Traefik i Docker), og kun på sidste led.
     o.KnownIPNetworks.Clear();
     o.KnownProxies.Clear();
+    foreach (var net in new[] { "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8", "fc00::/7", "::1/128" })
+        o.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(net));
+    o.ForwardLimit = 1;
 });
 
 var app = builder.Build();
+
+// Værn: lokalt må der aldrig sendes rigtige SMS'er.
+if (app.Environment.IsDevelopment() && app.Services.GetService<FakeSmsGateway>() is null)
+    throw new InvalidOperationException("Rigtig SMS-gateway er ikke tilladt i Development. Brug Sms__Provider=Fake.");
 
 app.UseForwardedHeaders();
 app.Use(async (context, next) =>
@@ -46,12 +58,23 @@ if (!app.Environment.IsDevelopment())
 app.UseStatusCodePagesWithReExecute("/Fejl", "?kode={0}");
 app.UseCanonicalHost();
 
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseRateLimiter();
+
 app.MapStaticAssets();
 app.MapRazorPages().WithStaticAssets();
 
 // /health/live: processen kører. /health: også databasen svarer (bruges af Coolify).
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
 app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = c => c.Tags.Contains("ready") });
+
+// Kun lokalt med falsk SMS-gateway: se de "sendte" SMS'er, så login kan testes uden rigtige SMS'er.
+if (app.Environment.IsDevelopment() && app.Services.GetService<FakeSmsGateway>() is { } fakeSms)
+{
+    app.MapGet("/dev/sms", () => Results.Json(fakeSms.Messages.Reverse()));
+}
 
 app.Run();
 

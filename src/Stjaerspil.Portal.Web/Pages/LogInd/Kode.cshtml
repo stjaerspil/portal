@@ -1,0 +1,27 @@
+@page "/log-ind/kode"
+@model Stjaerspil.Portal.Web.Pages.LogInd.KodeModel
+@{
+    ViewData["Title"] = "Skriv koden";
+}
+<h1 class="title title-small">Skriv koden</h1>
+<p class="lead">Vi har sendt en kode til <strong>@Model.MaskedPhone</strong>.</p>
+
+@if (Model.Dead)
+{
+    <p class="error" role="alert" data-testid="error">@Model.Error</p>
+    <a class="button" href="/log-ind">Få en ny kode</a>
+}
+else
+{
+    <form method="post" class="card" novalidate>
+        <label for="code" class="label">Kode fra SMS</label>
+        <input id="code" name="Code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*"
+               maxlength="6" class="input input-code" required autofocus />
+        @if (Model.Error is { } error)
+        {
+            <p class="error" role="alert" data-testid="error">@error</p>
+        }
+        <button type="submit" class="button">Log ind</button>
+    </form>
+    <p class="small">Ingen SMS? <a href="/log-ind">Prøv igen</a>. Koden virker i 5 minutter.</p>
+}

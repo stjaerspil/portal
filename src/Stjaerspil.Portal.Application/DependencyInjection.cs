@@ -1,0 +1,17 @@
+using Microsoft.Extensions.DependencyInjection;
+using Stjaerspil.Portal.Application.Accounts;
+using Stjaerspil.Portal.Application.Login;
+
+namespace Stjaerspil.Portal.Application;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddApplication(this IServiceCollection services)
+    {
+        services.AddSingleton(TimeProvider.System);
+        services.AddScoped<LoginService>();
+        services.AddScoped<SessionService>();
+        services.AddScoped<ProfileService>();
+        return services;
+    }
+}

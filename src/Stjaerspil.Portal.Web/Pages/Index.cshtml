@@ -1,2 +1,28 @@
 @page
+@model IndexModel
 <h1 class="title">Stjær Spillet</h1>
+
+@if (Model.IsLoggedIn)
+{
+    @if (Model.Profile is { } profile)
+    {
+        var avatar = Avatars.Get(profile.Avatar);
+        <div class="who" data-testid="active-profile">
+            <span class="avatar avatar-big" role="img" aria-label="@avatar.Name">@avatar.Emoji</span>
+            <span class="who-name">@profile.FirstName</span>
+        </div>
+    }
+    <form method="post" asp-page="/LogUd" class="actions">
+        <button type="submit" class="button button-quiet">Log ud</button>
+    </form>
+}
+else
+{
+    <div class="actions">
+        <a class="button" href="/log-ind">🔑 Log ind</a>
+    </div>
+}
+
+<footer class="footer">
+    <a href="/privatliv">Privatliv</a>
+</footer>
