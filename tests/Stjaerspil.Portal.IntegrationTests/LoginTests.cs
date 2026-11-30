@@ -355,38 +355,3 @@ public partial class LoginTests(PortalFactory factory) : IClassFixture<PortalFac
     [GeneratedRegex("expires=([^;]+)", RegexOptions.IgnoreCase)]
     private static partial Regex ExpiresRegex();
 }
-
-public class SmsOnlyToAdminsTests : IClassFixture<PortalFactory>
-{
-    private readonly PortalFactory _factory;
-
-    public SmsOnlyToAdminsTests(PortalFactory factory)
-    {
-        _factory = factory;
-    }
-
-    [Fact]
-    public async Task Only_admin_numbers_get_sms_when_restricted()
-    {
-        var ct = TestContext.Current.CancellationToken;
-        var app = _factory.WithWebHostBuilder(b => b.UseSetting("Login:SmsOnlyToAdmins", "true"));
-        await using var scope = app.Services.CreateAsyncScope();
-        var login = scope.ServiceProvider.GetRequiredService<LoginService>();
-        var sms = app.Services.GetRequiredService<Stjaerspil.Portal.Infrastructure.Sms.FakeSmsGateway>();
-
-        var other = await login.RequestCodeAsync("40404040", null, ct);
-        var admin = await login.RequestCodeAsync(PortalFactory.AdminPhone, null, ct);
-
-        Assert.Equal(RequestCodeStatus.Sent, other.Status); // samme svar udadtil
-        Assert.Equal(RequestCodeStatus.Sent, admin.Status);
-        Assert.Null(sms.LastTo("+4540404040"));
-        Assert.NotNull(sms.LastTo(PortalFactory.AdminPhone));
-
-        // Koden til nummeret uden SMS kan ikke gættes: ingen 6-cifret kode passer.
-        foreach (var guess in new[] { "000000", "123456", "999999" })
-        {
-            var r = await login.VerifyCodeAsync(other.CodeId!.Value, guess, false, null, ct);
-            Assert.NotEqual(VerifyCodeStatus.Ok, r.Status);
-        }
-    }
-}

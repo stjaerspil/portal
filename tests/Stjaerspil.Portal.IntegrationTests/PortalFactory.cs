@@ -26,7 +26,6 @@ public sealed class PortalFactory : WebApplicationFactory<Program>, IAsyncLifeti
         builder.UseEnvironment("Production");
         builder.UseSetting("ConnectionStrings:Portal", _db.GetConnectionString());
         builder.UseSetting("Sms:Provider", "Fake");
-        builder.UseSetting("Login:SmsOnlyToAdmins", "false");
         builder.UseSetting("Login:AdminPhones:0", AdminPhone);
         builder.UseSetting("Login:MaxRequestsPerIpPer10Minutes", "100000");
         builder.UseSetting("Login:MaxSmsPerDay", "100000");

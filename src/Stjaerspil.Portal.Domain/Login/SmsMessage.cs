@@ -47,6 +47,6 @@ public enum SmsStatus
     Pending = 0,
     Sent = 1,
     Failed = 2,
-    /// <summary>Ikke sendt, fx fordi kun admin-numre må få SMS endnu.</summary>
+    /// <summary>Ikke sendt, fx fordi kontoen er spærret.</summary>
     Skipped = 3,
 }

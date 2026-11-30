@@ -52,7 +52,6 @@ dotnet run tools/license-check.cs   # efter restore; afviser pakker der ikke er 
 | `Login__AdminPhones__0..n` | Mobilnumre med admin-rolle |
 | `Login__MaxSmsPerDay` | Samlet SMS-loft pr. døgn (standard 200; admin-numre er undtaget) |
 | `Login__MaxSmsPerPhonePerDay` | Højst så mange kode-SMS pr. nummer pr. døgn (standard 10, admin undtaget) |
-| `Login__SmsOnlyToAdmins` | `true` (standard): kun admin-numre får SMS. Sæt `false` for at åbne login for alle |
 
 Hemmeligheder ligger kun i Coolify, aldrig i repoet.
 

@@ -65,8 +65,7 @@ I `stjaerspil/mini-games` findes desuden `shared/stjaer-ui.js` (topbjælke med h
 - Den valgte spiller (profil) ligger i cookien `stj_profil` på samme domæne og huskes også 180 dage.
   Er der ikke valgt nogen, bruges den voksnes egen profil.
 - En konto er én voksen med egen profil og 0 eller flere børneprofiler. Indhold ejes af profilen.
-- I portalens standardopsætning er `Login:SmsOnlyToAdmins` slået til: kun admin-numre får faktisk en login-SMS,
-  indtil SMS-login åbnes for alle. Spillet skal derfor virke fuldt ud uden login.
+- SMS-login er åbent for alle danske mobilnumre. Spillet skal stadig virke fuldt ud uden login.
 
 Sådan sender du spilleren til login og tilbage igen:
 
@@ -177,6 +176,10 @@ Søskende på samme konto ser ikke hinandens ventende ting i spillet. Den voksne
 Kræver ikke login. `type` er valgfri. Giver højst de 100 nyeste, nyeste først. Der er ingen paginering,
 søgning eller sortering. Listen indeholder ikke `data`.
 
+En admin, der spiller som sin egen voksenprofil, får også andres ventende, afviste og skjulte ting i listen
+(til fx en prøv-knap før godkendelse) og kan hente `data` for dem. Også her gælder loftet på de 100 nyeste,
+så er der flere end 100 for spillet og typen, kommer de ældste ikke med.
+
 ```js
 const { items } = await Stjaer.hent("bane");
 const andres = items.filter(b => !b.mine);                       // alle godkendte fra andre
@@ -222,10 +225,10 @@ Grænser og validering:
 | --- | --- |
 | `type` | Påkrævet. Små bogstaver, tal og bindestreg (`^[a-z0-9]([a-z0-9-]*[a-z0-9])?$`), højst 32 tegn |
 | `title` | Påkrævet. 1 til 60 tegn efter trim, ingen kontroltegn |
-| `data` | Påkrævet, må ikke være `null`. Højst 256 KB som UTF-8 JSON-tekst |
+| `data` | Påkrævet, må ikke være `null`. Højst 1 MB (1.048.576 bytes) som UTF-8 JSON-tekst (ellers 400) |
 | `preview` | Valgfri. Data-URL med base64: `image/png`, `image/jpeg` eller `image/webp`. Højst 200 KB afkodet. Indholdet tjekkes |
-| Hele requesten | Højst 600 KB |
-| Antal | Højst 30 nye pr. profil pr. døgn (ellers 429) |
+| Hele requesten | Højst 1,5 MB (1.572.864 bytes), også for `PUT` (ellers 413) |
+| Antal | Højst 30 nye pr. profil pr. døgn (ellers 429). Tælles over de seneste 24 timer og på tværs af alle spil og typer |
 
 Der er intet loft over, hvor mange ting der må vente på godkendelse.
 
@@ -259,7 +262,7 @@ Fejl fra API'et er JSON: `{ "fejl": "dansk tekst" }`. Teksten er skrevet til bru
 | 401 | `POST`, `PUT` eller `DELETE` uden login eller uden aktiv profil | `{ fejl: "Log ind og vælg en spiller først." }` |
 | 403 | Skrivende kald fra ukendt `Origin`, eller body der ikke er `application/json` | tom |
 | 404 | Findes ikke, er ikke synligt, hører til et andet spil, eller er ikke dit (ved ret/slet) | `{ fejl }` |
-| 413 | Request over 600 KB | ikke nødvendigvis JSON |
+| 413 | Request over 1,5 MB | ikke nødvendigvis JSON |
 | 429 | Over 30 nye pr. profil pr. døgn | `{ fejl }` |
 
 Læsekald (`GET`) giver aldrig 401. Uden login får man bare det offentlige udsnit.
@@ -318,7 +321,7 @@ så den kan skiftes til et portal-endpoint, når det kommer.
 1. Spillet ligger på `https://<navn>.stjaerspillet.dk` og indlæser `https://stjaerspillet.dk/sdk/stjaer.js`.
 2. Kald `Stjaer.mig()` ved start, og tål at den fejler eller giver `player: null`.
 3. Spillet kan spilles uden login. Login kræves kun for at gemme baner.
-4. Giv `data` et `version`-felt, så formatet kan ændres senere. Hold `data` under 256 KB og billedet under 200 KB.
+4. Giv `data` et `version`-felt, så formatet kan ændres senere. Hold `data` under 1 MB og billedet under 200 KB.
 5. Vis spillerens egne baner med status (venter, godkendt, afvist) som ikoner, og andres godkendte baner med skaberens figur.
 6. Gem kladder i `localStorage`, og send først til portalen, når spilleren er færdig.
 7. Vis figur og ikoner frem for tekst. Spillerne er 7 til 8 år og kan ikke nødvendigvis læse.

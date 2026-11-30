@@ -66,7 +66,6 @@ public class BrowserFixture : IAsyncLifetime
             builder.UseEnvironment("Development");
             builder.UseSetting("ConnectionStrings:Portal", connectionString);
             builder.UseSetting("Sms:Provider", "Fake");
-            builder.UseSetting("Login:SmsOnlyToAdmins", "false");
             builder.UseSetting("Portal:CookieDomain", "");
             builder.UseSetting("Portal:CanonicalHost", "");
             configure(builder);

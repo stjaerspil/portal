@@ -88,7 +88,7 @@ await Stjaer.ret(bane.id, "Ny titel", nyData, nytBillede);   // kun egne; skal g
 await Stjaer.slet(bane.id);                                    // kun egne
 ```
 
-- `data` må højst fylde 256 KB. Højst 30 nye ting pr. spiller pr. døgn.
+- `data` må højst fylde 1 MB (hele requesten højst 1,5 MB). Højst 30 nye ting pr. spiller pr. døgn.
 - Hvert spil ser kun sit eget indhold (spillet afgøres af subdomænet).
 - `status`: `pending` (venter), `approved` (godkendt), `rejected` (ikke godkendt), `hidden` (skjult af admin).
 - `creator` er `null`, hvis kontoen er slettet: godkendte ting bliver liggende uden navn.

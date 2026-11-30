@@ -20,12 +20,6 @@ public sealed class LoginOptions
     /// <summary>Mobilnumre med rollen admin. Sættes som env Login__AdminPhones__0 osv. i Coolify.</summary>
     public string[] AdminPhones { get; set; } = [];
 
-    /// <summary>
-    /// Når sand, sendes login-SMS kun til admin-numre. Bruges indtil SMS-login er godkendt til alle.
-    /// Andre får samme svar, men ingen SMS.
-    /// </summary>
-    public bool SmsOnlyToAdmins { get; set; }
-
     /// <summary>Højst så mange forkerte koder pr. nummer pr. IP pr. døgn, på tværs af koder. Derefter sendes ingen nye koder.</summary>
     public int MaxFailedAttemptsPerPhonePerDay { get; set; } = 10;
 

@@ -13,8 +13,11 @@ namespace Stjaerspil.Portal.Web.Api;
 /// </summary>
 public static class ContentApi
 {
-    /// <summary>Data (256 KB) + billede som base64 (200 KB * 4/3) + lidt luft.</summary>
-    private const long MaxBodyBytes = 600 * 1024;
+    /// <summary>
+    /// Data (1 MB) + billede som base64 (200 KB * 4/3) + lidt luft. Sættes på endpointet og gælder forud for
+    /// Kestrels generelle loft i Program.cs (som er lavere).
+    /// </summary>
+    public const long MaxBodyBytes = 1536 * 1024;
 
     public static void MapContentApi(this RouteGroupBuilder api)
     {
