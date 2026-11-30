@@ -115,6 +115,24 @@ public partial class ContentApiTests(PortalFactory factory) : IClassFixture<Port
     }
 
     [Fact]
+    public async Task Others_see_only_the_name_that_was_approved()
+    {
+        var alice = await PlayerAsync(NewPhone());
+        var id = (await SaveAsync(alice)).GetProperty("id").GetGuid();
+        await SetStatusAsync(id, c => c.Approve(DateTimeOffset.UtcNow, "Alice"));
+
+        // Skaberen omdøber sig selv bagefter: andre ser stadig det godkendte navn, skaberen selv det nye.
+        await using (var scope = factory.Services.CreateAsyncScope())
+            await scope.ServiceProvider.GetRequiredService<PortalDbContext>().Profiles
+                .Where(p => p.Id == scope.ServiceProvider.GetRequiredService<PortalDbContext>().ContentItems.Where(c => c.Id == id).Select(c => c.ProfileId).First())
+                .ExecuteUpdateAsync(u => u.SetProperty(p => p.FirstName, "Grimt navn"), Ct);
+
+        var other = await PlayerAsync(NewPhone());
+        Assert.Equal("Alice", (await ListAsync(other)).Single(i => i.GetProperty("id").GetGuid() == id).GetProperty("creator").GetProperty("name").GetString());
+        Assert.Equal("Grimt navn", (await ListAsync(alice)).Single(i => i.GetProperty("id").GetGuid() == id).GetProperty("creator").GetProperty("name").GetString());
+    }
+
+    [Fact]
     public async Task Games_only_see_their_own_content()
     {
         var alice = await PlayerAsync(NewPhone());
@@ -288,6 +306,7 @@ public partial class ContentApiTests(PortalFactory factory) : IClassFixture<Port
 
         // Den voksne vælger sig selv igen, men ser stadig Idas bane (og billede) på Min side.
         await parent.PostFormAsync("/profil/vaelg", new Dictionary<string, string> { ["profileId"] = (await OwnerIdAsync(phone)).ToString() }, Ct);
+        await parent.PassAdultCheckAsync(Ct);
         var html = await parent.GetStringAsync("/min-side", Ct);
         Assert.Contains("Idas bane", html);
         Assert.Contains("Venter på godkendelse", html);

@@ -60,5 +60,6 @@ public sealed class IndexModel(AdminService admin) : AdminPageModel
         _ => "skjult",
     };
     public static string Who(QueueItem item) =>
-        item.CreatorName is null ? "(slettet spiller)" : $"{item.CreatorName}{(item.CreatorIsAdult == true ? " (voksen)" : "")}";
+        item.CreatorName is null ? "(slettet spiller)"
+            : $"{item.CreatorName}{(item.CreatorIsAdult == true ? " (voksen)" : "")}{(item.CreatorNameShown ? ", navnet vises for andre" : "")}";
 }

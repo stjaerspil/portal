@@ -10,6 +10,7 @@ public sealed class LoginOptions
     public TimeSpan SessionLifetime { get; set; } = TimeSpan.FromDays(180);
 
     public int MaxSmsPerPhonePerHour { get; set; } = 3;
+    public int MaxSmsPerPhonePerDay { get; set; } = 6;
     public int MaxSmsPerIpPerDay { get; set; } = 10;
     public int MaxSmsPerDay { get; set; } = 200;
 
@@ -25,7 +26,7 @@ public sealed class LoginOptions
     /// </summary>
     public bool SmsOnlyToAdmins { get; set; }
 
-    /// <summary>Højst så mange forkerte koder pr. nummer pr. døgn, på tværs af koder. Derefter sendes ingen nye koder.</summary>
+    /// <summary>Højst så mange forkerte koder pr. nummer pr. IP pr. døgn, på tværs af koder. Derefter sendes ingen nye koder.</summary>
     public int MaxFailedAttemptsPerPhonePerDay { get; set; } = 10;
 
     public bool IsAdminPhone(string phone) =>

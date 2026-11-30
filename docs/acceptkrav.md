@@ -90,3 +90,13 @@
 - [x] Brugere: senest aktive eller søg på mobilnummer, vist skjult (+45 ******NN), profiler, antal ting. Spær (logger ud på alle enheder med det samme, og login afvises) og ophæv. En admin kan ikke spærres.
 - [x] SMS-forbrug seneste døgn mod loftet og 30 dage, fordelt på slags og status. Ingen mobilnumre.
 - [x] Browsertest: barn gemmer stjerne i spillet → admin godkender på telefon og iPad → spillet viser den godkendt.
+
+## PR 9: Sikkerhedsgennemgang og finpudsning
+
+- [x] Voksen-sider (Min side, ret/tilføj/slet profiler, sletning, admin) kræver den voksnes egen profil. Et barn sendes til "Hvem spiller?".
+- [x] Skift fra et barn til den voksne kræver et voksen-spørgsmål (regnestykke, svaret ligger krypteret og gælder 5 min). Børn på 7-8 kan ikke læse/regne det.
+- [x] Andre spillere ser kun skaberens navn, som det var, da admin godkendte (og kun hvis det stadig må vises). Omdøbning når ikke ud til andre uden ny godkendelse. Admin-køen viser, om navnet vises for andre.
+- [x] Forkerte koder låser kun nummeret fra samme IP (en fremmed kan ikke låse ejeren ude). Højst 6 kode-SMS pr. nummer pr. døgn (mod SMS-bombning).
+- [x] Admin-numre er undtaget det samlede SMS-loft, så admin altid kan logge ind.
+- [x] "Log ud på alle enheder" på Min side.
+- [x] HSTS med includeSubDomains (portal og testspil). Højst 1 MB pr. forespørgsel.

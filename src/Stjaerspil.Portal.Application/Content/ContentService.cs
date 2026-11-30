@@ -179,7 +179,9 @@ public sealed partial class ContentService(
                select new ContentView(
                    c.Id, c.Game, c.Type, c.Title, c.Status,
                    me != null && c.ProfileId == me,
-                   p == null ? null : new Creator(p.Id, p.Avatar, p.NameMayBeShown ? p.FirstName : null),
+                   // Eget indhold: det nuværende navn. Andres: kun navnet admin godkendte, og kun hvis det stadig må vises.
+                   p == null ? null : new Creator(p.Id, p.Avatar,
+                       !p.NameMayBeShown ? null : me != null && c.ProfileId == me ? p.FirstName : c.ApprovedCreatorName),
                    c.CreatedAt, c.UpdatedAt, c.Preview != null,
                    withData ? c.Data : null,
                    me != null && c.ProfileId == me ? c.ReviewNote : null);

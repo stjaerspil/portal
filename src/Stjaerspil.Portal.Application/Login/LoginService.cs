@@ -249,8 +249,14 @@ public sealed partial class LoginService(
             m => m.Phone == phone.Value && m.CreatedAt > hourAgo && codeKinds.Contains(m.Kind), ct);
         if (perPhone >= Options.MaxSmsPerPhonePerHour) return true;
 
+        // Døgnloft pr. nummer, så ingen kan "SMS-bombe" et nummer fra mange IP'er.
+        var perPhoneDay = await db.SmsMessages.CountAsync(
+            m => m.Phone == phone.Value && m.CreatedAt > dayAgo && codeKinds.Contains(m.Kind), ct);
+        if (perPhoneDay >= Options.MaxSmsPerPhonePerDay) return true;
+
+        // Forkerte koder tælles pr. nummer OG IP, så en fremmed ikke kan låse ejeren ude ved at gætte forkert.
         var failedToday = await db.LoginCodes
-            .Where(c => c.Phone == phone.Value && c.CreatedAt > dayAgo)
+            .Where(c => c.Phone == phone.Value && c.CreatedAt > dayAgo && c.IpAddress == ipKey)
             .SumAsync(c => c.FailedAttempts, ct);
         if (failedToday >= Options.MaxFailedAttemptsPerPhonePerDay) return true;
 
@@ -261,6 +267,8 @@ public sealed partial class LoginService(
             if (perIp >= Options.MaxSmsPerIpPerDay) return true;
         }
 
+        // Admin-numre er undtaget det samlede loft, så admin altid kan logge ind, også hvis nogen har brugt kvoten op.
+        if (IsAdmin(phone)) return false;
         var total = await db.SmsMessages.CountAsync(
             m => m.CreatedAt > dayAgo && (m.Status == SmsStatus.Sent || m.Status == SmsStatus.Pending), ct);
         return total >= Options.MaxSmsPerDay;

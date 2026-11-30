@@ -7,6 +7,7 @@ namespace Stjaerspil.Portal.Web.Pages.Profil;
 
 /// <summary>Ret en af kontoens profiler (den voksnes egen eller et barns).</summary>
 [Authorize]
+[AdultOnly]
 public sealed class RetModel(ProfileService profiles) : ProfileFormModel
 {
     private bool _isChild;

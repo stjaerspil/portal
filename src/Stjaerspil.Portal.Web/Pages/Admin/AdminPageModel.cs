@@ -11,17 +11,11 @@ namespace Stjaerspil.Portal.Web.Pages.Admin;
 /// så et barn på den voksnes telefon ikke kommer ind.
 /// </summary>
 [Authorize(Roles = PortalClaims.AdminRole)]
+[AdultOnly]
 public abstract class AdminPageModel : PageModel
 {
     public override async Task OnPageHandlerExecutionAsync(PageHandlerExecutingContext context, PageHandlerExecutionDelegate next)
     {
-        var current = HttpContext.RequestServices.GetRequiredService<CurrentUser>();
-        var profile = await current.GetActiveProfileAsync(HttpContext.RequestAborted);
-        if (profile is not { IsOwner: true })
-        {
-            context.Result = Redirect("/profil/vaelg?tilbage=" + Uri.EscapeDataString("/admin"));
-            return;
-        }
         Response.Headers.CacheControl = "private, no-store";
         await next();
     }
