@@ -28,34 +28,54 @@
     <p class="notice kort-notice" role="status" data-testid="notice">Kontoen er slettet. Tak fordi I spillede med.</p>
 }
 
-<div class="kort-bar">
-    @if (Model.IsLoggedIn)
-    {
-        @if (Model.Profile is { } profile)
+@* Menuen øverst til højre. <details> virker også uden JavaScript; menu.js lukker den ved tryk udenfor og Escape. *@
+<details class="menu" id="menu">
+    <summary class="menu-knap" aria-label="Menu" data-testid="menu">
+        @if (Model.Profile is { } active)
         {
-            var avatar = Avatars.Get(profile.Avatar);
-            <div class="who" data-testid="active-profile">
-                <span class="avatar avatar-big" role="img" aria-label="@avatar.Name">@avatar.Emoji</span>
-                <span class="who-name">@profile.FirstName</span>
-            </div>
+            <span class="menu-avatar" aria-hidden="true">@Avatars.Get(active.Avatar).Emoji</span>
         }
-        <a class="button" href="/profil/vaelg"><span aria-hidden="true">🔄</span> Skift spiller</a>
-        <a class="button button-quiet" href="/min-side"><span aria-hidden="true">⚙️</span> Min side</a>
-        @if (Model.ShowAdmin)
+        <svg class="menu-burger" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+    </summary>
+    <div class="menu-bag" data-menu-luk></div>
+    <nav class="menu-panel" aria-label="Menu">
+        @if (Model.IsLoggedIn)
         {
-            <a class="button button-quiet" href="/admin"><span aria-hidden="true">🛡️</span> Admin</a>
+            @if (Model.Profile is { } profile)
+            {
+                var avatar = Avatars.Get(profile.Avatar);
+                <div class="menu-hvem" data-testid="active-profile">
+                    <span class="avatar" role="img" aria-label="@avatar.Name">@avatar.Emoji</span>
+                    <span class="who-name">@profile.FirstName</span>
+                </div>
+            }
+            <a class="menu-punkt" href="/profil/vaelg"><span class="menu-ikon" aria-hidden="true">🔄</span> Skift spiller</a>
+            <a class="menu-punkt" href="/min-side"><span class="menu-ikon" aria-hidden="true">⚙️</span> Min side</a>
+            @if (Model.ShowAdmin)
+            {
+                <a class="menu-punkt" href="/admin"><span class="menu-ikon" aria-hidden="true">🛡️</span> Admin</a>
+            }
+            <a class="menu-punkt" href="/privatliv"><span class="menu-ikon" aria-hidden="true">ℹ️</span> Om..</a>
+            <form method="post" asp-page="/LogUd">
+                <button type="submit" class="menu-punkt"><span class="menu-ikon" aria-hidden="true">👋</span> Log ud</button>
+            </form>
         }
-        <form method="post" asp-page="/LogUd">
-            <button type="submit" class="button button-quiet">Log ud</button>
-        </form>
-    }
-    else
-    {
+        else
+        {
+            <a class="menu-punkt" href="/log-ind"><span class="menu-ikon" aria-hidden="true">🔑</span> Log ind</a>
+            <a class="menu-punkt" href="/privatliv"><span class="menu-ikon" aria-hidden="true">ℹ️</span> Om..</a>
+        }
+    </nav>
+</details>
+
+@if (!Model.IsLoggedIn)
+{
+    <div class="kort-bar">
         <a class="button" href="/log-ind">🔑 Log ind</a>
-    }
-    <a class="kort-privatliv" href="/privatliv">Privatliv</a>
-</div>
+    </div>
+}
 
 @section Scripts {
     <script src="~/js/kort.js" asp-append-version="true" defer></script>
+    <script src="~/js/menu.js" asp-append-version="true" defer></script>
 }

@@ -99,7 +99,7 @@
 - [x] Vesterbro/Østerbro og Stjærvej er med, og biler og traktorer kører frem og tilbage på dem.
 - [x] Spillene styres af konfiguration (`FrontPage__Games__N__Place/Name/Url`): et nyt spil kan sættes på et sted uden kodeændring. Steder med et spil har et hoppende mærke og åbner spillet ved tryk.
 - [x] Kun lokale stier og adresser på spil-subdomænerne accepteres; ukendte steder, tomme navne og fremmede adresser springes over (og logges).
-- [x] De kendte knapper er der stadig: Log ind eller spiller, Skift spiller, Min side, Admin (kun admin), Log ud og Privatliv.
+- [x] Menuen øverst til højre (burger-knap med den aktive spillers avatar) samler: spiller, Skift spiller, Min side, Admin (kun admin), Om.. (siden `/privatliv`) og Log ud. Ikke logget ind: Log ind og Om.., og Log ind-knappen står stadig i bunden.
 - [x] Virker med den stramme CSP (ingen inline scripts eller style-attributter), med tastatur og skærmlæser (stederne er knapper/links med navn), og uden JavaScript vises spillene som almindelige links.
 - [x] Respekterer "reducer bevægelse": ingen vrikken, blink eller kørsel.
 - [x] Smal skærm: kortet kan trækkes til siden. Siden kan ikke rulle.
