@@ -211,7 +211,9 @@ public partial class ContentApiTests(PortalFactory factory) : IClassFixture<Port
 
         var res = await alice.SendAsync(Request(HttpMethod.Get, $"/api/v1/indhold/{id}", origin: "https://aos.stjaerspillet.dk"), Ct);
         var full = await res.Content.ReadFromJsonAsync<JsonElement>(Ct);
-        Assert.Equal(json, full.GetProperty("data").GetRawText());
+        // Samme JSON-værdi (tegn som æøå må gerne komme tilbage uden \u-escape).
+        using var sent = JsonDocument.Parse(json);
+        Assert.True(JsonElement.DeepEquals(sent.RootElement, full.GetProperty("data")));
         Assert.Equal(image, await alice.GetByteArrayAsync($"/api/v1/indhold/{id}/billede", Ct));
     }
 
