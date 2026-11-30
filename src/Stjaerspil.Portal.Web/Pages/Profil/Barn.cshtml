@@ -7,7 +7,8 @@
 <p class="lead" data-testid="who-for">Hvert barn får sin egen profil og figur. Barnet ser aldrig dit mobilnummer.</p>
 <form method="post" class="card card-wide" novalidate>
     <input type="hidden" name="foerste" value="@(Model.First ? "1" : "")" />
+    <input type="hidden" name="tilbage" value="@Model.ReturnUrl" />
     <partial name="Profil/_ProfileForm" model="Model" />
     <button type="submit" class="button">Gem barnet</button>
 </form>
-<p><a class="link" href="@(Model.First ? "/" : "/profil/vaelg")">@(Model.First ? "Spring over, jeg spiller selv" : "← Tilbage")</a></p>
+<p><a class="link" href="@(Model.First ? Model.SkipUrl : Model.BackUrl)">@(Model.First ? "Spring over, jeg spiller selv" : "← Tilbage")</a></p>

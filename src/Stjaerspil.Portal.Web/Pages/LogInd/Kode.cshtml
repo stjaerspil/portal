@@ -9,7 +9,7 @@
 @if (Model.Dead)
 {
     <p class="error" role="alert" data-testid="error">@Model.Error</p>
-    <a class="button" href="/log-ind">Få en ny kode</a>
+    <a class="button" href="@Model.NewCodeUrl">Få en ny kode</a>
 }
 else
 {
@@ -23,5 +23,5 @@ else
         }
         <button type="submit" class="button">Log ind</button>
     </form>
-    <p class="small">Ingen SMS? <a href="/log-ind">Prøv igen</a>. Koden virker i 5 minutter.</p>
+    <p class="small">Ingen SMS? <a href="@Model.NewCodeUrl">Prøv igen</a>. Koden virker i 5 minutter.</p>
 }

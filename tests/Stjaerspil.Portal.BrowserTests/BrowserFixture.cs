@@ -8,7 +8,7 @@ using Testcontainers.PostgreSql;
 namespace Stjaerspil.Portal.BrowserTests;
 
 /// <summary>Kører portalen på en rigtig Kestrel-port med falsk SMS og PostgreSQL, og en headless Chromium.</summary>
-public sealed class BrowserFixture : IAsyncLifetime
+public class BrowserFixture : IAsyncLifetime
 {
     private readonly PostgreSqlContainer _db = new PostgreSqlBuilder("postgres:18-alpine").Build();
     private PortalApp? _app;
@@ -16,12 +16,18 @@ public sealed class BrowserFixture : IAsyncLifetime
     public IPlaywright Playwright { get; private set; } = null!;
     public IBrowser Browser { get; private set; } = null!;
     public string BaseUrl { get; private set; } = "";
+    public int Port { get; private set; }
+
+    /// <summary>Ekstra indstillinger for portalen i en afledt fixture.</summary>
+    protected virtual void ConfigurePortal(IWebHostBuilder builder) { }
+
+    protected virtual string[] BrowserArgs => [];
     public FakeSmsGateway Sms => _app!.Services.GetRequiredService<FakeSmsGateway>();
 
     public async ValueTask InitializeAsync()
     {
         await _db.StartAsync();
-        _app = new PortalApp(_db.GetConnectionString());
+        _app = new PortalApp(_db.GetConnectionString(), ConfigurePortal);
         _app.UseKestrel(0);
         _app.StartServer();
         BaseUrl = _app.ClientOptions.BaseAddress.ToString().TrimEnd('/');
@@ -32,7 +38,9 @@ public sealed class BrowserFixture : IAsyncLifetime
         {
             Headless = true,
             ExecutablePath = string.IsNullOrEmpty(executable) ? null : executable,
+            Args = BrowserArgs,
         });
+        Port = new Uri(BaseUrl).Port;
     }
 
     public async ValueTask DisposeAsync()
@@ -43,7 +51,7 @@ public sealed class BrowserFixture : IAsyncLifetime
         await _db.DisposeAsync();
     }
 
-    private sealed class PortalApp(string connectionString) : WebApplicationFactory<Program>
+    private sealed class PortalApp(string connectionString, Action<IWebHostBuilder> configure) : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
@@ -53,6 +61,7 @@ public sealed class BrowserFixture : IAsyncLifetime
             builder.UseSetting("Login:SmsOnlyToAdmins", "false");
             builder.UseSetting("Portal:CookieDomain", "");
             builder.UseSetting("Portal:CanonicalHost", "");
+            configure(builder);
         }
     }
 }

@@ -14,7 +14,7 @@ public sealed class NyModel(ProfileService profiles, PortalCookies cookies) : Pr
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
         var accountId = User.GetAccountId()!.Value;
-        if ((await profiles.GetProfilesAsync(accountId, ct)).Any(p => p.IsOwner)) return Redirect("/");
+        if ((await profiles.GetProfilesAsync(accountId, ct)).Any(p => p.IsOwner)) return RedirectToReturnOr("/");
         return Page();
     }
 
@@ -26,7 +26,7 @@ public sealed class NyModel(ProfileService profiles, PortalCookies cookies) : Pr
         {
             var profile = await profiles.CreateOwnProfileAsync(accountId, FirstName!.Trim(), Avatar!, BirthYear, NameMayBeShown, ct);
             cookies.SetActiveProfile(Response, accountId, profile.Id);
-            return Redirect("/profil/barn?foerste=1");
+            return Redirect(WithReturn("/profil/barn?foerste=1"));
         }
         catch (ArgumentException)
         {

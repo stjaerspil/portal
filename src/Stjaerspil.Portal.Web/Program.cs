@@ -6,6 +6,7 @@ using Microsoft.Extensions.WebEncoders;
 using Stjaerspil.Portal.Application;
 using Stjaerspil.Portal.Infrastructure;
 using Stjaerspil.Portal.Infrastructure.Sms;
+using Stjaerspil.Portal.Web.Api;
 using Stjaerspil.Portal.Web.Auth;
 using Stjaerspil.Portal.Web.Hosting;
 
@@ -15,6 +16,7 @@ builder.Services.Configure<PortalOptions>(builder.Configuration.GetSection(Porta
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddPortalAuth(builder.Configuration, builder.Environment);
+builder.Services.AddGameApi();
 builder.Services.AddRazorPages();
 // Skriv æ, ø og å direkte i HTML i stedet for &#xE6; osv.
 builder.Services.Configure<WebEncoderOptions>(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
@@ -38,6 +40,14 @@ if (app.Environment.IsDevelopment() && app.Services.GetService<FakeSmsGateway>()
     throw new InvalidOperationException("Rigtig SMS-gateway er ikke tilladt i Development. Brug Sms__Provider=Fake.");
 
 app.UseForwardedHeaders();
+// Efter login/valg af spiller sendes man tilbage til spillet; form-action skal derfor tillade spil-domænerne.
+var portalOptions = app.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<PortalOptions>>().Value;
+var formAction = string.IsNullOrWhiteSpace(portalOptions.GameDomain)
+    ? "'self'"
+    : $"'self' https://*.{portalOptions.GameDomain.Trim('.')}"
+      + (portalOptions.AllowInsecureGameOrigins
+          ? $" http://*.{portalOptions.GameDomain.Trim('.')}:* https://*.{portalOptions.GameDomain.Trim('.')}:*"
+          : "");
 app.Use(async (context, next) =>
 {
     var h = context.Response.Headers;
@@ -47,7 +57,7 @@ app.Use(async (context, next) =>
     h.XFrameOptions = "DENY";
     h.ContentSecurityPolicy =
         "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; " +
-        "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+        "object-src 'none'; base-uri 'self'; form-action " + formAction + "; frame-ancestors 'none'";
     await next(context);
 });
 if (!app.Environment.IsDevelopment())
@@ -59,12 +69,14 @@ app.UseStatusCodePagesWithReExecute("/Fejl", "?kode={0}");
 app.UseCanonicalHost();
 
 app.UseRouting();
+app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
 
 app.MapStaticAssets();
 app.MapRazorPages().WithStaticAssets();
+app.MapGameApi();
 
 // /health/live: processen kører. /health: også databasen svarer (bruges af Coolify).
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });

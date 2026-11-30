@@ -7,6 +7,7 @@
 <p class="consent" data-testid="consent">👋 Bed en voksen om hjælp. En voksen skal bruge sin egen mobil for at oprette en konto.</p>
 
 <form method="post" class="card" novalidate>
+    <input type="hidden" name="tilbage" value="@Model.ReturnUrl" />
     <label for="phone" class="label">Mobilnummer</label>
     <div class="phone-row">
         <span class="prefix">+45</span>
@@ -24,4 +25,4 @@
     <button type="submit" class="button">Send kode</button>
     <p class="small">Vi sender en kode på SMS. Læs om <a href="/privatliv">privatliv</a>.</p>
 </form>
-<p><a class="link" href="/">← Tilbage</a></p>
+<p><a class="link" href="@(Model.ReturnUrl ?? "/")">← Tilbage</a></p>

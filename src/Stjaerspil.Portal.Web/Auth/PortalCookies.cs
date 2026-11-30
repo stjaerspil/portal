@@ -15,7 +15,7 @@ public sealed class PortalCookies(IDataProtectionProvider dp, IOptions<PortalOpt
     private readonly IDataProtector _profile = dp.CreateProtector("stj.profile.v1");
     private readonly IDataProtector _pending = dp.CreateProtector("stj.pending-login.v1");
 
-    public sealed record PendingLogin(Guid CodeId, string MaskedPhone, bool WantsUpdates);
+    public sealed record PendingLogin(Guid CodeId, string MaskedPhone, bool WantsUpdates, string? ReturnUrl = null);
 
     public Guid? GetActiveProfileId(HttpRequest request, Guid accountId)
     {

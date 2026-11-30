@@ -11,6 +11,7 @@
         var active = p.Id == Model.ActiveId;
         <form method="post">
             <input type="hidden" name="profileId" value="@p.Id" />
+            <input type="hidden" name="tilbage" value="@Model.ReturnUrl" />
             <button type="submit" class="player @(active ? "player-active" : "")" data-testid="player"
                     aria-pressed="@(active ? "true" : "false")" aria-label="@p.FirstName, @avatar.Name@(p.IsOwner ? ", voksen" : "")">
                 @if (active)
@@ -27,5 +28,5 @@
         </form>
     }
 </div>
-<p><a class="button button-quiet" href="/profil/barn"><span aria-hidden="true">➕</span> Tilføj et barn</a></p>
-<p><a class="link" href="/">← Til forsiden</a></p>
+<p><a class="button button-quiet" href="@Model.AddChildUrl"><span aria-hidden="true">➕</span> Tilføj et barn</a></p>
+<p><a class="link" href="@(Model.ReturnUrl ?? "/")">@(Model.ReturnsToGame ? "← Tilbage til spillet" : "← Til forsiden")</a></p>

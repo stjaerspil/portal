@@ -1,11 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Stjaerspil.Portal.Domain.Accounts;
 
 namespace Stjaerspil.Portal.Web.Pages.Profil;
 
 /// <summary>Fælles felter for "din egen profil" og "tilføj et barn". Teksterne gør det tydeligt, hvem profilen er til.</summary>
-public abstract class ProfileFormModel : PageModel
+public abstract class ProfileFormModel : PortalPageModel
 {
     [BindProperty] public string? FirstName { get; set; }
     [BindProperty] public string? Avatar { get; set; }

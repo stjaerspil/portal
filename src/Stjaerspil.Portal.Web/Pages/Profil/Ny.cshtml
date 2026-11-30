@@ -6,6 +6,7 @@
 <h1 class="title title-small">Din egen profil</h1>
 <p class="lead" data-testid="who-for">Først laver vi en profil til dig, den voksne. Bagefter kan du tilføje dine børn.</p>
 <form method="post" class="card card-wide" novalidate>
+    <input type="hidden" name="tilbage" value="@Model.ReturnUrl" />
     <partial name="Profil/_ProfileForm" model="Model" />
     <button type="submit" class="button">Gem min profil</button>
 </form>

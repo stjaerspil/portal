@@ -47,3 +47,14 @@
 - [x] Ny side "Tilføj et barn" med "Barnets fornavn eller kaldenavn", "Barnets figur", "Barnets navn må vises"; kan springes over.
 - [x] "Hvem spiller?": vælg profil på enheden uden nyt login (huskes 6 måneder). Kun egne profiler kan vælges.
 - [x] Højst 10 børneprofiler pr. konto.
+
+## PR 5: Fælles login på spil-subdomæner og spil-API
+
+- [x] `GET /api/v1/mig` svarer med den aktive spiller: profil-id, figur, navn kun hvis det må vises, voksen/barn. Aldrig mobilnummer.
+- [x] Roller (admin) kun når den voksne selv spiller.
+- [x] CORS med cookies kun for `https://<navn>.stjaerspillet.dk` (ikke http, ikke andre porte, ikke www, ikke fremmede domæner). Svar caches aldrig.
+- [x] "Tilbage til spillet": `?tilbage=` på log ind, ny profil, tilføj barn og vælg spiller. Kun lokale stier og spil-adresser accepteres.
+- [x] Lille hjælper `https://stjaerspillet.dk/sdk/stjaer.js` (`mig`, `logInd`, `skiftSpiller`).
+- [x] Testspil i `games/test` til `https://test.stjaerspillet.dk`.
+- [x] Browsertest: spil på andet subdomæne → login → voksen + barn → vælg barn → tilbage i spillet med barnets figur → skift spiller (iPhone og iPad).
+- [x] Guide: `docs/spil-guide.md`.

@@ -44,6 +44,7 @@ dotnet run tools/license-check.cs   # efter restore; afviser pakker der ikke er 
 | `Portal__RedirectHosts__0..n` | Værter der omdirigeres dertil (standard www.stjaerspillet.dk, stjaerspil.dk, www.stjaerspil.dk) |
 
 | `Portal__CookieDomain` | Cookie-domæne for login (standard `.stjaerspillet.dk`) |
+| `Portal__GameDomain` | Spil ligger på `https://<navn>.<GameDomain>` (standard `stjaerspillet.dk`). Kun dem må kalde spil-API'et |
 | `Sms__Provider` | `Fake` (standard, sender intet) eller `Inmobile` |
 | `Inmobile__ApiKey` | Inmobile API-nøgle (kun i Coolify) |
 | `Login__AdminPhones__0..n` | Mobilnumre med admin-rolle |
@@ -60,3 +61,9 @@ Lokalt (`Development`) bruges en falsk SMS-gateway. De "sendte" SMS'er kan ses p
 - `/` forside
 - `/health` sundhed inkl. database (Coolify healthcheck)
 - `/health/live` processen kører
+- `/api/v1/mig` hvem spiller (til spillene, CORS for `https://*.stjaerspillet.dk`)
+- `/sdk/stjaer.js` lille JavaScript-hjælper til spillene
+
+## Spil
+
+Se [docs/spil-guide.md](docs/spil-guide.md): Sådan kobler du et nyt spil på portalen. Testspillet ligger i `games/test`.

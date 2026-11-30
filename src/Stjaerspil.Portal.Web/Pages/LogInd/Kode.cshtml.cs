@@ -16,11 +16,13 @@ public sealed class KodeModel(LoginService login, ProfileService profiles, Porta
     public string MaskedPhone { get; private set; } = "";
     public string? Error { get; private set; }
     public bool Dead { get; private set; }
+    public string NewCodeUrl { get; private set; } = "/log-ind";
 
     public IActionResult OnGet()
     {
         if (cookies.GetPendingLogin(Request) is not { } pending) return Redirect("/log-ind");
         MaskedPhone = pending.MaskedPhone;
+        NewCodeUrl = GameOrigins.WithReturn("/log-ind", pending.ReturnUrl);
         return Page();
     }
 
@@ -28,6 +30,7 @@ public sealed class KodeModel(LoginService login, ProfileService profiles, Porta
     {
         if (cookies.GetPendingLogin(Request) is not { } pending) return Redirect("/log-ind");
         MaskedPhone = pending.MaskedPhone;
+        NewCodeUrl = GameOrigins.WithReturn("/log-ind", pending.ReturnUrl);
 
         var result = await login.VerifyCodeAsync(pending.CodeId, Code, pending.WantsUpdates, Request.Headers.UserAgent.ToString(), ct);
         switch (result.Status)
@@ -40,12 +43,12 @@ public sealed class KodeModel(LoginService login, ProfileService profiles, Porta
                     IsPersistent = true,
                     ExpiresUtc = clock.GetUtcNow() + options.Value.SessionLifetime,
                 });
-                if (!result.HasOwnProfile) return Redirect("/profil/ny");
+                if (!result.HasOwnProfile) return Redirect(GameOrigins.WithReturn("/profil/ny", pending.ReturnUrl));
 
                 var own = (await profiles.GetProfilesAsync(result.AccountId.Value, ct)).First(p => p.IsOwner);
                 if (cookies.GetActiveProfileId(Request, result.AccountId.Value) is null)
                     cookies.SetActiveProfile(Response, result.AccountId.Value, own.Id);
-                return Redirect("/");
+                return Redirect(pending.ReturnUrl ?? "/");
 
             case VerifyCodeStatus.Wrong:
                 Error = result.RemainingAttempts == 1

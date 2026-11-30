@@ -16,10 +16,13 @@ public sealed class BarnModel(ProfileService profiles) : ProfileFormModel
 
     public bool First => FirstParam == "1";
 
+    public string SkipUrl => ReturnUrl ?? "/";
+    public string BackUrl => WithReturn("/profil/vaelg");
+
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
         var accountId = User.GetAccountId()!.Value;
-        if (!(await profiles.GetProfilesAsync(accountId, ct)).Any(p => p.IsOwner)) return Redirect("/profil/ny");
+        if (!(await profiles.GetProfilesAsync(accountId, ct)).Any(p => p.IsOwner)) return Redirect(WithReturn("/profil/ny"));
         return Page();
     }
 
@@ -33,12 +36,12 @@ public sealed class BarnModel(ProfileService profiles) : ProfileFormModel
             switch (result.Status)
             {
                 case AddChildStatus.NoOwnProfile:
-                    return Redirect("/profil/ny");
+                    return Redirect(WithReturn("/profil/ny"));
                 case AddChildStatus.LimitReached:
                     Error = $"Du kan højst have {ProfileService.MaxChildren} børneprofiler.";
                     return Page();
                 default:
-                    return Redirect("/profil/vaelg");
+                    return Redirect(WithReturn("/profil/vaelg"));
             }
         }
         catch (ArgumentException)
