@@ -288,6 +288,11 @@ public partial class MinSideTests(PortalFactory factory) : IClassFixture<PortalF
             Assert.StartsWith("/profil/vaelg?tilbage=", res.Headers.Location!.ToString());
         }
 
+        // Barnet vælger sig selv igen: til forsiden, ikke tilbage til Min side.
+        var self = await client.PostFormAsync("/profil/vaelg", new Dictionary<string, string> { ["profileId"] = ids["Ida"].ToString(), ["tilbage"] = "/min-side" }, Ct);
+        Assert.Equal("/", self.Headers.Location!.ToString());
+        Assert.DoesNotContain("Tilføj et barn", await client.GetStringAsync("/profil/vaelg?tilbage=%2Fmin-side", Ct));
+
         // Skift til den voksne kræver voksen-spørgsmålet.
         var pick = await client.PostFormAsync("/profil/vaelg", new Dictionary<string, string> { ["profileId"] = ids["Martin"].ToString(), ["tilbage"] = "/min-side" }, Ct);
         Assert.StartsWith("/profil/voksen", pick.Headers.Location!.ToString());

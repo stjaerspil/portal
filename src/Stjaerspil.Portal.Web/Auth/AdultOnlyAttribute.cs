@@ -22,7 +22,7 @@ public sealed class AdultOnlyAttribute : Attribute, IAsyncPageFilter
             return;
         }
         // "Hvem spiller?" sender selv videre til "ny profil", hvis kontoen ingen har endnu.
-        var back = Uri.EscapeDataString(http.Request.Method == HttpMethods.Get ? http.Request.Path + http.Request.QueryString : "/min-side");
+        var back = Uri.EscapeDataString(http.Request.Method == HttpMethods.Get ? http.Request.Path + http.Request.QueryString : http.Request.Path.ToString());
         context.Result = new RedirectResult("/profil/vaelg?tilbage=" + back);
     }
 }

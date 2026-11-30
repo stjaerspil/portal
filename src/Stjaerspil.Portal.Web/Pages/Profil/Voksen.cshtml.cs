@@ -27,7 +27,7 @@ public sealed class VoksenModel(ProfileService profiles, PortalCookies cookies, 
     public async Task<IActionResult> OnPostAsync(string? token, string? answer, CancellationToken ct)
     {
         var accountId = User.GetAccountId()!.Value;
-        if (Check(token, answer, accountId)
+        if (Check(token, answer)
             && (await profiles.GetProfilesAsync(accountId, ct)).FirstOrDefault(p => p.IsOwner) is { } owner)
         {
             cookies.SetActiveProfile(Response, accountId, owner.Id);
@@ -42,16 +42,16 @@ public sealed class VoksenModel(ProfileService profiles, PortalCookies cookies, 
     {
         A = RandomNumberGenerator.GetInt32(6, 10);
         B = RandomNumberGenerator.GetInt32(12, 20);
-        Token = _protector.Protect($"{User.GetAccountId()}|{A * B}", Lifetime);
+        Token = _protector.Protect($"{User.GetSessionId()}|{A * B}", Lifetime);
     }
 
-    private bool Check(string? token, string? answer, Guid accountId)
+    private bool Check(string? token, string? answer)
     {
         if (string.IsNullOrEmpty(token) || !int.TryParse(answer?.Trim(), out var given)) return false;
         try
         {
             var parts = _protector.Unprotect(token).Split('|');
-            return parts.Length == 2 && parts[0] == accountId.ToString() && parts[1] == given.ToString();
+            return parts.Length == 2 && parts[0] == User.GetSessionId()?.ToString() && parts[1] == given.ToString();
         }
         catch (CryptographicException)
         {

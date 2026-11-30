@@ -16,6 +16,13 @@ namespace Stjaerspil.Portal.Infrastructure.Persistence.Migrations
                 type: "character varying(30)",
                 maxLength: 30,
                 nullable: true);
+
+            // Allerede godkendt indhold beholder skaberens navn (hvis det må vises).
+            migrationBuilder.Sql("""
+                UPDATE content_items c SET "ApprovedCreatorName" = p."FirstName"
+                FROM profiles p
+                WHERE c."ProfileId" = p."Id" AND c."Status" = 'Approved' AND p."NameMayBeShown";
+                """);
         }
 
         /// <inheritdoc />

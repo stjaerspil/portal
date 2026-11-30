@@ -34,7 +34,7 @@ public sealed class IndexModel(AdminService admin) : AdminPageModel
     public async Task<IActionResult> OnGetBilledeAsync(Guid id, CancellationToken ct) =>
         await admin.GetPreviewAsync(id, ct) is { } p ? File(p.Bytes, p.ContentType) : NotFound();
 
-    public async Task<IActionResult> OnPostReviewAsync(Guid id, long version, string action, string? note, CancellationToken ct)
+    public async Task<IActionResult> OnPostReviewAsync(Guid id, long version, string action, string? note, string? name, CancellationToken ct)
     {
         ReviewAction? review = action switch
         {
@@ -44,7 +44,7 @@ public sealed class IndexModel(AdminService admin) : AdminPageModel
             _ => null,
         };
         if (review is null) return BadRequest();
-        var result = await admin.ReviewAsync(id, version, review.Value, note, ct);
+        var result = await admin.ReviewAsync(id, version, review.Value, note, ct, name);
         return Redirect("/admin?besked=" + result switch
         {
             ReviewResult.Done => Done(review.Value),

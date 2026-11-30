@@ -28,5 +28,8 @@
         </form>
     }
 </div>
-<p><a class="button button-quiet" href="@Model.AddChildUrl"><span aria-hidden="true">➕</span> Tilføj et barn</a></p>
-<p><a class="link" href="@(Model.ReturnUrl ?? "/")">@(Model.ReturnsToGame ? "← Tilbage til spillet" : "← Til forsiden")</a></p>
+@if (Model.CanAddChild)
+{
+    <p><a class="button button-quiet" href="@Model.AddChildUrl"><span aria-hidden="true">➕</span> Tilføj et barn</a></p>
+}
+<p><a class="link" href="@Model.BackUrl">@(Model.ReturnsToGame ? "← Tilbage til spillet" : "← Til forsiden")</a></p>

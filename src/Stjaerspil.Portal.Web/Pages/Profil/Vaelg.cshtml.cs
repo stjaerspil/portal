@@ -30,8 +30,15 @@ public sealed class VaelgModel(ProfileService profiles, PortalCookies cookies, C
         if (chosen.IsOwner && await user.GetActiveProfileAsync(ct) is not { IsOwner: true })
             return Redirect(WithReturn("/profil/voksen"));
         cookies.SetActiveProfile(Response, accountId, profileId);
+        // Et barn sendes ikke videre til en voksen-side (fx Min side), kun tilbage til spillet eller forsiden.
+        if (!chosen.IsOwner && !ReturnsToGame) return Redirect("/");
         return RedirectToReturnOr("/");
     }
 
     public string AddChildUrl => WithReturn("/profil/barn");
+
+    /// <summary>"Tilføj et barn" kun når den voksne selv er aktiv (ellers ender et barn i voksen-tjekket).</summary>
+    public bool CanAddChild => Profiles.Any(p => p.IsOwner && p.Id == ActiveId);
+
+    public string BackUrl => ReturnsToGame ? ReturnUrl! : "/";
 }
