@@ -7,10 +7,12 @@
     <title>@(ViewData["Title"] is string t ? $"{t} · Stjær Spillet" : "Stjær Spillet")</title>
     <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Head", required: false)
 </head>
-<body>
+<body class="@ViewData["BodyClass"]">
     <main class="page">
         @RenderBody()
     </main>
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

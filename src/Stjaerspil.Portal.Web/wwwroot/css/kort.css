@@ -1,0 +1,57 @@
+/* Forsidens kort over Stjær. Hører sammen med /js/kort.js. */
+body.forside { background: #7fd3ee; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+.forside .page { display: block; min-height: 0; padding: 0; }
+
+.kort { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+
+/* Overskriften i en bue. Teksten i h1 er skjult; SVG'en viser den. */
+.kort-titel { position: fixed; top: calc(6px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); width: min(88vw, 62vh, 560px); margin: 0; font-size: 0; line-height: 0; color: transparent; pointer-events: none; z-index: 4; }
+.kort-titel svg { display: block; width: 100%; overflow: visible; }
+.kort-titel text { font: 800 92px ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif; text-anchor: middle; fill: #fff; stroke: #1d4e89; stroke-width: 16px; stroke-linejoin: round; paint-order: stroke; letter-spacing: 1px; }
+
+/* Bygninger */
+.bld { cursor: pointer; outline: none; }
+.bld:focus-visible .hit { stroke: #fff; stroke-width: 4; stroke-dasharray: 8 6; }
+.pop { transform-box: fill-box; transform-origin: 50% 100%; animation: kort-popin .9s cubic-bezier(.34, 1.7, .5, 1) both; animation-delay: var(--d, 0s); }
+.wob { transform-box: fill-box; transform-origin: 50% 100%; animation: kort-wob 2.8s ease-in-out infinite; animation-delay: var(--w, 0s); }
+.bld.tap .wob { animation: kort-boing .75s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes kort-popin { 0% { transform: scale(.2, 0); } 60% { transform: scale(1.08, 1.15); } 80% { transform: scale(.97, .94); } 100% { transform: scale(1); } }
+@keyframes kort-wob { 0%, 100% { transform: rotate(0) scale(1, 1); } 25% { transform: rotate(-1.2deg) scale(1.01, .99); } 50% { transform: rotate(0) scale(.99, 1.025); } 75% { transform: rotate(1.2deg) scale(1.01, .99); } }
+@keyframes kort-boing { 0% { transform: scale(1); } 18% { transform: scale(1.18, .78); } 42% { transform: scale(.88, 1.2) translateY(-5%); } 66% { transform: scale(1.06, .95); } 100% { transform: scale(1); } }
+
+.spin { transform-box: view-box; transform-origin: 0 0; animation: kort-spin 7s linear infinite; }
+@keyframes kort-spin { to { transform: rotate(360deg); } }
+.drift { animation: kort-drift 60s linear infinite; }
+@keyframes kort-drift { from { transform: translateX(-300px); } to { transform: translateX(300px); } }
+.tw { animation: kort-tw 3s ease-in-out infinite; }
+@keyframes kort-tw { 50% { opacity: .25; } }
+.blink { animation: kort-blink 1.2s steps(1) infinite; }
+@keyframes kort-blink { 50% { opacity: .2; } }
+
+/* Boble ved tryk og mærke over steder med et spil */
+.bub { transform-box: fill-box; transform-origin: 50% 100%; animation: kort-bub 1.3s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+@keyframes kort-bub { 0% { transform: translateY(20px) scale(0); opacity: 1; } 35% { transform: translateY(-30px) scale(1.15); } 55% { transform: translateY(-34px) scale(1); } 85% { opacity: 1; } 100% { transform: translateY(-60px) scale(.9); opacity: 0; } }
+.mark { pointer-events: none; animation: kort-mark 1.1s ease-in-out infinite; }
+@keyframes kort-mark { 50% { transform: translateY(-10px); } }
+
+/* Spillene som almindelige links, hvis kortet ikke kan tegnes (uden JavaScript) */
+.spil-liste { position: fixed; top: 40%; left: 0; right: 0; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; padding: 1rem; z-index: 3; }
+.spil-liste ul { display: contents; list-style: none; }
+.spil-liste li { display: contents; }
+.har-kort .spil-liste { display: none; }
+
+/* Knapperne fra før: log ind, spiller, Min side, admin, privatliv */
+.kort-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; align-items: center; padding: .5rem .75rem calc(.5rem + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
+.kort-bar > *, .kort-bar form > * { pointer-events: auto; }
+.kort-bar form { display: contents; }
+.kort-bar .button { min-height: 48px; min-width: 0; padding: .6rem 1.1rem; font-size: 1.05rem; box-shadow: 0 3px 12px rgba(0, 0, 0, .18); }
+.kort-bar .button-quiet { background: rgba(255, 255, 255, .94); border-width: 2px; }
+.kort-bar .who { flex-direction: row; gap: .4rem; padding: .2rem .9rem .2rem .3rem; background: rgba(255, 255, 255, .94); border-radius: 999px; box-shadow: 0 3px 12px rgba(0, 0, 0, .18); }
+.kort-bar .avatar-big { font-size: 1.6rem; width: 40px; height: 40px; }
+.kort-bar .who-name { font-size: 1.1rem; }
+.kort-privatliv { padding: .5rem .8rem; border-radius: 999px; background: rgba(255, 255, 255, .8); color: var(--ink); font-size: .95rem; }
+.kort-notice { position: fixed; top: calc(34vh); left: 50%; transform: translateX(-50%); z-index: 6; max-width: 90vw; box-shadow: 0 3px 12px rgba(0, 0, 0, .18); }
+
+@media (prefers-reduced-motion: reduce) {
+    .pop, .wob, .spin, .drift, .tw, .blink, .mark { animation: none !important; }
+}
