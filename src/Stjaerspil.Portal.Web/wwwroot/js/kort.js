@@ -13,7 +13,7 @@ const PLACES=[
   {id:'brugsen',   name:'Brugsen',     kind:'brugs',  iso:[15.2,8.9], col:'#d8232a', icon:'car'},
   {id:'bakkegaarden',   name:'Bakkegården', kind:'farm',   iso:[10.6,13.4],col:'#b5563c', icon:'star'},
   {id:'legepladsen',     name:'Legepladsen', kind:'play',   iso:[2.4,9.7],  col:'#3da9fc', icon:'ball'},
-  {id:'borgen',   name:'Borgen',      kind:'castle', iso:[1.15,-1.8],col:'#7d6bd6', icon:'tower'},
+  {id:'borgen',   name:'Borgen',      kind:'castle', iso:[1.3,-1.7],col:'#7d6bd6', icon:'tower'},
 ];
 const ROADS=[ // hovedveje som rektangler: [i0,j0,i1,j1]
   [0,11.7,NI,12.7],     // Vesterbro / Østerbro
@@ -80,7 +80,7 @@ const tree=(i,j)=>{const [x,y]=P(i,j),g='#3fa34d';
 
 function building(g,n){
   const [i,j]=g.iso, win='#bfe9f7';
-  let s='',w,d,h,top;
+  let s='',w,d,h,top,hit;
   if(g.kind==='mill'){w=1.5;d=1.5;h=2.6;
     s=box(i,j,w,d,h,'#f4efe6')+pyr(i-.1,j-.1,w+.2,d+.2,h,1,'#e2453c')+wL(i,j,d,.5,0,.5,.8,'#7a4b2a')+wR(i,j,w,.55,1.5,.4,.45,win);
     const [bx,by]=P(i+w/2,j+d+.05,h-.1);let bl='';
@@ -169,7 +169,11 @@ function building(g,n){
       tower(i+w-t,j+d-t,1.35);
     const [fx,fy]=P(i+.95,j+.725,2.47);
     s+=`<line x1="${f(fx)}" y1="${f(fy)}" x2="${f(fx)}" y2="${f(fy-26)}" stroke="#5a3a24" stroke-width="3" stroke-linecap="round"/><polygon points="${f(fx)},${f(fy-26)} ${f(fx+20)},${f(fy-20)} ${f(fx)},${f(fy-13)}" fill="#ffd23f"/>`;
-    top=P(i+.95,j+.725,4.5);
+    // Mini-borg: tegnes i en tredjedel størrelse om sit midtpunkt, så den ikke ligner byens rigtige huse.
+    // Trykfladen er større end tegningen, så små fingre stadig kan ramme den.
+    const [cx,cy]=P(i+w/2,j+d/2),k=1/3;
+    s=`<g transform="translate(${f(cx)},${f(cy)}) scale(${k.toFixed(3)}) translate(${f(-cx)},${f(-cy)})">${s}</g>`;
+    hit=hitIso(i+w/2-.5,j+d/2-.5,1,1,1.3);top=P(i+w/2,j+d/2,2.55);
   }else if(g.kind==='pit'){w=2.6;d=2.4;h=1;
     s=flat(i,j,i+w,j+d,'#dcc9a0')+flat(i+.3,j+.3,i+w-.3,j+d-.3,'#c6ae80')+flat(i+.65,j+.65,i+w-.65,j+d-.65,'#b0986a')+
       pyr(i+.25,j+.15,.9,.9,0,.6,'#cdbb98')+pyr(i+1.55,j+.3,.8,.8,0,.5,'#b9a37c')+
@@ -192,7 +196,7 @@ function building(g,n){
        pg([[i+1.75,j+.65,1.1],[i+2.15,j+.65,1.1],[i+2.15,j+1.65,0],[i+1.75,j+1.65,0]],'#ffd23f');
     top=P(i+w/2,j+d/2,2.6);
   }
-  return {i,j,depth:i+j+(w+d)/2, svg:wrap(g,n,s,hitIso(i,j,w,d,h),top), top, g};
+  return {i,j,depth:i+j+(w+d)/2, svg:wrap(g,n,s,hit||hitIso(i,j,w,d,h),top), top, g};
 }
 
 function scene(){

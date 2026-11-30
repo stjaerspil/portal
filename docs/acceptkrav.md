@@ -118,6 +118,6 @@
 
 ## PR 12: Borgen på kortet
 
-- [x] En lille borg med fire tårne, port og flag står øverst på kortet bag Børnehaven og Skolen (mellem træerne). Stedet hedder `borgen` og kan trykkes som de andre.
+- [x] En mini-borg (en tredjedel så stor som husene, så den ikke forveksles med byens bygninger) med fire tårne, port og flag står øverst på kortet bag Børnehaven og Skolen (mellem træerne). Stedet hedder `borgen` og kan trykkes som de andre.
 - [x] Med `FrontPage__Games__N__Place=borgen` får borgen det hoppende mærke og åbner spillet (Borgvogterne på `https://borg.stjaerspillet.dk/`).
 - [x] Browsertest på telefon og iPad: ti steder, og borgen kan rammes med et tryk.
