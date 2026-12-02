@@ -37,7 +37,7 @@ public class PhoneNumberTests
     public void Masked_hides_all_but_last_two_digits()
     {
         var phone = PhoneNumber.Parse("41000009");
-        Assert.Equal("+45 ******58", phone.Masked);
+        Assert.Equal("+45 ******09", phone.Masked);
         Assert.Equal(phone.Masked, phone.ToString());
         Assert.DoesNotContain("2028", phone.ToString());
     }

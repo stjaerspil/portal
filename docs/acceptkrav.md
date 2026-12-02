@@ -18,7 +18,7 @@
 
 ## PR 3: Konti, profiler og SMS-login
 
-- [x] Konto = ét dansk mobilnummer (+45, 8 cifre). Gemmes normaliseret; logges kun maskeret (`+45 ******58`).
+- [x] Konto = ét dansk mobilnummer (+45, 8 cifre). Gemmes normaliseret; logges kun maskeret (`+45 ******09`).
 - [x] Pinkode: 6 cifre, gyldig 5 minutter, højst 5 forsøg, engangs, kun gemt som HMAC med salt.
 - [x] Samme svar uanset om nummeret har en konto (også for spærrede konti, som ikke får SMS).
 - [x] Loft: 3 SMS pr. nummer pr. time, 10 pr. IP pr. døgn, samlet dagsloft (200), plus generel grænse pr. IP på login-siderne.
