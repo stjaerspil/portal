@@ -1,21 +1,22 @@
 # Sådan kobler du et nyt spil på portalen
 
-Spillene er små, statiske web-apps på hver sit subdomæne, fx `https://bane.stjaerspillet.dk`.
-Portalen (`https://stjaerspillet.dk`) står for login, profiler og (senere) gemte baner og godkendelse.
+Spillene er små, statiske web-apps på portalens eget domæne under hver sin sti, fx `https://stjaerspillet.dk/spil/bane/`.
+Portalen (`https://stjaerspillet.dk`) står for login, profiler, gemte baner og godkendelse.
 Spillet har ingen database, ingen login og ingen hemmeligheder.
+
+Alt ligger på ét domæne, fordi en installeret app på iPad viser en browserbjælke, så snart man forlader domænet
+(også til et subdomæne). Reglerne, som alle spil skal følge, står i `docs/spil-regler.md` i `stjaerspil/mini-games`.
 
 ## 1. Opret spillet
 
-1. Lav en mappe i repoet, fx `games/bane/`, med `index.html`, JavaScript og CSS. Brug `games/test` som skabelon
-   (den har en `Dockerfile` med nginx og en `nginx.conf` med sikkerheds-headers).
-2. Opret en app i Coolify (samme projekt og environment som portalen):
-   - Kilde: GitHub-repoet, branch `main`, base directory `/games/bane`, build pack Dockerfile, port `8080`.
-   - Domæne: `https://bane.stjaerspillet.dk`. DNS har allerede `*.stjaerspillet.dk`, og Coolify laver certifikatet.
-3. Spillets navn skal være ét ord med små bogstaver, tal og bindestreg. `www` er reserveret.
+1. Små spil: lav en mappe i `stjaerspil/mini-games` (se `docs/nyt-spil.md` dér). Den er live på `/spil/<mappe>/`, når den er merget.
+2. Større spil i eget repo: opret en app i Coolify (samme projekt og environment som portalen) med domænet
+   `https://stjaerspillet.dk/spil/<navn>`. Coolify sender stien til appen og fjerner præfikset, så appen serverer spillet fra `/`.
+3. Spillets navn skal være ét ord med små bogstaver, tal og bindestreg. Det bruges også som navn i indholdslageret.
 4. Sæt spillet på forsidens kort ved at give portalen tre miljøvariabler i Coolify og genstarte den (ingen kodeændring):
    - `FrontPage__Games__0__Place=hallen` (et af `skolen`, `boernehaven`, `hallen`, `tavernaen`, `soeen`, `kirken`, `brugsen`, `bakkegaarden`, `legepladsen`, `borgen`)
    - `FrontPage__Games__0__Name=Banespillet`
-   - `FrontPage__Games__0__Url=https://bane.stjaerspillet.dk/`
+   - `FrontPage__Games__0__Url=/spil/bane/` (en sti med skråstreg til sidst, ikke en fuld adresse)
 
    Næste spil bruger `__1__`, så `__2__` osv. Der kan være ét spil pr. sted.
 
@@ -24,7 +25,7 @@ Spillet har ingen database, ingen login og ingen hemmeligheder.
 Indlæs hjælperen fra portalen og spørg, hvem der spiller:
 
 ```html
-<script src="https://stjaerspillet.dk/sdk/stjaer.js"></script>
+<script src="/sdk/stjaer.js"></script>
 <script src="app.js"></script>
 ```
 
@@ -39,7 +40,7 @@ if (!mig.loggedIn) {
 skiftKnap.onclick = () => Stjaer.skiftSpiller(); // vælg et andet barn, og tilbage igen
 ```
 
-Svaret fra `GET https://stjaerspillet.dk/api/v1/mig` (med `credentials: "include"`):
+Svaret fra `GET /api/v1/mig`:
 
 ```json
 {
@@ -67,7 +68,7 @@ Svaret fra `GET https://stjaerspillet.dk/api/v1/mig` (med `credentials: "include
 - `roles` er fx `["admin"]`, men kun når den voksne selv spiller (ikke når et barn bruger forælderens enhed).
 - Spillet får aldrig mobilnummeret.
 
-Links til portalen tager `?tilbage=<adresse i spillet>`. Portalen sender kun tilbage til `https://<navn>.stjaerspillet.dk`.
+Links til portalen tager `?tilbage=<sti i spillet>`, fx `/spil/bane/?id=3`. Portalen sender kun tilbage til stier på sit eget domæne.
 
 ## 3. Gem ting (baner, tegninger …)
 
@@ -89,11 +90,11 @@ await Stjaer.slet(bane.id);                                    // kun egne
 ```
 
 - `data` må højst fylde 1 MB (hele requesten højst 1,5 MB). Højst 30 nye ting pr. spiller pr. døgn.
-- Hvert spil ser kun sit eget indhold (spillet afgøres af subdomænet).
+- Hvert spil har sit eget indhold. Spillet afgøres af stien (`/spil/<navn>/`), som `Stjaer` sender i headeren `X-Stjaer-Spil`.
 - `status`: `pending` (venter), `approved` (godkendt), `rejected` (ikke godkendt), `hidden` (skjult af admin).
 - `creator` er `null`, hvis kontoen er slettet: godkendte ting bliver liggende uden navn.
 - `creator.name` på andres ting er navnet, som admin så ved godkendelsen (kun hvis det må vises). Omdøber spilleren sig, ser andre det gamle navn, indtil tingen godkendes igen.
-- `previewUrl` kan bruges direkte i `<img src>`. Tilføj `https://stjaerspillet.dk` til `img-src` i spillets CSP.
+- `previewUrl` kan bruges direkte i `<img src>`.
 - Fejl kommer som `{ "fejl": "…" }` på dansk; `Stjaer`-hjælperen kaster en `Error` med den tekst.
 - Den voksne kan se og trække børnenes ting tilbage på Min side.
 
@@ -101,14 +102,15 @@ await Stjaer.slet(bane.id);                                    // kun egne
 
 - Brug figuren (`avatarEmoji`) frem for tekst. Børnene på 7–8 år kan ikke nødvendigvis læse.
 - Store knapper (mindst 48 px høje), ingen vandret scroll på telefon og iPad.
-- Tillad portalen i spillets Content-Security-Policy: `script-src 'self' https://stjaerspillet.dk; connect-src https://stjaerspillet.dk; img-src 'self' data: https://stjaerspillet.dk`.
-- Spillet må ikke logge cookies eller request-headers. Login-cookien gælder hele `.stjaerspillet.dk` og sendes derfor også til spillets server.
+- Spillets Content-Security-Policy behøver kun `'self'`: `script-src 'self'; connect-src 'self'; img-src 'self' data:`.
+- Relative stier til egne filer, præfikset `stjaer:<spil>:` på alt i `localStorage`, intet eget manifest og ingen service worker
+  (se `docs/spil-regler.md` i mini-games).
+- Spillet må ikke logge cookies eller request-headers. Login-cookien gælder hele domænet og sendes derfor også til spillets server.
   nginx-opsætningen i `games/test` har `access_log off`.
 - Ingen tredjeparts-scripts, trackere eller annoncer. Alt skal være gratis og open source.
 
 ## 5. Afprøv
 
-Åbn `https://test.stjaerspillet.dk`: den viser, hvem der spiller, har knapperne "Log ind" og "Skift spiller",
-og kan gemme en tilfældig stjerne i indholdslageret.
-Lokalt testes hele flowet automatisk i `tests/Stjaerspil.Portal.BrowserTests/GameLoginTests.cs`
-(portal og spil på to subdomæner, telefon og iPad).
+Åbn et af spillene, fx `https://stjaerspillet.dk/spil/kirken/`: topbjælken viser, hvem der spiller, og har "Log ind" eller "Skift spiller".
+`https://test.stjaerspillet.dk` (kilden i `games/test`) er testspillet fra før flytningen til ét domæne. Det ligger stadig på et
+subdomæne og bruges af `tests/Stjaerspil.Portal.BrowserTests/GameLoginTests.cs` til at afprøve den gamle vej (CORS og delt cookie).

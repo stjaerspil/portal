@@ -145,6 +145,45 @@ public partial class ContentApiTests(PortalFactory factory) : IClassFixture<Port
     }
 
     [Fact]
+    public async Task Games_on_the_portals_own_domain_are_named_by_header()
+    {
+        // Spil på /spil/<navn>/: same-origin, så GET har ingen Origin og POST har portalens egen. Navnet står i X-Stjaer-Spil.
+        HttpRequestMessage SameOrigin(HttpMethod method, string url, string game, object? body = null)
+        {
+            var req = new HttpRequestMessage(method, url);
+            req.Headers.Add("X-Stjaer-Spil", game);
+            if (body is not null)
+            {
+                req.Headers.Add("Origin", "https://stjaerspillet.dk");
+                req.Content = JsonContent.Create(body);
+            }
+            return req;
+        }
+
+        var alice = await PlayerAsync(NewPhone());
+        var created = await alice.SendAsync(SameOrigin(HttpMethod.Post, "/api/v1/indhold", "sti-spil", new { type = "bane", title = "Sti", data = 1 }), Ct);
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var id = (await created.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("id").GetGuid();
+
+        var mine = await alice.SendAsync(SameOrigin(HttpMethod.Get, "/api/v1/indhold?type=bane", "sti-spil"), Ct);
+        Assert.Contains((await mine.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("items").EnumerateArray(), i => i.GetProperty("id").GetGuid() == id);
+
+        // Et andet spil ser det ikke, hverken under en anden sti eller på et gammelt subdomæne.
+        Assert.Equal(HttpStatusCode.NotFound, (await alice.SendAsync(SameOrigin(HttpMethod.Get, $"/api/v1/indhold/{id}", "andet-spil"), Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await alice.SendAsync(Request(HttpMethod.Get, $"/api/v1/indhold/{id}", origin: OtherGame), Ct)).StatusCode);
+        // Ugyldigt navn er som intet navn.
+        Assert.Equal(HttpStatusCode.BadRequest, (await alice.SendAsync(SameOrigin(HttpMethod.Get, "/api/v1/indhold", "Ikke Et Navn"), Ct)).StatusCode);
+
+        // Headeren hjælper ikke en fremmed side: ændringer kræver stadig portalens egen eller et spils Origin.
+        var evil = new HttpRequestMessage(HttpMethod.Post, "/api/v1/indhold") { Content = JsonContent.Create(new { type = "bane", title = "x", data = 1 }) };
+        evil.Headers.Add("Origin", "https://evil.dk");
+        evil.Headers.Add("X-Stjaer-Spil", "sti-spil");
+        Assert.Equal(HttpStatusCode.Forbidden, (await alice.SendAsync(evil, Ct)).StatusCode);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await alice.SendAsync(SameOrigin(HttpMethod.Delete, $"/api/v1/indhold/{id}", "sti-spil", new { }), Ct)).StatusCode);
+    }
+
+    [Fact]
     public async Task Requests_without_a_game_origin_are_refused()
     {
         var alice = await PlayerAsync(NewPhone());

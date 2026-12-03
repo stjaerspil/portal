@@ -27,8 +27,31 @@ public class GameOriginsTests
         Assert.Equal(allowed, Games.IsAllowedOrigin(origin));
 
     [Theory]
+    // Spil på portalens eget domæne: navnet kommer fra headeren (GET har ingen Origin, POST har portalens).
+    [InlineData(null, "kirken", "kirken")]
+    [InlineData("", "aos", "aos")]
+    [InlineData("https://stjaerspillet.dk", "bane-bygger", "bane-bygger")]
+    [InlineData("https://STJAERSPILLET.dk", "borg", "borg")]
+    [InlineData(null, null, null)]
+    [InlineData(null, "", null)]
+    [InlineData(null, "Kirken", null)]
+    [InlineData(null, "../admin", null)]
+    [InlineData(null, "a b", null)]
+    [InlineData(null, "-x", null)]
+    // Gamle subdomæner: Origin afgør det, og headeren kan ikke bruges til at udgive sig for et andet spil.
+    [InlineData("https://borg.stjaerspillet.dk", null, "borg")]
+    [InlineData("https://borg.stjaerspillet.dk", "aos", "borg")]
+    // Fremmede sider får aldrig et spilnavn.
+    [InlineData("https://evil.dk", "kirken", null)]
+    [InlineData("null", "kirken", null)]
+    public void Game_name_comes_from_the_header_on_our_own_domain_and_from_origin_on_old_subdomains(string? origin, string? header, string? expected) =>
+        Assert.Equal(expected, Games.GameName(origin, header, "https://stjaerspillet.dk"));
+
+    [Theory]
     [InlineData("/profil/vaelg", "/profil/vaelg")]
     [InlineData("/", "/")]
+    [InlineData("/spil/kirken/", "/spil/kirken/")]
+    [InlineData("/spil/aos/?bane=3#start", "/spil/aos/?bane=3#start")]
     [InlineData("https://test.stjaerspillet.dk/bane?id=3", "https://test.stjaerspillet.dk/bane?id=3")]
     [InlineData("https://test.stjaerspillet.dk", "https://test.stjaerspillet.dk/")]
     [InlineData("//evil.dk", null)]
