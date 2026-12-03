@@ -2,6 +2,8 @@
 @model Stjaerspil.Portal.Web.Pages.Slet.IndexModel
 @{
     ViewData["Title"] = Model.DeletesAccount ? "Slet konto" : "Slet profil";
+    ViewData["Tilbage"] = "/min-side";
+    ViewData["TilbageTekst"] = "Til Min side";
 }
 @if (Model.DeletesAccount)
 {
@@ -39,4 +41,4 @@ else
     }
     <button type="submit" class="button button-danger">Send kode</button>
 </form>
-<p><a class="link" href="/min-side">← Nej, tilbage</a></p>
+<p><a class="button button-quiet" href="/min-side">Nej, tilbage</a></p>

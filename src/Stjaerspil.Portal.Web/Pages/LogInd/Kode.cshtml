@@ -2,14 +2,19 @@
 @model Stjaerspil.Portal.Web.Pages.LogInd.KodeModel
 @{
     ViewData["Title"] = "Skriv koden";
+    ViewData["Tilbage"] = Model.NewCodeUrl;
+    ViewData["TilbageTekst"] = "Tilbage";
 }
+<div class="maerke" aria-hidden="true">💬</div>
 <h1 class="title title-small">Skriv koden</h1>
 <p class="lead">Vi har sendt en kode til <strong>@Model.MaskedPhone</strong>.</p>
 
 @if (Model.Dead)
 {
-    <p class="error" role="alert" data-testid="error">@Model.Error</p>
-    <a class="button" href="@Model.NewCodeUrl">Få en ny kode</a>
+    <div class="card">
+        <p class="error" role="alert" data-testid="error">@Model.Error</p>
+        <a class="button" href="@Model.NewCodeUrl">Få en ny kode</a>
+    </div>
 }
 else
 {
@@ -23,5 +28,5 @@ else
         }
         <button type="submit" class="button">Log ind</button>
     </form>
-    <p class="small">Ingen SMS? <a href="@Model.NewCodeUrl">Prøv igen</a>. Koden virker i 5 minutter.</p>
+    <p class="small under">Ingen SMS? <a href="@Model.NewCodeUrl">Prøv igen</a>. Koden virker i 5 minutter.</p>
 }

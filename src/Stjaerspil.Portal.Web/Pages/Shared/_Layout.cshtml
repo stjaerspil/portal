@@ -1,8 +1,17 @@
+@{
+    // Forsiden (kortet) har sin egen opsætning. Alle andre sider får den fælles top: tilbage-pil til venstre, menu til højre.
+    var bodyClass = ViewData["BodyClass"] as string ?? "side";
+    var forside = bodyClass == "forside";
+    // Tilbage-pilen: siden vælger selv mål og navn. Tom adresse = ingen pil.
+    var tilbage = ViewData["Tilbage"] as string ?? "/";
+    var tilbageTekst = ViewData["TilbageTekst"] as string ?? "Til forsiden";
+    var medMenu = ViewData["UdenMenu"] is not true;
+}
 <!DOCTYPE html>
 <html lang="da">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#1d3557" />
     <title>@(ViewData["Title"] is string t ? $"{t} · Stjær Spillet" : "Stjær Spillet")</title>
     <link rel="icon" href="~/favicon.ico" sizes="32x32" />
@@ -12,10 +21,21 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     @await RenderSectionAsync("Head", required: false)
 </head>
-<body class="@ViewData["BodyClass"]">
+<body class="@bodyClass">
+    @if (!forside && tilbage.Length > 0)
+    {
+        <a class="top-tilbage" href="@tilbage" aria-label="@tilbageTekst" title="@tilbageTekst" data-testid="tilbage">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg>
+        </a>
+    }
     <main class="page">
         @RenderBody()
     </main>
+    @if (medMenu)
+    {
+        @await Component.InvokeAsync("Menu")
+        <script src="~/js/menu.js" asp-append-version="true" defer></script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
