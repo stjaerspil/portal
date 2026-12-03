@@ -51,7 +51,7 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
         await using var _ = context;
 
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Stjær Spillet" })).ToBeVisibleAsync();
-        await Assertions.Expect(page.Locator("#kort .bld")).ToHaveCountAsync(10);
+        await Assertions.Expect(page.Locator("#kort .bld")).ToHaveCountAsync(11);
         // Menuen øverst til højre: åbner ved tryk, og lukker igen ved tryk udenfor uden at ramme kortet.
         var om = page.GetByRole(AriaRole.Link, new() { Name = "Om.." });
         await Assertions.Expect(om).ToBeHiddenAsync();
