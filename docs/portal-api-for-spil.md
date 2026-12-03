@@ -1,7 +1,9 @@
 # Portalens API for spil (til AI-kodeagenter)
 
 Denne fil beskriver præcist, hvad portalen `https://stjaerspillet.dk` tilbyder et spil i dag.
-Den er skrevet til en AI-agent, der bygger et spil på et subdomæne, fx Borgvogterne på `https://borg.stjaerspillet.dk`.
+Den er skrevet til en AI-agent, der bygger et spil. Alle spil ligger på portalens eget domæne under hver sin sti,
+fx Borgvogterne på `https://stjaerspillet.dk/spil/borg/`. Reglerne for det (relative stier, præfiks på `localStorage`,
+intet manifest, ingen service worker) står i `docs/spil-regler.md` i `stjaerspil/mini-games` og gælder alle spil.
 Alt herunder findes i koden (`src/Stjaerspil.Portal.Web/Api/GameApi.cs`, `ContentApi.cs`, `wwwroot/sdk/stjaer.js`),
 medmindre det står under "Findes IKKE endnu".
 
@@ -21,9 +23,10 @@ medmindre det står under "Findes IKKE endnu".
 Grundregler:
 
 - Spillet er statisk: ingen egen database, intet eget login, ingen hemmeligheder eller API-nøgler.
-- Alle kald går fra browseren til `https://stjaerspillet.dk/api/v1/...` med `credentials: "include"`.
-- Portalen afgør, hvilket spil der kalder, ud fra `Origin`-headeren. Spillets navn er subdomænet:
-  `https://borg.stjaerspillet.dk` er spillet `borg`. Et spil kan kun se og ændre sit eget indhold.
+- Alle kald går fra browseren til `/api/v1/...` på samme domæne som spillet (same-origin). Brug `Stjaer` (SDK'en).
+- Spillets navn er stien: `https://stjaerspillet.dk/spil/borg/` er spillet `borg`. SDK'en sender navnet i headeren
+  `X-Stjaer-Spil`, og portalen holder hvert spils indhold for sig. Kalder du API'et uden om SDK'en, skal du selv sende headeren.
+- Navnet er det samme som det gamle subdomæne (`borg.stjaerspillet.dk` blev til `/spil/borg/`), så gemt indhold følger med.
 - JSON-felter er camelCase. Tider er ISO 8601 i UTC. Id'er er GUID'er.
 - Svar har `Cache-Control: no-store`.
 
@@ -32,11 +35,11 @@ Grundregler:
 Portalen serverer en lille hjælper. Der er ingen npm-pakke og intet build-trin.
 
 ```html
-<script src="https://stjaerspillet.dk/sdk/stjaer.js"></script>
+<script src="/sdk/stjaer.js"></script>
 <script src="game.js"></script>
 ```
 
-Den lægger `window.Stjaer` på siden. Portalens adresse udledes af scriptets egen `src`.
+Den lægger `window.Stjaer` på siden. Portalens adresse udledes af scriptets egen `src`, og spillets navn af sidens sti.
 
 | Funktion | HTTP-kald | Returnerer |
 | --- | --- | --- |
@@ -50,6 +53,7 @@ Den lægger `window.Stjaer` på siden. Portalens adresse udledes af scriptets eg
 | `Stjaer.slet(id)` | `DELETE /indhold/{id}` | `Promise<null>` |
 | `Stjaer.api(path, options)` | vilkårligt kald under `/api/v1` | `Promise<any>` |
 | `Stjaer.portal` | | `"https://stjaerspillet.dk"` |
+| `Stjaer.spil` | | spillets navn ud fra stien, fx `"borg"` på `/spil/borg/` (ellers `null`) |
 
 Ved fejl (HTTP-status uden for 2xx) afviser promiset med en `Error`, hvor `message` er portalens danske
 fejltekst (feltet `fejl`), og `error.status` er HTTP-statuskoden. Netværksfejl giver browserens egen `TypeError`.
@@ -60,8 +64,8 @@ I `stjaerspil/mini-games` findes desuden `shared/stjaer-ui.js` (topbjælke med h
 ## Login og session
 
 - Login sker kun på portalen med SMS-kode til en voksens mobilnummer. Spillet ser aldrig nummeret eller koden.
-- Portalen sætter cookien `stj_login` på `.stjaerspillet.dk` (HttpOnly, Secure, SameSite=Lax, 180 dage).
-  Den gælder derfor portalen og alle spil. Spillet kan ikke læse den fra JavaScript, og skal ikke.
+- Portalen sætter cookien `stj_login` (HttpOnly, Secure, SameSite=Lax, 180 dage).
+  Den gælder portalen og alle spil på domænet. Spillet kan ikke læse den fra JavaScript, og skal ikke.
 - Den valgte spiller (profil) ligger i cookien `stj_profil` på samme domæne og huskes også 180 dage.
   Er der ikke valgt nogen, bruges den voksnes egen profil.
 - En konto er én voksen med egen profil og 0 eller flere børneprofiler. Indhold ejes af profilen.
@@ -70,11 +74,11 @@ I `stjaerspil/mini-games` findes desuden `shared/stjaer-ui.js` (topbjælke med h
 Sådan sender du spilleren til login og tilbage igen:
 
 ```js
-Stjaer.logInd();        // https://stjaerspillet.dk/log-ind?tilbage=<denne side>
-Stjaer.skiftSpiller();  // https://stjaerspillet.dk/profil/vaelg?tilbage=<denne side>
+Stjaer.logInd();        // /log-ind?tilbage=/spil/borg/...
+Stjaer.skiftSpiller();  // /profil/vaelg?tilbage=/spil/borg/...
 ```
 
-`tilbage` skal være en adresse på `https://<navn>.stjaerspillet.dk` (højst 1000 tegn), ellers ignoreres den.
+`tilbage` skal være en sti på domænet, fx `/spil/borg/?bane=3` (højst 1000 tegn, ikke en fuld adresse), ellers ignoreres den.
 Siden genindlæses, når spilleren kommer tilbage, så gem igangværende arbejde i `localStorage` før redirect.
 
 ## Hvem spiller: `GET /api/v1/mig`
@@ -277,20 +281,23 @@ try {
 }
 ```
 
-## CORS og sikkerhed
+## Samme domæne og sikkerhed
 
-- Tilladte oprindelser: `https://<navn>.stjaerspillet.dk`, ét niveau, standardport, ikke `www`.
-  `<navn>` er små bogstaver, tal og bindestreg. Alt andet (også `localhost` og `http://`) afvises i produktion.
-- `Access-Control-Allow-Credentials: true`. Brug altid `credentials: "include"` (SDK'en gør det).
-- Tilladte metoder: `GET`, `POST`, `PUT`, `DELETE`. Tilladte request-headers: `Content-Type` og `Accept`.
-  Send ingen egne headers (fx `Authorization` eller `X-...`), ellers fejler preflight.
-- Skrivende kald skal have `Content-Type: application/json`.
-- Spillets egen Content-Security-Policy skal tillade portalen:
-  `script-src 'self' https://stjaerspillet.dk; connect-src https://stjaerspillet.dk; img-src 'self' data: https://stjaerspillet.dk`.
-- Login-cookien sendes også til spillets egen server (samme overdomæne). Spillets server må ikke logge cookies eller request-headers.
-- Lokal udvikling: produktionsportalen accepterer ikke `localhost`. Byg spillet, så det virker uden portalen
-  (`Stjaer.mig()` fejler, spillet fortsætter uden spiller), eller kør portalen lokalt med `Portal__AllowInsecureGameOrigins=true`
-  og spillet på et subdomæne af portalens `GameDomain`. `https://test.stjaerspillet.dk` (kilden i `games/test`) viser hele flowet live.
+- Spillet og portalen har samme origin (`https://stjaerspillet.dk`). Der er derfor ingen CORS og ingen preflight.
+- `GET`-kald har ingen `Origin`-header; portalen kender spillet på headeren `X-Stjaer-Spil` (små bogstaver, tal og bindestreg).
+  Uden headeren svarer indholdslageret `400`.
+- Skrivende kald (`POST`, `PUT`, `DELETE`) skal komme fra portalens egen origin og have `Content-Type: application/json`,
+  ellers `403`. Det sker af sig selv fra et spil på domænet.
+- Spillets Content-Security-Policy behøver kun `'self'`:
+  `default-src 'self'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data:`.
+- Der er ingen isolation mellem spil på samme domæne: de deler `localStorage` og kan kalde API'et som spilleren.
+  Derfor ligger der kun vores egne spil på domænet, og alt i browserens lager skal have spillets præfiks
+  (`stjaer:<spil>:...`, se `docs/spil-regler.md` i mini-games).
+- Login-cookien sendes også til spillets egen server (samme domæne). Spillets server må ikke logge cookies eller request-headers.
+- Lokal udvikling: uden portalen findes `/sdk/stjaer.js` ikke, og `window.Stjaer` mangler. Byg spillet, så det virker
+  uden (ingen spiller, intet gemt indhold), eller kør portalen lokalt og servér spillet under `/spil/<navn>/` på samme vært.
+- Gamle subdomæner (`https://<navn>.stjaerspillet.dk`) virker indtil videre stadig med CORS og `credentials: "include"`,
+  hvor spillet kendes på `Origin`. De udfases; nye spil må ikke bruge dem.
 
 ## Findes IKKE endnu
 
@@ -308,7 +315,7 @@ Hvad spillet gør i stedet, indtil det findes:
 
 ```js
 // Score og fremskridt: gem lokalt på enheden, pr. profil.
-const noegle = `borg:${mig.player?.id ?? "gaest"}:fremskridt`;
+const noegle = `stjaer:borg:${mig.player?.id ?? "gaest"}:fremskridt`;   // altid præfikset stjaer:<spil>:
 localStorage.setItem(noegle, JSON.stringify({ bedsteScore: 1200, klaredeBaner: ["a", "b"] }));
 ```
 
@@ -318,7 +325,7 @@ så den kan skiftes til et portal-endpoint, når det kommer.
 
 ## Tjekliste for et nyt spil
 
-1. Spillet ligger på `https://<navn>.stjaerspillet.dk` og indlæser `https://stjaerspillet.dk/sdk/stjaer.js`.
+1. Spillet ligger på `https://stjaerspillet.dk/spil/<navn>/`, indlæser `/sdk/stjaer.js` og følger `docs/spil-regler.md` i mini-games.
 2. Kald `Stjaer.mig()` ved start, og tål at den fejler eller giver `player: null`.
 3. Spillet kan spilles uden login. Login kræves kun for at gemme baner.
 4. Giv `data` et `version`-felt, så formatet kan ændres senere. Hold `data` under 1 MB og billedet under 200 KB.

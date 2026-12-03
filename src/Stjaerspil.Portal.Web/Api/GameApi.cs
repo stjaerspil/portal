@@ -7,8 +7,8 @@ using Stjaerspil.Portal.Web.Auth;
 namespace Stjaerspil.Portal.Web.Api;
 
 /// <summary>
-/// API'et som spillene på *.stjaerspillet.dk kalder med fetch(..., { credentials: "include" }).
-/// Login-cookien deles på .stjaerspillet.dk, så spillet behøver ingen egen login.
+/// API'et som spillene kalder gennem /sdk/stjaer.js. Spillene ligger på portalens eget domæne under /spil/&lt;navn&gt;/,
+/// så kaldene er same-origin og login-cookien følger med. CORS er der kun for de gamle subdomæner (*.stjaerspillet.dk).
 /// Spillene får aldrig mobilnummeret, og kun navnet hvis det må vises.
 /// </summary>
 public static class GameApi

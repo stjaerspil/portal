@@ -5,8 +5,10 @@ using Stjaerspil.Portal.Application;
 namespace Stjaerspil.Portal.Web.Auth;
 
 /// <summary>
-/// Hvilke spil-adresser portalen stoler på: https://&lt;navn&gt;.stjaerspillet.dk (ét niveau, ikke www).
-/// Bruges til CORS på spil-API'et og til at sende brugeren tilbage til spillet efter login.
+/// Hvilket spil kalder, og hvilke adresser stoler portalen på.
+/// Spillene ligger på portalens eget domæne under /spil/&lt;navn&gt;/ og sender deres navn i headeren X-Stjaer-Spil.
+/// De gamle subdomæner https://&lt;navn&gt;.stjaerspillet.dk (ét niveau, ikke www) virker stadig: de kendes på Origin
+/// (CORS på spil-API'et) og må bruges som "tilbage"-adresse efter login.
 /// </summary>
 public sealed partial class GameOrigins(IOptions<PortalOptions> options)
 {
@@ -21,8 +23,24 @@ public sealed partial class GameOrigins(IOptions<PortalOptions> options)
     public string? GameName(string? origin) =>
         IsAllowedOrigin(origin) ? new Uri(origin!).IdnHost.ToLowerInvariant().Split('.')[0] : null;
 
+    /// <summary>Headeren hvor et spil på portalens eget domæne (/spil/&lt;navn&gt;/) siger, hvem det er. Sættes af /sdk/stjaer.js.</summary>
+    public const string GameHeader = "X-Stjaer-Spil";
+
     /// <summary>
-    /// Sikker "tilbage"-adresse: en lokal sti på portalen ("/profil/vaelg") eller en adresse i et af spillene.
+    /// Spillets navn for et API-kald. Fra et gammelt subdomæne afgør Origin det (headeren kan ikke bruges til at
+    /// udgive sig for et andet spil). Fra portalens eget domæne (ingen Origin, eller Origin = portalen selv) er det
+    /// headeren <see cref="GameHeader"/>. Der er ingen isolation mellem spil på samme domæne; navnet adskiller kun indholdet.
+    /// </summary>
+    /// <param name="self">Portalens egen origin, fx "https://stjaerspillet.dk".</param>
+    public string? GameName(string? origin, string? header, string self)
+    {
+        if (GameName(origin) is { } legacy) return legacy;
+        var sameOrigin = string.IsNullOrEmpty(origin) || string.Equals(origin, self, StringComparison.OrdinalIgnoreCase);
+        return sameOrigin && header is not null && Label().IsMatch(header) ? header : null;
+    }
+
+    /// <summary>
+    /// Sikker "tilbage"-adresse: en lokal sti på portalen ("/profil/vaelg", "/spil/kirken/") eller en adresse på et gammelt spil-subdomæne.
     /// Alt andet (fremmede domæner, "//evil.dk", javascript:) giver null.
     /// </summary>
     public string? SafeReturnUrl(string? url)

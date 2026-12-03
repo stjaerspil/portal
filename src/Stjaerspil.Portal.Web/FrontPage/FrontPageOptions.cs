@@ -18,6 +18,6 @@ public sealed class GameLink
     /// <summary>Spillets navn. Læses op af skærmlæsere og vises, hvis kortet ikke kan tegnes.</summary>
     public string Name { get; set; } = "";
 
-    /// <summary>https-adresse på et spil-subdomæne (https://navn.stjaerspillet.dk) eller en lokal sti (/…).</summary>
+    /// <summary>Lokal sti til spillet, fx "/spil/kirken/" (med skråstreg til sidst). Et gammelt spil-subdomæne (https://navn.stjaerspillet.dk) virker også.</summary>
     public string Url { get; set; } = "";
 }

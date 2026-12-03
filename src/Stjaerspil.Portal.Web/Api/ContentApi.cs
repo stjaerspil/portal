@@ -8,8 +8,8 @@ using Stjaerspil.Portal.Web.Auth;
 namespace Stjaerspil.Portal.Web.Api;
 
 /// <summary>
-/// Indholdslageret for spillene: /api/v1/indhold. Spillet afgøres af Origin-headeren (subdomænet),
-/// så et spil kun ser og ændrer sit eget indhold.
+/// Indholdslageret for spillene: /api/v1/indhold. Spillet afgøres af headeren X-Stjaer-Spil (spil på
+/// /spil/&lt;navn&gt;/, sat af /sdk/stjaer.js) eller af Origin (gamle subdomæner), så hvert spil har sit eget indhold.
 /// </summary>
 public static class ContentApi
 {
@@ -33,9 +33,13 @@ public static class ContentApi
     private static IResult Error(int status, string message) => Results.Json(new { fejl = message }, statusCode: status);
 
     private static string? Game(HttpContext http) =>
-        http.RequestServices.GetRequiredService<GameOrigins>().GameName(http.Request.Headers.Origin.ToString());
+        http.RequestServices.GetRequiredService<GameOrigins>().GameName(
+            http.Request.Headers.Origin.ToString(),
+            http.Request.Headers.TryGetValue(GameOrigins.GameHeader, out var name) ? name.ToString() : null,
+            $"{http.Request.Scheme}://{http.Request.Host}");
 
-    private static IResult NoGame() => Error(StatusCodes.Status400BadRequest, "Kaldet skal komme fra et spil på *.stjaerspillet.dk.");
+    private static IResult NoGame() => Error(StatusCodes.Status400BadRequest,
+        "Kaldet skal komme fra et spil på /spil/<navn>/. Brug /sdk/stjaer.js, eller send headeren X-Stjaer-Spil.");
     private static IResult NotLoggedIn() => Error(StatusCodes.Status401Unauthorized, "Log ind og vælg en spiller først.");
 
     private static async Task<Viewer?> ViewerAsync(CurrentUser user, CancellationToken ct) =>
