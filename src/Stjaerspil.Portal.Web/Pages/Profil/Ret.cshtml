@@ -2,10 +2,11 @@
 @model Stjaerspil.Portal.Web.Pages.Profil.RetModel
 @{
     ViewData["Title"] = Model.IsChild ? "Ret barnets profil" : "Ret din profil";
+    ViewData["Tilbage"] = "/min-side";
+    ViewData["TilbageTekst"] = "Tilbage";
 }
 <h1 class="title title-small">@(Model.IsChild ? "Ret barnets profil" : "Ret din profil")</h1>
 <form method="post" class="card card-wide" novalidate>
     <partial name="Profil/_ProfileForm" model="Model" />
     <button type="submit" class="button">Gem</button>
 </form>
-<p><a class="link" href="/min-side">← Tilbage</a></p>

@@ -2,7 +2,11 @@
 @model Stjaerspil.Portal.Web.Pages.FejlModel
 @{
     ViewData["Title"] = Model.IsNotFound ? "Ikke fundet" : "Fejl";
+    // Fejlsiden må ikke selv kunne fejle: ingen menu (den slår op i databasen) og kun én vej ud.
+    ViewData["UdenMenu"] = true;
+    ViewData["Tilbage"] = "";
 }
+<div class="maerke" aria-hidden="true">🙈</div>
 <h1 class="title">@(Model.IsNotFound ? "Hov!" : "Ups!")</h1>
 <p class="lead">@(Model.IsNotFound ? "Siden findes ikke." : "Noget gik galt. Prøv igen om lidt.")</p>
 <p><a class="button" href="/">Til forsiden</a></p>

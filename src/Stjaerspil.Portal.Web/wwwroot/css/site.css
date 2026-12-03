@@ -1,8 +1,12 @@
 :root {
-    --bg: #fdf6e3;
+    /* Samme farver som forsidens kort: himmelblå baggrund, mørkeblå streg, orange knapper. */
+    --bg: #7fd3ee;
     --ink: #1d3557;
+    --outline: #1d4e89;
     --accent: #e76f51;
+    --accent-dark: #b9482d;
     --accent-ink: #ffffff;
+    --rounded: ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -10,8 +14,10 @@
 html, body { margin: 0; }
 
 body {
+    position: relative;
     min-height: 100vh;
-    background: var(--bg);
+    min-height: 100dvh;
+    background: var(--bg) url(../img/boelger.svg);
     color: var(--ink);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     -webkit-text-size-adjust: 100%;
@@ -19,23 +25,74 @@ body {
 
 .page {
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 1.5rem;
-    padding: 1.5rem;
+    gap: 1.25rem;
+    padding: calc(68px + env(safe-area-inset-top, 0px)) 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
     text-align: center;
 }
+/* Indholdet står midt mellem toppen og den lille ø i bunden (samme tegnestil som forsidens kort). */
+.page::before { content: ""; margin-bottom: auto; }
+.page::after {
+    content: "";
+    flex: none;
+    width: min(62vw, 300px);
+    aspect-ratio: 424 / 342;
+    margin-top: auto;
+    background: url(../img/oe.svg) center / contain no-repeat;
+}
 
+/* Den fælles top: rund tilbage-pil til venstre, menuen til højre (som i spillene). */
+.top-tilbage {
+    position: absolute;
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    left: calc(8px + env(safe-area-inset-left, 0px));
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .94);
+    color: var(--ink);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .18);
+}
+.top-tilbage svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.top-tilbage:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+
+/* Et stort billede over overskriften, så siden også kan kendes af dem, der ikke kan læse. */
+.maerke {
+    display: grid;
+    place-items: center;
+    width: clamp(72px, 20vw, 96px);
+    height: clamp(72px, 20vw, 96px);
+    margin-bottom: -.5rem;
+    border-radius: 50%;
+    background: #fff;
+    border: 5px solid var(--outline);
+    box-shadow: 0 6px 0 rgba(29, 78, 137, .25);
+    font-size: clamp(2.2rem, 10vw, 3rem);
+    line-height: 1;
+}
+
+/* Overskrifter som forsidens "Stjær Spillet": hvid, rund skrift med mørkeblå kant. */
 .title {
     margin: 0;
+    font-family: var(--rounded);
+    font-weight: 800;
     font-size: clamp(2.5rem, 10vw, 5rem);
     line-height: 1.1;
     letter-spacing: 0.02em;
+    color: #fff;
+    /* Kanten er en ring af skygger: den bliver rund i alle browsere (text-stroke giver spidse hjørner). */
+    text-shadow: 0.075em 0.000em 0 var(--outline), 0.069em 0.029em 0 var(--outline), 0.053em 0.053em 0 var(--outline), 0.029em 0.069em 0 var(--outline), 0.000em 0.075em 0 var(--outline), -0.029em 0.069em 0 var(--outline), -0.053em 0.053em 0 var(--outline), -0.069em 0.029em 0 var(--outline), -0.075em 0.000em 0 var(--outline), -0.069em -0.029em 0 var(--outline), -0.053em -0.053em 0 var(--outline), -0.029em -0.069em 0 var(--outline), 0.000em -0.075em 0 var(--outline), 0.029em -0.069em 0 var(--outline), 0.053em -0.053em 0 var(--outline), 0.069em -0.029em 0 var(--outline), 0 .14em 0 var(--outline);
+    overflow-wrap: anywhere;
 }
 
-.lead { font-size: 1.25rem; margin: 0; }
+.lead { font-size: 1.25rem; font-weight: 600; margin: 0; max-width: 32rem; }
+.lead strong { white-space: nowrap; }
 
 .button {
     display: inline-block;
@@ -45,10 +102,14 @@ body {
     border-radius: 999px;
     background: var(--accent);
     color: var(--accent-ink);
+    font-family: var(--rounded);
     font-size: 1.5rem;
-    font-weight: 700;
+    font-weight: 800;
+    text-align: center;
     text-decoration: none;
+    box-shadow: 0 5px 0 var(--accent-dark);
 }
+.button:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--accent-dark); }
 
 .button:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
 
@@ -56,8 +117,8 @@ body {
 
 .actions { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; margin: 0; }
 
-.button { border: 0; cursor: pointer; font-family: inherit; }
-.button-quiet { background: transparent; color: var(--ink); border: 3px solid var(--ink); }
+.button { border: 0; cursor: pointer; }
+.button-quiet, .button-quiet:active { background: #fff; color: var(--ink); border: 3px solid var(--ink); box-shadow: 0 5px 0 rgba(29, 53, 87, .35); }
 
 .card {
     width: 100%;
@@ -67,10 +128,11 @@ body {
     gap: 1rem;
     text-align: left;
     background: #fff;
-    border-radius: 1.5rem;
+    border-radius: 1.75rem;
     padding: 1.5rem;
-    box-shadow: 0 6px 20px rgba(29, 53, 87, 0.12);
+    box-shadow: 0 6px 0 rgba(29, 78, 137, .22), 0 12px 24px rgba(29, 53, 87, .12);
 }
+.card a:not(.button), .under a { color: var(--outline); font-weight: 700; }
 .card-wide { max-width: 40rem; }
 
 .label { font-weight: 700; font-size: 1.15rem; }
@@ -95,10 +157,10 @@ body {
 .check { display: flex; gap: 0.75rem; align-items: flex-start; font-size: 1rem; }
 .check input { width: 28px; height: 28px; flex: none; }
 
-.consent { font-size: 1.3rem; max-width: 32rem; margin: 0; }
+.consent { font-size: 1.3rem; font-weight: 600; max-width: 32rem; margin: 0; }
 .error { color: #b00020; font-weight: 700; margin: 0; }
 .small { font-size: 0.95rem; margin: 0; }
-.link, .footer a { color: var(--ink); }
+.link, .footer a { color: var(--ink); font-weight: 700; }
 .footer { margin-top: 2rem; font-size: 0.95rem; }
 
 .avatars { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 0.5rem; }
@@ -113,7 +175,7 @@ body {
 .who { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
 .who-name { font-size: 1.75rem; font-weight: 700; }
 
-.prose { max-width: 40rem; text-align: left; line-height: 1.55; font-size: 1.1rem; }
+.prose { width: 100%; max-width: 40rem; text-align: left; line-height: 1.55; font-size: 1.1rem; background: #fff; border-radius: 1.75rem; padding: .5rem 1.5rem 1rem; box-shadow: 0 6px 0 rgba(29, 78, 137, .22), 0 12px 24px rgba(29, 53, 87, .12); overflow-wrap: anywhere; }
 .prose h1 { font-size: 2rem; }
 .prose blockquote { margin: 0; padding: 0.5rem 1rem; background: #fff3cd; border-radius: 0.75rem; }
 
@@ -123,7 +185,7 @@ body {
     display: flex; flex-direction: column; align-items: center; gap: 0.25rem;
     min-width: 150px; padding: 1rem; border-radius: 1.5rem; border: 4px solid transparent;
     background: #fff; color: var(--ink); font-family: inherit; cursor: pointer;
-    box-shadow: 0 6px 20px rgba(29, 53, 87, 0.12);
+    box-shadow: 0 6px 0 rgba(29, 78, 137, .22), 0 12px 24px rgba(29, 53, 87, .12);
 }
 .player-active { border-color: var(--accent); }
 .player { position: relative; }
@@ -144,7 +206,7 @@ body {
 .profile-actions { display: flex; gap: 1rem; }
 .profile-actions a { padding: 0.5rem 0.25rem; }
 .link-danger { color: #b00020; font-weight: 700; }
-.button-danger { background: #b00020; color: #fff; }
+.button-danger, .button-danger:active { background: #b00020; color: #fff; box-shadow: 0 5px 0 #77000f; }
 .stack { display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-start; }
 .thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 0.75rem; flex: none; background: #eee; }
 .link-button { background: none; border: 0; padding: 0.5rem 0.25rem; font: inherit; cursor: pointer; text-decoration: underline; }
@@ -165,3 +227,24 @@ body {
 .admin-json { background: #fff; border: 1px solid #e5dcc3; border-radius: 0.75rem; padding: 0.75rem; overflow: auto; max-height: 60vh; font-size: 0.85rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .admin-table { width: 100%; border-collapse: collapse; font-size: 1rem; }
 .admin-table th, .admin-table td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid #e5dcc3; }
+
+/* Menuen øverst til højre (fælles for alle sider). Hører sammen med /js/menu.js. */
+.menu { position: absolute; top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(8px + env(safe-area-inset-right, 0px)); z-index: 7; }
+.menu-knap { position: relative; z-index: 2; display: grid; place-items: center; width: 52px; height: 52px; margin-left: auto; border-radius: 50%; background: rgba(255, 255, 255, .94); color: var(--ink); box-shadow: 0 3px 12px rgba(0, 0, 0, .18); cursor: pointer; list-style: none; user-select: none; -webkit-user-select: none; }
+.menu-knap::-webkit-details-marker { display: none; }
+.menu-knap:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+/* Den aktive spillers figur som et lille mærke på knappen */
+.menu-avatar { position: absolute; left: -10px; bottom: -10px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); font-size: 1.2rem; line-height: 1; }
+.menu-burger { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; }
+.menu-bag { position: fixed; inset: 0; z-index: 1; background: rgba(29, 53, 87, .25); }
+.menu-panel { position: relative; z-index: 2; display: flex; flex-direction: column; gap: .25rem; width: min(18rem, calc(100vw - 16px)); max-height: calc(100vh - 84px); max-height: calc(100dvh - 84px); overflow-y: auto; margin-top: .5rem; padding: .5rem; border-radius: 1.5rem; background: #fff; box-shadow: 0 8px 28px rgba(0, 0, 0, .28); text-align: left; }
+.menu-panel form { display: contents; }
+.menu-hvem { display: flex; align-items: center; gap: .75rem; padding: .35rem .75rem .6rem; margin-bottom: .25rem; border-bottom: 2px solid #eef1f5; }
+.menu-hvem .avatar { font-size: 2rem; width: 52px; height: 52px; flex: none; }
+.menu-hvem .who-name { font-size: 1.35rem; min-width: 0; overflow-wrap: anywhere; }
+.menu-punkt { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 60px; padding: .5rem .75rem; border: 0; border-radius: 1rem; background: none; color: var(--ink); font-family: inherit; font-size: 1.3rem; font-weight: 700; line-height: 1.2; text-align: left; text-decoration: none; cursor: pointer; }
+.menu-punkt[hidden] { display: none; }
+.menu-punkt:hover, .menu-punkt:active { background: #eef6fb; }
+.menu-punkt:focus-visible { outline: 4px solid var(--ink); outline-offset: -4px; }
+.menu-ikon { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50%; background: #f1ead6; font-size: 1.6rem; line-height: 1; }
+.forside .menu { position: fixed; }

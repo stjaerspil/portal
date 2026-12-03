@@ -2,6 +2,8 @@
 @model Stjaerspil.Portal.Web.Pages.Profil.VaelgModel
 @{
     ViewData["Title"] = "Hvem spiller?";
+    ViewData["Tilbage"] = Model.BackUrl;
+    ViewData["TilbageTekst"] = Model.ReturnsToGame ? "Tilbage til spillet" : "Til forsiden";
 }
 <h1 class="title title-small">Hvem spiller?</h1>
 <div class="players">
@@ -32,4 +34,3 @@
 {
     <p><a class="button button-quiet" href="@Model.AddChildUrl"><span aria-hidden="true">➕</span> Tilføj et barn</a></p>
 }
-<p><a class="link" href="@Model.BackUrl">@(Model.ReturnsToGame ? "← Tilbage til spillet" : "← Til forsiden")</a></p>

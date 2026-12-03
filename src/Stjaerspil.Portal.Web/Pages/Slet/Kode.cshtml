@@ -2,13 +2,18 @@
 @model Stjaerspil.Portal.Web.Pages.Slet.KodeModel
 @{
     ViewData["Title"] = "Bekræft sletning";
+    ViewData["Tilbage"] = "/min-side";
+    ViewData["TilbageTekst"] = "Til Min side";
 }
+<div class="maerke" aria-hidden="true">💬</div>
 <h1 class="title title-small">@(Model.DeletesAccount ? "Slet din konto" : $"Slet {Model.ChildName}")</h1>
 
 @if (Model.Dead)
 {
-    <p class="error" role="alert" data-testid="error">@Model.Error</p>
-    <a class="button button-quiet" href="/min-side">Til Min side</a>
+    <div class="card">
+        <p class="error" role="alert" data-testid="error">@Model.Error</p>
+        <a class="button button-quiet" href="/min-side">Til Min side</a>
+    </div>
 }
 else
 {
@@ -23,5 +28,5 @@ else
         }
         <button type="submit" class="button button-danger">@(Model.DeletesAccount ? "Slet kontoen" : "Slet profilen")</button>
     </form>
-    <p><a class="link" href="/min-side">← Nej, tilbage</a></p>
+    <p><a class="button button-quiet" href="/min-side">Nej, tilbage</a></p>
 }

@@ -113,6 +113,11 @@ public partial class LoginFlowTests(BrowserFixture fx) : IClassFixture<BrowserFi
         var box = await page.GetByRole(AriaRole.Button, new() { Name = "Send kode" }).BoundingBoxAsync();
         Assert.NotNull(box);
         Assert.True(box.Height >= 48, $"Knappen er kun {box.Height}px høj");
+        // Den fælles top som i spillene: tilbage-pil til venstre, menu til højre.
+        await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = "Tilbage", Exact = true })).ToBeVisibleAsync();
+        await page.GetByTestId("menu").ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = "Om.." })).ToBeVisibleAsync();
+        await AssertNoHorizontalScrollAsync(page);
         await ScreenshotAsync(page, device, "log-ind");
     }
 

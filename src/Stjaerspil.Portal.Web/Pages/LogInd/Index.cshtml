@@ -2,7 +2,10 @@
 @model Stjaerspil.Portal.Web.Pages.LogInd.IndexModel
 @{
     ViewData["Title"] = "Log ind";
+    ViewData["Tilbage"] = Model.ReturnUrl ?? "/";
+    ViewData["TilbageTekst"] = "Tilbage";
 }
+<div class="maerke" aria-hidden="true">📱</div>
 <h1 class="title title-small">Log ind</h1>
 <p class="consent" data-testid="consent">Bed en voksen om hjælp. En voksen skal bruge sin egen mobil for at oprette en konto.</p>
 
@@ -25,4 +28,3 @@
     <button type="submit" class="button">Send kode</button>
     <p class="small">Vi sender en kode på SMS. Læs om <a href="/privatliv">privatliv</a>.</p>
 </form>
-<p><a class="link" href="@(Model.ReturnUrl ?? "/")">Tilbage</a></p>

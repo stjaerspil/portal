@@ -2,8 +2,8 @@
 @model Stjaerspil.Portal.Web.Pages.PrivatlivModel
 @{
     ViewData["Title"] = "Om..";
+    ViewData["UdenMenu"] = true; // siden er ren tekst uden scripts; tilbage-pilen fører til forsiden
 }
 <article class="prose">
     @Html.Raw(Model.Html)
 </article>
-<p><a class="link" href="/">← Til forsiden</a></p>

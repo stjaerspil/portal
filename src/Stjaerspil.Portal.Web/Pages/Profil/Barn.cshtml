@@ -2,6 +2,8 @@
 @model Stjaerspil.Portal.Web.Pages.Profil.BarnModel
 @{
     ViewData["Title"] = "Tilføj et barn";
+    ViewData["Tilbage"] = Model.First ? "" : Model.BackUrl;
+    ViewData["TilbageTekst"] = "Tilbage";
 }
 <h1 class="title title-small">Tilføj et barn</h1>
 <p class="lead" data-testid="who-for">Hvert barn får sin egen profil og figur. Barnet ser aldrig dit mobilnummer.</p>
@@ -11,4 +13,7 @@
     <partial name="Profil/_ProfileForm" model="Model" />
     <button type="submit" class="button">Gem barnet</button>
 </form>
-<p><a class="link" href="@(Model.First ? Model.SkipUrl : Model.BackUrl)">@(Model.First ? "Spring over, jeg spiller selv" : "← Tilbage")</a></p>
+@if (Model.First)
+{
+    <p><a class="button button-quiet" href="@Model.SkipUrl">Spring over, jeg spiller selv</a></p>
+}
