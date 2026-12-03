@@ -14,6 +14,7 @@ const PLACES=[
   {id:'bakkegaarden',   name:'Bakkegården', kind:'farm',   iso:[10.6,13.4],col:'#b5563c', icon:'star'},
   {id:'legepladsen',     name:'Legepladsen', kind:'play',   iso:[2.4,9.7],  col:'#3da9fc', icon:'ball'},
   {id:'borgen',   name:'Borgen',      kind:'castle', iso:[1.3,-1.7],col:'#7d6bd6', icon:'tower'},
+  {id:'gamleskole', name:'Den gamle skole', kind:'oldschool', iso:[15.3,13.3],col:'#b5452f', icon:'train'},
 ];
 const ROADS=[ // hovedveje som rektangler: [i0,j0,i1,j1]
   [0,11.7,NI,12.7],     // Vesterbro / Østerbro
@@ -37,6 +38,7 @@ const ICON={
   heart:'<path d="M0 14 C-22 0 -16 -18 0 -8 C16 -18 22 0 0 14Z" fill="#fff"/>',
   ball:'<circle r="15" fill="#fff"/><path d="M-15 0 Q0 -10 15 0 M0 -15 Q-8 0 0 15" stroke="#888" stroke-width="3" fill="none"/>',
   tower:'<path d="M-13 16 V-16 H-7 V-9 H-3 V-16 H3 V-9 H7 V-16 H13 V16Z" fill="#fff"/><path d="M-4 16 V6 A4 4 0 0 1 4 6 V16Z" fill="#888"/>',
+  train:'<path d="M-17 9 V-5 H-3 V-15 H15 V9Z" fill="#fff"/><rect x="-14" y="-15" width="6" height="8" fill="#fff"/><rect x="2" y="-10" width="8" height="7" fill="#888"/><circle cx="-9" cy="11" r="5" fill="#333"/><circle cx="8" cy="11" r="5" fill="#333"/>',
   car:'<rect x="-18" y="-6" width="36" height="14" rx="4" fill="#fff"/><path d="M-10 -6 L-6 -15 H8 L12 -6Z" fill="#fff"/><circle cx="-9" cy="9" r="5" fill="#333"/><circle cx="9" cy="9" r="5" fill="#333"/>',
 };
 const bubble=(g,x,y)=>`<g transform="translate(${f(x)},${f(y)})"><g class="bub"><circle r="30" fill="${g.col}" stroke="#fff" stroke-width="5"/>${ICON[g.icon]}</g></g>`;
@@ -155,6 +157,19 @@ function building(g,n){
     for(let k=0;k<3;k++)s+=wL(i,j,1,1.05+k*.42,.3,.22,.3,dk);
     s+=box(i,j+1,.9,1.8,.9,br)+gableJ(i,j+1,.9,1.8,.9,.7,tl,br)+wL(i,j+1,1.8,.3,.25,.3,.35,dk);
     top=P(i+w/2,j+d/2,2.9);h=1.8;
+  }else if(g.kind==='oldschool'){w=2.5;d=1.1;h=.9;const br='#b5452f',rf='#2b2d33',fr='#f6f3ec',gl='#6f8fa3',r=.7;
+    // Den gamle skole på Østerbro: lang længe i røde mursten med sort eternittag og hvide vinduer.
+    s=box(i,j,w,d,h,br);
+    for(let v=.15;v<h;v+=.15)s+=wL(i,j,d,0,v,w,.012,shade(br,-.14))+wR(i,j,w,0,v,d,.012,shade(br,-.34));
+    s+=gable(i-.06,j-.07,w+.12,d+.14,h,r*1.127,rf,br);
+    for(let k=.14;k<w;k+=.2)s+=ln([i+k,j+d+.07,h],[i+k,j+d/2,h+r*1.127],shade(rf,.16),1);
+    const E=i+w+.06;s+=ln([E,j-.07,h],[E,j+d/2,h+r*1.127],fr,2.5)+ln([E,j+d+.07,h],[E,j+d/2,h+r*1.127],fr,2.5)+
+      box(i+.55,j+d/2-.09,.2,.18,.22,shade(rf,.1),h+r*.95);
+    const vin=(u,v,ww,wh,east)=>{const q=east?wR:wL,a=east?w:d;return q(i,j,a,u,v,ww,wh,fr)+q(i,j,a,u+.035,v+.035,ww-.07,wh-.07,gl)+q(i,j,a,u+.035,v+wh*.58,ww-.07,.03,fr)+q(i,j,a,u+ww/2-.015,v+.035,.03,wh-.07,fr)};
+    [.14,.52,1.36,1.74,2.12].forEach(u=>s+=vin(u,.3,.24,.42));
+    s+=wL(i,j,d,.9,0,.28,.72,fr)+wL(i,j,d,.94,.3,.2,.36,gl)+wL(i,j,d,.84,0,.4,.04,'#c9c2b4');
+    s+=vin(.42,.3,.26,.42,1)+vin(.46,1.02,.18,.28,1);
+    top=P(i+w/2,j+d/2,h+2);h=1.7;
   }else if(g.kind==='castle'){w=1.9;d=1.5;h=2.6;const st='#c9c6bd',dk='#8f8b82',rf='#7d6bd6',t=.55,wh=.75;
     // tinder: små klodser langs en mur (ad i eller j)
     const cren=(a,b,len,ax,z)=>{let o='';for(let k=0;k<len-.01;k+=.3)o+=ax?box(a,b+k,.14,.15,.13,st,z):box(a+k,b,.15,.14,.13,st,z);return o};
@@ -216,9 +231,9 @@ function scene(){
   const obj=PLACES.map(building);
   const hc=['#6ec1e4','#ff8fab','#9d8df1','#ffd23f'];
   const houses=[[12,-.4],[14.4,.4],[12.2,2.2],[15,2.6],[12.4,6.4],[14.8,6.6],[8.2,4.4],[8.6,7.8],[7.8,-1.7],[13.4,-1.8],
-    [.8,13.4],[4.4,13.6],[5.2,15],[8.2,13.6],[8.6,15],[1.6,15],[15.6,13.6]].map(([i,j],k)=>[i,j,hc[k%4]]);
+    [.8,13.4],[4.4,13.6],[5.2,15],[8.2,13.6],[8.6,15],[1.6,15]].map(([i,j],k)=>[i,j,hc[k%4]]);
   houses.forEach(([i,j,c])=>obj.push({i,j,depth:i+j+1.1,svg:box(i,j,1.2,1,.9,c)+gable(i,j,1.2,1,.9,.6,'#7a4b2a',c)+wL(i,j,1,.35,.3,.4,.35,'#bfe9f7')}));
-  [[.3,-.2],[.3,-1.5],[3.7,-1.5],[9.2,-.4],[16.3,-.5],[16.2,4],[13.6,4.2],[16.3,6.6],[9.4,5.6],[6.8,8.6],[1.2,10.6],[6,13.4],[2.4,13.6],[9.4,14.4],[6.4,15.6],[16.2,15.4],[16.3,13.4],[11.8,8.6],[7.4,2.8],[17.3,2],[17.4,13.6],[16.6,-1.6]]
+  [[.3,-.2],[.3,-1.5],[3.7,-1.5],[9.2,-.4],[16.3,-.5],[16.2,4],[13.6,4.2],[16.3,6.6],[9.4,5.6],[6.8,8.6],[1.2,10.6],[6,13.4],[2.4,13.6],[9.4,14.4],[6.4,15.6],[16,15.8],[15.7,12.95],[11.8,8.6],[7.4,2.8],[17.3,2],[17.6,15.7],[16.6,-1.6]]
     .forEach(([i,j])=>obj.push({i,j,depth:i+j+.2,svg:tree(i,j)}));
   [[.6,4.6],[1.6,5],[.8,5.5],[2.6,5.4]].forEach(([i,j])=>obj.push({i,j,depth:i+j+.2,svg:fir(i,j,1)}));
   obj.sort((a,b)=>a.depth-b.depth);

@@ -69,6 +69,7 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
         await Assertions.Expect(page.Locator(".bld[data-id=hallen]")).ToHaveAttributeAsync("aria-label", "Testspil");
         await Assertions.Expect(page.Locator(".bld[data-id=kirken]")).ToHaveAttributeAsync("role", "button");
         await Assertions.Expect(page.Locator(".bld[data-id=borgen]")).ToHaveAttributeAsync("aria-label", "Borgen");
+        await Assertions.Expect(page.Locator(".bld[data-id=gamleskole]")).ToHaveAttributeAsync("aria-label", "Den gamle skole");
         await Assertions.Expect(page.Locator("#kort .mark")).ToHaveCountAsync(1);
         // Kortet fylder skærmen, og siden kan ikke rulle.
         Assert.True(await page.EvaluateAsync<bool>("() => { const r = document.getElementById('kort').getBoundingClientRect(); return r.width === innerWidth && r.height === innerHeight && document.documentElement.scrollHeight <= innerHeight; }"));
