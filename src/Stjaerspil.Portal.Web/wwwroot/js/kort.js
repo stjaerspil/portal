@@ -80,6 +80,83 @@ const fir=(i,j,s=1)=>{const [x,y]=P(i,j),g='#2e8b57';let o=`<ellipse cx="${f(x)}
 const tree=(i,j)=>{const [x,y]=P(i,j),g='#3fa34d';
   return `<ellipse cx="${f(x)}" cy="${f(y)}" rx="18" ry="9" fill="#000" opacity=".12"/><rect x="${f(x-4)}" y="${f(y-22)}" width="8" height="22" fill="#7a4b2a"/><circle cx="${f(x)}" cy="${f(y-38)}" r="22" fill="${g}"/><circle cx="${f(x-7)}" cy="${f(y-45)}" r="10" fill="${shade(g,.25)}"/>`};
 
+/* Bakkegården efter Martins fotos (4/12-2026): L-formet gård i røde mursten med sort sokkel og lyst falstag.
+   Hovedlængen (øst-vest) har tre store hvide trapezkviste, et højt glasparti over hovedindgangen, små buede
+   staldvinduer og en gavl mod øst med buede vinduer. Sidelængen (nord-syd) er lavere og har én kvist.
+   I gården: græs med kampesten, flisesti langs murene og asfalt med to parkerede biler.
+   Bruger P, pg, flat, box, gable, gableJ, wL, wR, ln og shade fra kortet. */
+function farm(i,j){
+  var br='#b5563c',lys='#d9906f',sok='#2b2d33',rf='#b9c1ca',hv='#f4f6f8',fr='#30343b',gl='#7591a8',W=3.2,D=1,hm=.9,rm=.9;
+  var s='',k;
+  var fS=function(J){return function(u,z){return [i+u,J,z]}};          // sydvendt mur: u langs øst
+  var fE=function(I,j0){return function(u,z){return [I,j0+u,z]}};       // østvendt mur: u langs syd
+  var poly=function(a,c){return pg(a,c)};
+  var bue=function(F,u,v,ww,wh,a,c){var p=[F(u,v),F(u+ww,v)];for(var t=0;t<=6;t++){var g=t/6*Math.PI;p.push(F(u+ww/2+ww/2*Math.cos(g),v+wh-a+a*Math.sin(g)))}return poly(p,c)};
+  var rund=function(F,u,v,r,c){var p=[];for(var t=0;t<12;t++){var g=t/12*2*Math.PI;p.push(F(u+r*Math.cos(g),v+r*1.1*Math.sin(g)))}return poly(p,c)};
+  var streg=function(F,a,b,c,w){return ln(F(a[0],a[1]),F(b[0],b[1]),c,w)};
+  // buet staldvindue: lys murstensbue, mørk ramme, glas og sprosser
+  var vindue=function(F,u,v,ww,wh){return bue(F,u-.03,v,ww+.06,wh+.05,ww*.32,lys)+bue(F,u,v,ww,wh,ww*.28,fr)+bue(F,u+.025,v+.03,ww-.05,wh-.06,ww*.22,gl)+
+    streg(F,[u+ww/2,v+.03],[u+ww/2,v+wh-.03],fr,1)+streg(F,[u+.02,v+wh*.48],[u+ww-.02,v+wh*.48],fr,1)};
+  var dor=function(F,u,ww,wh,c){return poly([F(u,0),F(u+ww,0),F(u+ww,wh),F(u,wh)],c||'#4a4f57')+poly([F(u-.02,wh),F(u+ww+.02,wh),F(u+ww+.02,wh+.04),F(u-.02,wh+.04)],lys)};
+  var mur=function(F,len,h){var o='';for(var v=.15;v<h;v+=.15)o+=poly([F(0,v),F(len,v),F(len,v+.012),F(0,v+.012)],shade(br,-.14));
+    return o+poly([F(0,0),F(len,0),F(len,.1),F(0,.1)],sok)};
+  // trapezkvist på sydsiden af hovedlængen: hvid ramme, bredest forneden; skrå side mod øst eller vest
+  var kvist=function(u,bw,hh,skraa){var J=j+D-.12,z0=hm+rm*.24,z1=z0+hh,jb=j+D-(z1-hm)/rm*(D/2),F=fS(J);
+    var bL=u,bR=u+bw,tL=skraa<0?u+bw*.3:u,tR=skraa<0?u+bw:u+bw*.7;
+    if(skraa===0){tL=u+bw*.14;tR=u+bw*.86}
+    var o=poly([[i+tL,J,z1],[i+tR,J,z1],[i+tR,jb,z1],[i+tL,jb,z1]],shade(rf,.3))+poly([[i+bR,J,z0],[i+tR,J,z1],[i+tR,jb,z1]],shade(rf,-.18));
+    o+=poly([F(bL,z0),F(bR,z0),F(tR,z1),F(tL,z1)],hv);
+    var e=.045,iL=bL+e,iR=bR-e,jL=tL+e*(tL>bL?1.6:1),jR=tR-e*(tR<bR?1.6:1);
+    o+=poly([F(iL,z0+e),F(iR,z0+e),F(jR,z1-e),F(jL,z1-e)],gl);
+    var m=(iL+iR+jL+jR)/4;o+=streg(F,[m,z0+e],[m,z1-e],fr,1.2)+streg(F,[(iL+jL)/2,z0+hh*.55],[(iR+jR)/2,z0+hh*.55],fr,1);
+    return o};
+
+  // gården: asfalt, flisesti langs murene, græs med kampesten og bede
+  s+=flat(i+.9,j+1,i+W,j+2.8,'#7b8088')+flat(i+.9,j+1,i+W,j+1.16,'#cbbfa6')+flat(i+.9,j+1,i+1.06,j+2.8,'#cbbfa6');
+  s+=flat(i+1.06,j+1.16,i+2.05,j+2.3,'#8fd16a');
+  [[1.4,1.5],[1.75,1.85],[1.3,2.0]].forEach(function(p){var c=P(i+p[0],j+p[1]);s+='<ellipse cx="'+c[0].toFixed(1)+'" cy="'+c[1].toFixed(1)+'" rx="9" ry="4.5" fill="#4f8a3a"/>'});
+  for(k=0;k<7;k++){var c=k<4?P(i+1.12+k*.29,j+2.3):P(i+2.05,j+2.3-(k-3)*.29);s+='<ellipse cx="'+c[0].toFixed(1)+'" cy="'+(c[1]-2).toFixed(1)+'" rx="5" ry="3.5" fill="'+(k%2?'#a7a29a':'#8f8a83')+'"/>'}
+
+  // hovedlængen
+  s+=box(i,j,W,D,hm,br)+mur(fS(j+D),W,hm)+mur(fE(i+W,j),D,hm);
+  s+=gable(i-.04,j-.06,W+.08,D+.12,hm,rm*1.12,rf,br);
+  for(k=.12;k<W;k+=.14)s+=ln([i+k,j+D+.06,hm],[i+k,j+D/2,hm+rm*1.12],shade(rf,-.07),1);
+  var S=fS(j+D);
+  [.98,1.28,2.12,2.68,2.95].forEach(function(u){s+=vindue(S,u,.3,.2,.36)});
+  s+=dor(S,2.4,.17,.62);
+  // gavlen mod øst: buede vinduer forneden, et højt buet vindue og et rundt vindue i gavltrekanten
+  var E=fE(i+W+.04,j);
+  s+=vindue(E,.16,.3,.18,.36)+vindue(E,.66,.3,.18,.36)+vindue(E,.42,.98,.16,.5)+rund(E,.5,1.68,.06,lys)+rund(E,.5,1.68,.04,fr);
+  // det høje glasparti over hovedindgangen: mørk beklædning med dobbeltdør, hvid trapez med glas op mod rygningen
+  var u0=1.62,bw=.36,zt=hm+rm*.95,jt=j+D-(zt-hm)/(rm*1.12)*(D/2),G=fS(j+D+.02),tl=u0+.05,tr=u0+bw-.05;
+  s+=poly([G(u0,0),G(u0+bw,0),G(u0+bw,hm),G(u0,hm)],'#4a4f57')+poly([G(u0+.06,0),G(u0+bw-.06,0),G(u0+bw-.06,.62),G(u0+.06,.62)],'#30343b')+streg(G,[u0+bw/2,0],[u0+bw/2,.62],'#6b7078',1);
+  s+=poly([[i+tl,j+D+.02,zt],[i+tr,j+D+.02,zt],[i+tr,jt,zt],[i+tl,jt,zt]],shade(rf,.3))+poly([[i+u0+bw,j+D+.02,hm],[i+tr,j+D+.02,zt],[i+tr,jt,zt]],shade(rf,-.18));
+  s+=poly([G(u0,hm),G(u0+bw,hm),G(tr,zt),G(tl,zt)],hv)+poly([G(u0+.05,hm+.04),G(u0+bw-.05,hm+.04),G(tr-.04,zt-.05),G(tl+.04,zt-.05)],gl);
+  s+=streg(G,[u0+bw/2,hm+.04],[u0+bw/2,zt-.05],fr,1.2)+streg(G,[u0+.05,hm+.3],[u0+bw-.05,hm+.3],fr,1);
+  // tre trapezkviste
+  s+=kvist(1.14,.38,.5,-1)+kvist(2.2,.4,.5,1)+kvist(2.72,.42,.5,1);
+
+  // sidelængen (lavere, tag nord-syd) med flisesti og én kvist mod øst
+  var I=i,J0=j+1,w2=.9,d2=1.8,h2=.75,r2=.65;
+  s+=box(I,J0,w2,d2,h2,br)+mur(fE(I+w2,J0),d2,h2)+mur(fS(J0+d2),w2,h2);
+  s+=gableJ(I-.05,J0,w2+.1,d2+.05,h2,r2*1.1,rf,br);
+  for(k=.1;k<d2;k+=.14)s+=ln([I+w2+.05,J0+k,h2],[I+w2/2,J0+k,h2+r2*1.1],shade(rf,-.18),1);
+  var Ost=fE(I+w2,J0);
+  [.1,.38,.66].forEach(function(u){s+=vindue(Ost,u,.28,.18,.32)});
+  s+=dor(Ost,.95,.16,.58)+poly([Ost(1.22,.28),Ost(1.38,.28),Ost(1.38,.6),Ost(1.22,.6)],fr)+poly([Ost(1.24,.3),Ost(1.36,.3),Ost(1.36,.58),Ost(1.24,.58)],gl)+dor(Ost,1.5,.24,.58,'#5c4a3d');
+  var Sg=fS(J0+d2+.05);
+  s+=vindue(Sg,.36,.28,.18,.32)+bue(Sg,.4,.95,.1,.18,.04,fr);
+  // kvisten på sidelængens østside: hvid trapez, skrå side mod syd
+  var I0=I+w2-.1,z0=h2+r2*1.1*(.1/(w2/2)),z1=z0+.4,ib=I+w2-(z1-h2)/(r2*1.1)*(w2/2),K=function(u,z){return [I0,J0+u,z]},a=.75,b=1.1;
+  s+=poly([[I0,J0+a,z1],[I0,J0+b-.1,z1],[ib,J0+b-.1,z1],[ib,J0+a,z1]],shade(rf,.3))+poly([[I0,J0+b,z0],[I0,J0+b-.1,z1],[ib,J0+b-.1,z1]],shade(rf,-.05));
+  s+=poly([K(a,z0),K(b,z0),K(b-.1,z1),K(a,z1)],shade(hv,-.12))+poly([K(a+.04,z0+.04),K(b-.04,z0+.04),K(b-.12,z1-.04),K(a+.04,z1-.04)],gl)+ln(K(a+.17,z0+.04),K(a+.17,z1-.04),fr,1);
+
+  // to parkerede biler på asfalten
+  [[2.35,1.75,'#f4f4f4'],[2.4,2.25,'#c3c9cf']].forEach(function(c){s+=box(i+c[0],j+c[1],.5,.26,.13,c[2],.04)+box(i+c[0]+.12,j+c[1]+.02,.26,.22,.1,'#9fb7c9',.17)+box(i+c[0]+.12,j+c[1]+.02,.26,.22,.02,shade(c[2],-.1),.27);
+    [[.1,.26],[.4,.26]].forEach(function(h){var q=P(i+c[0]+h[0],j+c[1]+h[1],.04);s+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="3" fill="#222"/>'})});
+  return s;
+}
+
 function building(g,n){
   const [i,j]=g.iso, win='#bfe9f7';
   let s='',w,d,h,top,hit;
@@ -151,12 +228,8 @@ function building(g,n){
     for(let k=0;k<6;k++)s+=wL(i,j+1.4,.8,.1+k*.38,.05,.3,.6,k%2?rd:'#7fb7d6');
     s+=wR(i,j+1.4,w,.1,.05,.6,.6,rd)+box(i-.08,j+1.32,w+.16,.96,.1,'#4a4f5a',.75);
     top=P(i+1.2,j+1.1,3.5);h=2.6;
-  }else if(g.kind==='farm'){const br='#b5563c',gr='#9aa4b1',tl='#e2703a',dk='#3f4650';w=3.2;d=2.8;
-    s=flat(i+.9,j+1,i+3.2,j+2.8,'#9ad66a')+box(i,j,w,1,.9,br)+gable(i,j,w,1,.9,.7,gr,br);
-    for(let k=0;k<3;k++)s+=pg([[i+1+k*.55,j+.88,1.05],[i+1.3+k*.55,j+.88,1.05],[i+1.27+k*.55,j+.62,1.5],[i+1.03+k*.55,j+.62,1.5]],'#f4f6f8')+pg([[i+1.07+k*.55,j+.84,1.12],[i+1.23+k*.55,j+.84,1.12],[i+1.21+k*.55,j+.66,1.43],[i+1.09+k*.55,j+.66,1.43]],dk);
-    for(let k=0;k<3;k++)s+=wL(i,j,1,1.05+k*.42,.3,.22,.3,dk);
-    s+=box(i,j+1,.9,1.8,.9,br)+gableJ(i,j+1,.9,1.8,.9,.7,tl,br)+wL(i,j+1,1.8,.3,.25,.3,.35,dk);
-    top=P(i+w/2,j+d/2,2.9);h=1.8;
+  }else if(g.kind==='farm'){w=3.2;d=2.8;h=1.8;
+    s=farm(i,j);top=P(i+w/2,j+d/2,2.9);
   }else if(g.kind==='oldschool'){w=2.5;d=1.1;h=.9;const br='#b5452f',rf='#2b2d33',fr='#f6f3ec',gl='#6f8fa3',r=.7;
     // Den gamle skole på Østerbro: lang længe i røde mursten med sort eternittag og hvide vinduer.
     s=box(i,j,w,d,h,br);

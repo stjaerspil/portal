@@ -123,3 +123,11 @@
 - [x] En mini-borg (en tredjedel så stor som husene, så den ikke forveksles med byens bygninger) med fire tårne, port og flag står øverst på kortet bag Børnehaven og Skolen (mellem træerne). Stedet hedder `borgen` og kan trykkes som de andre.
 - [x] Med `FrontPage__Games__N__Place=borgen` får borgen det hoppende mærke og åbner spillet (Borgvogterne på `https://borg.stjaerspillet.dk/`).
 - [x] Browsertest på telefon og iPad: ti steder, og borgen kan rammes med et tryk.
+
+## PR: Bakkegården tegnet efter fotos
+
+- [x] Bakkegården på kortet ligner den rigtige gård (Martins fotos 4/12-2026): L-formet i røde mursten med murskifter og sort sokkel, lyst falstag med false.
+- [x] Hovedlængen har tre hvide trapezkviste, et højt glasparti over hovedindgangen med mørk beklædning og dobbeltdør, små buede staldvinduer og en dør. Gavlen mod øst har buede vinduer, et højt buet vindue og et rundt vindue.
+- [x] Sidelængen er lavere, har buede vinduer, døre og én kvist.
+- [x] Gården har græs med kampesten og bede, flisesti langs murene og asfalt med to parkerede biler.
+- [x] Stedet fylder og trykkes som før (samme plads, størrelse og mærke). Ingen konsolfejl.
