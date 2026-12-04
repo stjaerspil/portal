@@ -131,3 +131,11 @@
 - [x] Sidelængen er lavere, har buede vinduer, døre og én kvist.
 - [x] Gården har græs med kampesten og bede, flisesti langs murene og asfalt med to parkerede biler.
 - [x] Stedet fylder og trykkes som før (samme plads, størrelse og mærke). Ingen konsolfejl.
+
+## PR: Brugsen tegnet efter fotos
+
+- [x] Brugsen på kortet ligner den rigtige butik (Martins fotos 4/12-2026): murstenshus i to etager med rødt tegltag, halvvalm mod øst, skorsten og hvide vinduer.
+- [x] Foran en lav butiksfront med fladt tag, store glaspartier i hvide rammer, rød bund, betonsokkel, indgang og et rødt skilt ved hjørnet (uden tekst).
+- [x] Til højre en lidt tilbagetrukket, lav murstenstilbygning med fladt tag.
+- [x] På butiksfrontens tag: den lille togbane med grøn kasse, tog, malet snebakke med grantræer og tunnelbue.
+- [x] Ingen biler, indkøbsvogne eller andet midlertidigt. Stedet trykkes som før. Ingen konsolfejl.
