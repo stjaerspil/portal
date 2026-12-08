@@ -412,7 +412,8 @@ public partial class PlayApiTests(PortalFactory factory) : IClassFixture<PortalF
         // Samme dag: hverken samme eller en anden hilsen til samme vindue.
         Assert.Equal(HttpStatusCode.TooManyRequests, (await SendAsync(bob, HttpMethod.Post, $"/api/v1/vindue/{aliceWindow}/hilsen", new { code = "vand:mark-3" })).StatusCode);
         Assert.Equal(HttpStatusCode.TooManyRequests, (await SendAsync(bob, HttpMethod.Post, $"/api/v1/vindue/{aliceWindow}/hilsen", new { code = "hjerte" })).StatusCode);
-        // Men gerne til en anden, og andre gerne til Alice.
+        // Men gerne til en anden, og andre gerne til Alice. (Testens ur står stille: ryk det, så rækkefølgen er entydig.)
+        factory.Clock.Advance(TimeSpan.FromSeconds(1));
         Assert.Equal(HttpStatusCode.NoContent, (await SendAsync(carl, HttpMethod.Post, $"/api/v1/vindue/{aliceWindow}/hilsen", new { code = "hjerte" })).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await SendAsync(carl, HttpMethod.Post, $"/api/v1/vindue/{bobWindow}/hilsen", new { code = "blomst" })).StatusCode);
 
