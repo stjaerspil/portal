@@ -30,19 +30,19 @@ public static class ContentApi
         content.MapDelete("/{id:guid}", DeleteAsync);
     }
 
-    private static IResult Error(int status, string message) => Results.Json(new { fejl = message }, statusCode: status);
+    internal static IResult Error(int status, string message) => Results.Json(new { fejl = message }, statusCode: status);
 
-    private static string? Game(HttpContext http) =>
+    internal static string? Game(HttpContext http) =>
         http.RequestServices.GetRequiredService<GameOrigins>().GameName(
             http.Request.Headers.Origin.ToString(),
             http.Request.Headers.TryGetValue(GameOrigins.GameHeader, out var name) ? name.ToString() : null,
             $"{http.Request.Scheme}://{http.Request.Host}");
 
-    private static IResult NoGame() => Error(StatusCodes.Status400BadRequest,
+    internal static IResult NoGame() => Error(StatusCodes.Status400BadRequest,
         "Kaldet skal komme fra et spil på /spil/<navn>/. Brug /sdk/stjaer.js, eller send headeren X-Stjaer-Spil.");
-    private static IResult NotLoggedIn() => Error(StatusCodes.Status401Unauthorized, "Log ind og vælg en spiller først.");
+    internal static IResult NotLoggedIn() => Error(StatusCodes.Status401Unauthorized, "Log ind og vælg en spiller først.");
 
-    private static async Task<Viewer?> ViewerAsync(CurrentUser user, CancellationToken ct) =>
+    internal static async Task<Viewer?> ViewerAsync(CurrentUser user, CancellationToken ct) =>
         user.AccountId is { } accountId && await user.GetActiveProfileAsync(ct) is { } profile
             ? new Viewer(accountId, profile.Id, user.IsAdmin && profile.IsOwner)
             : null;

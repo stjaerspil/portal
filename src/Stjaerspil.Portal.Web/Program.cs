@@ -28,7 +28,8 @@ builder.Services.AddHsts(o =>
     o.MaxAge = TimeSpan.FromDays(365);
     o.IncludeSubDomains = true; // spillene og login-cookien deler *.stjaerspillet.dk
 });
-// Ingen formular har brug for mere. Gem i indholdslageret har sit eget, højere loft på endpointet (ContentApi.MaxBodyBytes).
+// Ingen formular har brug for mere. Gem i indholdslageret og gemt spiltilstand har deres egne, højere lofter på
+// endpointet (ContentApi.MaxBodyBytes og SavedStateApi.MaxBodyBytes).
 builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 1024 * 1024);
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {

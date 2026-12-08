@@ -47,6 +47,7 @@ dotnet run tools/license-check.cs   # efter restore; afviser pakker der ikke er 
 | `FrontPage__Games__0..n__Place` / `__Name` / `__Url` | Spil på forsidens kort. `Place` er et af: `skolen`, `boernehaven`, `hallen`, `tavernaen`, `soeen`, `kirken`, `brugsen`, `bakkegaarden`, `legepladsen`, `borgen`. `Url` er `https://<navn>.stjaerspillet.dk/…` eller en lokal sti |
 | `Content__AdminNoticeInterval` | Højst én admin-SMS om ventende indhold pr. interval (standard `01:00:00`) |
 | `Content__MaxNewPerProfilePerDay` | Højst så mange nye ting pr. spiller pr. døgn (standard 30) |
+| `Play__MaxGreetingsPerShowcasePerDay` | Højst så mange hilsner fra én spiller til ét vindue pr. døgn (standard 1) |
 | `Sms__Provider` | `Fake` (standard, sender intet) eller `Inmobile` |
 | `Inmobile__ApiKey` | Inmobile API-nøgle (kun i Coolify) |
 | `Login__AdminPhones__0..n` | Mobilnumre med admin-rolle |

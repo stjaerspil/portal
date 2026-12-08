@@ -40,10 +40,12 @@ public sealed class Account
     public void Block() => IsBlocked = true;
     public void Unblock() => IsBlocked = false;
 
-    public Profile AddProfile(string firstName, string avatar, int? birthYear, bool nameMayBeShown, DateTimeOffset now)
+    public Profile AddProfile(string firstName, string avatar, int? birthYear, bool nameMayBeShown, DateTimeOffset now,
+        bool showcaseVisible = true)
     {
         var isOwner = OwnProfile is null;
         var profile = new Profile(Id, firstName, avatar, birthYear, nameMayBeShown, isOwner, now);
+        profile.SetShowcaseVisible(showcaseVisible);
         Profiles.Add(profile);
         return profile;
     }

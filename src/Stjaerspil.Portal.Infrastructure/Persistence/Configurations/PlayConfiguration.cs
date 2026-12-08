@@ -1,0 +1,62 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Stjaerspil.Portal.Domain.Accounts;
+using Stjaerspil.Portal.Domain.Content;
+using Stjaerspil.Portal.Domain.Play;
+
+namespace Stjaerspil.Portal.Infrastructure.Persistence.Configurations;
+
+internal sealed class SavedStateConfiguration : IEntityTypeConfiguration<SavedState>
+{
+    public void Configure(EntityTypeBuilder<SavedState> b)
+    {
+        b.ToTable("saved_states");
+        b.HasKey(s => s.Id);
+        b.Property(s => s.Id).ValueGeneratedNever();
+        b.Property(s => s.Game).HasMaxLength(ContentItem.MaxGameLength).IsRequired();
+        b.Property(s => s.Name).HasMaxLength(SavedState.MaxNameLength).IsRequired();
+        // Uigennemsigtig JSON fra spillet, gemt som tekst så den kommer uændret tilbage.
+        b.Property(s => s.Data).HasColumnType("text").IsRequired();
+        b.HasIndex(s => new { s.ProfileId, s.Game, s.Name }).IsUnique();
+        // Privat tilstand slettes sammen med profilen (og dermed kontoen).
+        b.HasOne<Profile>().WithMany().HasForeignKey(s => s.ProfileId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class ShowcaseConfiguration : IEntityTypeConfiguration<Showcase>
+{
+    public void Configure(EntityTypeBuilder<Showcase> b)
+    {
+        b.ToTable("showcases");
+        b.HasKey(s => s.Id);
+        b.Property(s => s.Id).ValueGeneratedNever();
+        b.Property(s => s.Game).HasMaxLength(ContentItem.MaxGameLength).IsRequired();
+        b.Property(s => s.Data).HasColumnType("text").IsRequired();
+        b.Property(s => s.PreviewType).HasMaxLength(32);
+        // Ét vindue pr. profil pr. spil.
+        b.HasIndex(s => new { s.ProfileId, s.Game }).IsUnique();
+        b.HasIndex(s => new { s.Game, s.UpdatedAt });
+        b.HasOne<Profile>().WithMany().HasForeignKey(s => s.ProfileId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class GreetingConfiguration : IEntityTypeConfiguration<Greeting>
+{
+    public void Configure(EntityTypeBuilder<Greeting> b)
+    {
+        b.ToTable("greetings");
+        b.HasKey(g => g.Id);
+        b.Property(g => g.Id).ValueGeneratedNever();
+        b.Property(g => g.Game).HasMaxLength(ContentItem.MaxGameLength).IsRequired();
+        b.Property(g => g.Code).HasMaxLength(Greeting.MaxCodeLength).IsRequired();
+        b.Property(g => g.Kind).HasMaxLength(Greeting.MaxCodeLength).IsRequired();
+        // Modtagerens indbakke: nyeste hilsner til et vindue.
+        b.HasIndex(g => new { g.ShowcaseId, g.CreatedAt });
+        // Højst én hilsen af hver art pr. afsender pr. vindue pr. dag (det samlede loft pr. dag styres i ShowcaseService).
+        b.HasIndex(g => new { g.ShowcaseId, g.SenderProfileId, g.Day, g.Kind }).IsUnique();
+        b.HasIndex(g => g.SenderProfileId);
+        b.HasIndex(g => g.CreatedAt);
+        b.HasOne<Showcase>().WithMany().HasForeignKey(g => g.ShowcaseId).OnDelete(DeleteBehavior.Cascade);
+        b.HasOne<Profile>().WithMany().HasForeignKey(g => g.SenderProfileId).OnDelete(DeleteBehavior.Cascade);
+    }
+}

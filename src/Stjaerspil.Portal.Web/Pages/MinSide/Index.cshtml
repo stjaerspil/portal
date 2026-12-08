@@ -21,7 +21,7 @@
                 <span class="avatar" role="img" aria-label="@avatar.Name">@avatar.Emoji</span>
                 <span class="profile-info">
                     <strong>@p.FirstName</strong>
-                    <span class="small">@(p.IsOwner ? "Dig (voksen)" : "Barn")@(p.BirthYear is { } y ? $", født {y}" : "")@(p.NameMayBeShown ? "" : ", navn skjult")</span>
+                    <span class="small">@(p.IsOwner ? "Dig (voksen)" : "Barn")@(p.BirthYear is { } y ? $", født {y}" : "")@(p.NameMayBeShown ? "" : ", navn skjult")@(p.ShowcaseVisible ? "" : ", byggeri skjult for andre")</span>
                 </span>
                 <span class="profile-actions">
                     <a class="link" href="/profil/ret/@p.Id" aria-label="Ret @p.FirstName">Ret</a>

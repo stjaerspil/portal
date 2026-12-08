@@ -24,7 +24,7 @@ public sealed class NyModel(ProfileService profiles, PortalCookies cookies) : Pr
         var accountId = User.GetAccountId()!.Value;
         try
         {
-            var profile = await profiles.CreateOwnProfileAsync(accountId, FirstName!.Trim(), Avatar!, BirthYear, NameMayBeShown, ct);
+            var profile = await profiles.CreateOwnProfileAsync(accountId, FirstName!.Trim(), Avatar!, BirthYear, NameMayBeShown, ct, ShowcaseVisible);
             cookies.SetActiveProfile(Response, accountId, profile.Id);
             return Redirect(WithReturn("/profil/barn?foerste=1"));
         }

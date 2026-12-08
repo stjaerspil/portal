@@ -28,6 +28,14 @@
     <span>@Model.ShowNameLabel</span>
 </label>
 
+<label class="check">
+    <input type="checkbox" name="ShowcaseVisible" value="true" @(Model.ShowcaseVisible ? "checked" : "") data-testid="showcase-visible" />
+    <span>@Model.ShowcaseLabel</span>
+</label>
+@* Et fravalgt flueben sendes ikke med: det skjulte felt gør "fra" til et tydeligt nej (det første felt vinder, når begge er med). *@
+<input type="hidden" name="ShowcaseVisible" value="false" />
+<p class="small">Andre ser kun figuren og det, der er bygget. Der er ingen fri tekst og ingen chat.</p>
+
 @if (Model.Error is { } error)
 {
     <p class="error" role="alert" data-testid="error">@error</p>

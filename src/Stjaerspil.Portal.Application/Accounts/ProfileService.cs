@@ -17,13 +17,14 @@ public sealed class ProfileService(IPortalDbContext db, TimeProvider clock)
 
     /// <summary>Opretter kontoens egen profil (første gang efter login). Returnerer den eksisterende, hvis der allerede er en.</summary>
     public async Task<Profile> CreateOwnProfileAsync(
-        Guid accountId, string firstName, string avatar, int? birthYear, bool nameMayBeShown, CancellationToken ct)
+        Guid accountId, string firstName, string avatar, int? birthYear, bool nameMayBeShown, CancellationToken ct,
+        bool showcaseVisible = true)
     {
         var account = await db.Accounts.Include(a => a.Profiles).FirstAsync(a => a.Id == accountId, ct);
         if (account.OwnProfile is { } existing)
             return existing;
 
-        var profile = account.AddProfile(firstName, avatar, birthYear, nameMayBeShown, clock.GetUtcNow());
+        var profile = account.AddProfile(firstName, avatar, birthYear, nameMayBeShown, clock.GetUtcNow(), showcaseVisible);
         try
         {
             await db.SaveChangesAsync(ct);
@@ -43,7 +44,8 @@ public sealed class ProfileService(IPortalDbContext db, TimeProvider clock)
     /// <summary>Tilføjer en børneprofil. Kræver at kontoen har sin egen profil.</summary>
     /// <remarks>Kontorækken låses (FOR UPDATE), så samtidige indsendelser ikke kan komme over grænsen.</remarks>
     public async Task<AddChildResult> AddChildProfileAsync(
-        Guid accountId, string firstName, string avatar, int? birthYear, bool nameMayBeShown, CancellationToken ct)
+        Guid accountId, string firstName, string avatar, int? birthYear, bool nameMayBeShown, CancellationToken ct,
+        bool showcaseVisible = true)
     {
         var strategy = db.Database.CreateExecutionStrategy();
         return await strategy.ExecuteAsync(async () =>
@@ -56,20 +58,24 @@ public sealed class ProfileService(IPortalDbContext db, TimeProvider clock)
             if (account.Profiles.Count(p => !p.IsOwner) >= MaxChildren)
                 return new AddChildResult(AddChildStatus.LimitReached, null);
 
-            var profile = account.AddProfile(firstName, avatar, birthYear, nameMayBeShown, clock.GetUtcNow());
+            var profile = account.AddProfile(firstName, avatar, birthYear, nameMayBeShown, clock.GetUtcNow(), showcaseVisible);
             await db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
             return new AddChildResult(AddChildStatus.Added, profile);
         });
     }
 
-    /// <summary>Retter navn, figur, fødselsår og "navn må vises". Kun kontoens egne profiler.</summary>
+    /// <summary>
+    /// Retter navn, figur, fødselsår, "navn må vises" og "det jeg bygger må ses" (null = uændret). Kun kontoens egne profiler.
+    /// </summary>
     public async Task<bool> UpdateProfileAsync(
-        Guid accountId, Guid profileId, string firstName, string avatar, int? birthYear, bool nameMayBeShown, CancellationToken ct)
+        Guid accountId, Guid profileId, string firstName, string avatar, int? birthYear, bool nameMayBeShown, CancellationToken ct,
+        bool? showcaseVisible = null)
     {
         var profile = await GetProfileAsync(accountId, profileId, ct);
         if (profile is null) return false;
         profile.Update(firstName, avatar, birthYear, nameMayBeShown, clock.GetUtcNow());
+        if (showcaseVisible is { } visible) profile.SetShowcaseVisible(visible);
         await db.SaveChangesAsync(ct);
         return true;
     }

@@ -98,6 +98,15 @@ await Stjaer.slet(bane.id);                                    // kun egne
 - Fejl kommer som `{ "fejl": "…" }` på dansk; `Stjaer`-hjælperen kaster en `Error` med den tekst.
 - Den voksne kan se og trække børnenes ting tilbage på Min side.
 
+## 3b. Gemt spil, vinduer og hilsner
+
+- **Gemt spil** (`Stjaer.hentGemt/gemGemt`): spillerens egen, private tilstand, som følger profilen til en anden enhed. Ingen godkendelse.
+- **Vindue** (`Stjaer.gemVindue/hentVinduer`): det spilleren viser frem for andre, fx sin gård. Synligt uden godkendelse,
+  så der må ikke være fri tekst i det. Den voksne kan slå synligheden fra på Min side, og admin kan skjule et vindue.
+- **Hilsner** (`Stjaer.sendHilsen/hentHilsner`): en fast kode til en andens vindue, fx `hjerte` eller `vand:mark-3`. Én pr. vindue pr. dag.
+
+Se `docs/portal-api-for-spil.md` for felter, grænser og eksempler.
+
 ## 4. Regler for spillet
 
 - Brug figuren (`avatarEmoji`) frem for tekst. Børnene på 7–8 år kan ikke nødvendigvis læse.
