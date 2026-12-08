@@ -1,0 +1,46 @@
+@page "/admin/vinduer"
+@model Stjaerspil.Portal.Web.Pages.Admin.VinduerModel
+@{
+    ViewData["Title"] = "Vinduer";
+    ViewData["AdminNav"] = "vinduer";
+}
+<h1 class="title title-small">Vinduer</h1>
+<partial name="_AdminNav" />
+
+@if (Model.MessageText is { } message)
+{
+    <p class="notice" role="status" data-testid="notice">@message</p>
+}
+
+<section class="card card-wide">
+    <h2 class="subtitle">Det børnene viser frem</h2>
+    <p class="small">Fx gårde, som andre kan besøge. De vises uden godkendelse. Skjul et vindue, hvis det ødelægger oplevelsen for andre.</p>
+    @if (Model.Items.Count == 0)
+    {
+        <p class="small" data-testid="showcases-empty">Ingen endnu.</p>
+    }
+    <ul class="admin-list">
+        @foreach (var item in Model.Items)
+        {
+            var avatar = Avatars.Get(item.CreatorAvatar);
+            <li class="admin-item" data-testid="showcase-item">
+                <div class="admin-item-head">
+                    @if (item.HasPreview)
+                    {
+                        <img class="admin-preview" src="/admin/vinduer?handler=Billede&amp;id=@item.Id&amp;v=@item.UpdatedAt.ToUnixTimeSeconds()" alt="Billede af vinduet" />
+                    }
+                    <div class="profile-info">
+                        <strong><span aria-hidden="true">@avatar.Emoji</span> @item.CreatorName@(item.CreatorIsAdult ? " (voksen)" : "")</strong>
+                        <span class="small">@item.Game · @AdminFormat.Time(item.UpdatedAt) · @((item.DataBytes + 1023) / 1024) kB</span>
+                        @if (item.Hidden) { <span class="small link-danger" data-testid="hidden">Skjult af admin</span> }
+                        @if (!item.AllowedByAdult) { <span class="small">Skjult af den voksne</span> }
+                    </div>
+                </div>
+                <form method="post" asp-page-handler="Hide" asp-route-id="@item.Id" class="admin-actions">
+                    <input type="hidden" name="hidden" value="@(item.Hidden ? "false" : "true")" />
+                    <button type="submit" class="button button-small button-quiet" aria-label="@(item.Hidden ? "Vis" : "Skjul") @item.CreatorName i @item.Game">@(item.Hidden ? "Vis igen" : "Skjul")</button>
+                </form>
+            </li>
+        }
+    </ul>
+</section>

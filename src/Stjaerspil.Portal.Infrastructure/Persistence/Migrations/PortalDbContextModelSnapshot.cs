@@ -106,6 +106,11 @@ namespace Stjaerspil.Portal.Infrastructure.Persistence.Migrations
                     b.Property<bool>("NameMayBeShown")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("ShowcaseVisible")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
                     b.HasKey("Id");
 
                     b.HasIndex("AccountId");
@@ -312,6 +317,140 @@ namespace Stjaerspil.Portal.Infrastructure.Persistence.Migrations
                     b.ToTable("sms_messages", (string)null);
                 });
 
+            modelBuilder.Entity("Stjaerspil.Portal.Domain.Play.Greeting", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Game")
+                        .IsRequired()
+                        .HasMaxLength(63)
+                        .HasColumnType("character varying(63)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<Guid>("SenderProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ShowcaseId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("SenderProfileId");
+
+                    b.HasIndex("ShowcaseId", "CreatedAt");
+
+                    b.HasIndex("ShowcaseId", "SenderProfileId", "Day", "Kind")
+                        .IsUnique();
+
+                    b.ToTable("greetings", (string)null);
+                });
+
+            modelBuilder.Entity("Stjaerspil.Portal.Domain.Play.SavedState", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Data")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Game")
+                        .IsRequired()
+                        .HasMaxLength(63)
+                        .HasColumnType("character varying(63)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProfileId", "Game", "Name")
+                        .IsUnique();
+
+                    b.ToTable("saved_states", (string)null);
+                });
+
+            modelBuilder.Entity("Stjaerspil.Portal.Domain.Play.Showcase", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Data")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Game")
+                        .IsRequired()
+                        .HasMaxLength(63)
+                        .HasColumnType("character varying(63)");
+
+                    b.Property<DateTimeOffset?>("HiddenAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<byte[]>("Preview")
+                        .HasColumnType("bytea");
+
+                    b.Property<string>("PreviewType")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("UpdatesDay")
+                        .HasColumnType("date");
+
+                    b.Property<int>("UpdatesToday")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Game", "UpdatedAt");
+
+                    b.HasIndex("ProfileId", "Game")
+                        .IsUnique();
+
+                    b.ToTable("showcases", (string)null);
+                });
+
             modelBuilder.Entity("Stjaerspil.Portal.Domain.Accounts.Profile", b =>
                 {
                     b.HasOne("Stjaerspil.Portal.Domain.Accounts.Account", null)
@@ -339,6 +478,39 @@ namespace Stjaerspil.Portal.Infrastructure.Persistence.Migrations
                     b.HasOne("Stjaerspil.Portal.Domain.Accounts.Account", null)
                         .WithMany()
                         .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Stjaerspil.Portal.Domain.Play.Greeting", b =>
+                {
+                    b.HasOne("Stjaerspil.Portal.Domain.Accounts.Profile", null)
+                        .WithMany()
+                        .HasForeignKey("SenderProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Stjaerspil.Portal.Domain.Play.Showcase", null)
+                        .WithMany()
+                        .HasForeignKey("ShowcaseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Stjaerspil.Portal.Domain.Play.SavedState", b =>
+                {
+                    b.HasOne("Stjaerspil.Portal.Domain.Accounts.Profile", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Stjaerspil.Portal.Domain.Play.Showcase", b =>
+                {
+                    b.HasOne("Stjaerspil.Portal.Domain.Accounts.Profile", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

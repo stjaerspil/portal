@@ -35,6 +35,7 @@ public static class DependencyInjection
         services.Configure<LoginOptions>(configuration.GetSection(LoginOptions.SectionName));
         services.Configure<SmsOptions>(configuration.GetSection(SmsOptions.SectionName));
         services.Configure<Application.Content.ContentOptions>(configuration.GetSection(Application.Content.ContentOptions.SectionName));
+        services.Configure<Application.Play.PlayOptions>(configuration.GetSection(Application.Play.PlayOptions.SectionName));
         services.Configure<InmobileOptions>(configuration.GetSection(InmobileOptions.SectionName));
 
         var provider = configuration[$"{SmsOptions.SectionName}:Provider"] ?? "Fake";

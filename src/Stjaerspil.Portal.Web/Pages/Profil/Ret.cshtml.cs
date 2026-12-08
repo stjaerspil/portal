@@ -22,6 +22,7 @@ public sealed class RetModel(ProfileService profiles) : ProfileFormModel
         Avatar = profile.Avatar;
         BirthYear = profile.BirthYear;
         NameMayBeShown = profile.NameMayBeShown;
+        ShowcaseVisible = profile.ShowcaseVisible;
         return Page();
     }
 
@@ -34,7 +35,7 @@ public sealed class RetModel(ProfileService profiles) : ProfileFormModel
         if (!Validate()) return Page();
         try
         {
-            await profiles.UpdateProfileAsync(accountId, id, FirstName!.Trim(), Avatar!, BirthYear, NameMayBeShown, ct);
+            await profiles.UpdateProfileAsync(accountId, id, FirstName!.Trim(), Avatar!, BirthYear, NameMayBeShown, ct, ShowcaseVisible);
             return Redirect("/min-side?besked=gemt");
         }
         catch (ArgumentException)

@@ -4,7 +4,8 @@ Denne fil beskriver præcist, hvad portalen `https://stjaerspillet.dk` tilbyder 
 Den er skrevet til en AI-agent, der bygger et spil. Alle spil ligger på portalens eget domæne under hver sin sti,
 fx Borgvogterne på `https://stjaerspillet.dk/spil/borg/`. Reglerne for det (relative stier, præfiks på `localStorage`,
 intet manifest, ingen service worker) står i `docs/spil-regler.md` i `stjaerspil/mini-games` og gælder alle spil.
-Alt herunder findes i koden (`src/Stjaerspil.Portal.Web/Api/GameApi.cs`, `ContentApi.cs`, `wwwroot/sdk/stjaer.js`),
+Alt herunder findes i koden (`src/Stjaerspil.Portal.Web/Api/GameApi.cs`, `ContentApi.cs`, `SavedStateApi.cs`, `ShowcaseApi.cs`,
+`wwwroot/sdk/stjaer.js`),
 medmindre det står under "Findes IKKE endnu".
 
 ## Kort overblik
@@ -17,7 +18,9 @@ medmindre det står under "Findes IKKE endnu".
 | Forhåndsbillede til en bane | Ja | `preview` som data-URL, hentes via `previewUrl` |
 | Godkendelseskø (admin godkender før andre ser det) | Ja | Automatisk. Spillet kan ikke omgå den |
 | Score, highscore, point, trofæer | **Nej** | Ikke implementeret. Se "Findes IKKE endnu" |
-| Privat gemt spiltilstand (savegame, fremskridt) | **Nej** | Ikke implementeret. Brug `localStorage` |
+| Privat gemt spiltilstand (savegame, fremskridt), som følger profilen til en anden enhed | Ja | `/api/v1/gemt` / `Stjaer.hentGemt/gemGemt/sletGemt/gemtListe` |
+| Offentligt "vindue" pr. profil (fx en gård, andre kan besøge), uden godkendelse | Ja | `/api/v1/vindue` / `Stjaer.gemVindue/hentVinduer/hentVindue/mitVindue/sletVindue` |
+| Hilsner mellem spillere (faste koder, ingen tekst) | Ja | `/api/v1/vindue/{id}/hilsen`, `/api/v1/hilsner` / `Stjaer.sendHilsen/hentHilsner` |
 | Log ud fra spillet | **Nej** | Kun på portalen |
 
 Grundregler:
@@ -51,6 +54,17 @@ Den lægger `window.Stjaer` på siden. Portalens adresse udledes af scriptets eg
 | `Stjaer.gem(type, title, data, preview?)` | `POST /indhold` | `Promise<Indhold>` (status `pending`) |
 | `Stjaer.ret(id, title, data, preview?)` | `PUT /indhold/{id}` | `Promise<Indhold>` (status `pending` igen) |
 | `Stjaer.slet(id)` | `DELETE /indhold/{id}` | `Promise<null>` |
+| `Stjaer.gemtListe()` | `GET /gemt` | `Promise<{ items: GemtInfo[] }>` |
+| `Stjaer.hentGemt(navn)` | `GET /gemt/{navn}` | `Promise<Gemt \| null>` (`null` hvis intet er gemt) |
+| `Stjaer.gemGemt(navn, data, version?)` | `PUT /gemt/{navn}` | `Promise<GemtInfo>` |
+| `Stjaer.sletGemt(navn)` | `DELETE /gemt/{navn}` | `Promise<null>` |
+| `Stjaer.hentVinduer()` | `GET /vindue` | `Promise<{ items: Vindue[] }>` uden `data` |
+| `Stjaer.hentVindue(id)` | `GET /vindue/{id}` | `Promise<Vindue>` med `data` |
+| `Stjaer.mitVindue()` | `GET /vindue/mit` | `Promise<Vindue \| null>` med `data` |
+| `Stjaer.gemVindue(data, preview?)` | `PUT /vindue` | `Promise<Vindue>` |
+| `Stjaer.sletVindue()` | `DELETE /vindue` | `Promise<null>` |
+| `Stjaer.sendHilsen(vindueId, kode)` | `POST /vindue/{id}/hilsen` | `Promise<null>` |
+| `Stjaer.hentHilsner(efterId?)` | `GET /hilsner[?efter=...]` | `Promise<{ items: Hilsen[] }>` |
 | `Stjaer.api(path, options)` | vilkårligt kald under `/api/v1` | `Promise<any>` |
 | `Stjaer.portal` | | `"https://stjaerspillet.dk"` |
 | `Stjaer.spil` | | spillets navn ud fra stien, fx `"borg"` på `/spil/borg/` (ellers `null`) |
@@ -255,6 +269,127 @@ Vigtigt:
 
 Kun eget indhold. Svarer 204. `Stjaer.slet(id)` giver `null`.
 
+## Gemt spiltilstand: `/api/v1/gemt`
+
+Privat tilstand for den aktive profil i det kaldende spil: fremskridt, gården, "mine kort". Den følger profilen til en
+anden enhed. Ingen andre kan læse den, den skal ikke godkendes, og admin får ingen SMS. Alle kald kræver login (ellers 401).
+
+- `navn` vælger spillet selv: små bogstaver, tal og bindestreg, højst 32 tegn (fx `gaard`, `kort-3`). Højst 20 navne pr. profil pr. spil.
+- `data` er vilkårlig JSON, højst 1 MB. Giv den et `version`-felt i spillets eget format.
+- Slettes sammen med profilen eller kontoen.
+
+```ts
+type GemtInfo = { name: string; version: number; updatedAt: string; bytes: number };
+type Gemt = { name: string; version: number; updatedAt: string; data: any };
+```
+
+| Kald | Svar |
+| --- | --- |
+| `GET /api/v1/gemt` | 200 `{ items: GemtInfo[] }`, sorteret efter navn |
+| `GET /api/v1/gemt/{navn}` | 200 `Gemt`, eller 404 hvis intet er gemt under navnet |
+| `PUT /api/v1/gemt/{navn}` med `{ data, version? }` | 200 `GemtInfo`. Opretter eller overskriver |
+| `DELETE /api/v1/gemt/{navn}` | 204, eller 404 |
+
+**To enheder:** portalens `version` tæller 1 op ved hver gemning. Sender spillet den `version`, det sidst hentede, med i
+`PUT` (0 hvis intet fandtes), gemmes der kun, hvis portalen stadig har den version. Ellers svares 409 med
+`{ fejl, current: GemtInfo }`, og spillet henter den nyeste og afgør selv, hvad der gælder. Uden `version` vinder sidste gemning.
+
+```js
+let gemt = await Stjaer.hentGemt("gaard");            // null første gang
+const gaard = gemt ? gemt.data : nyGaard();
+try {
+  const info = await Stjaer.gemGemt("gaard", gaard, gemt ? gemt.version : 0);
+  gemt = { ...info, data: gaard };
+} catch (e) {
+  if (e.status === 409) gemt = await Stjaer.hentGemt("gaard");   // en anden enhed har gemt: brug den nyeste
+  else if (e.status === 401) { /* ikke logget ind: bliv i localStorage */ }
+}
+```
+
+Gem ikke ved hver lille ændring. Saml ændringerne og gem fx hvert halve minut og når spillet forlades.
+
+## Vinduer: `/api/v1/vindue`
+
+Et vindue er den aktive profils offentlige udgave i det kaldende spil, fx gården som andre børn kan besøge.
+Højst ét pr. profil pr. spil. Det er synligt for alle i spillet med det samme, uden godkendelse, og derfor gælder:
+
+- Vinduet har ingen titel og ingen fri tekst. `data` må kun indeholde spillets egne ting (id'er, tal, koordinater).
+  Spillet skal tjekke `data` ved indlæsning og må aldrig vise tekst fra et andet barns vindue.
+- Den voksne kan på Min side (ret spiller) slå fra, at andre må se det, profilen bygger. Det er slået til fra start.
+  Admin kan skjule et vindue. I begge tilfælde ser ejeren stadig sit eget, med `visible: false`.
+- Andre ser kun figuren. `creator.name` er kun sat, hvis navnet må vises, og admin tidligere har godkendt netop det navn
+  på noget indhold (ejeren selv ser altid sit eget navn).
+- `id` er vinduets eget id, aldrig profil-id'et.
+- `data` højst 256 KB, `preview` som i indholdslageret (PNG/JPEG/WebP, højst 200 KB). Højst 60 gemninger pr. dansk døgn (ellers 429).
+
+```ts
+type Vindue = {
+  id: string;
+  mine: boolean;
+  creator: { avatar: string; avatarEmoji: string; name: string | null };
+  updatedAt: string;
+  previewUrl: string | null;   // kan bruges direkte i <img src>; skifter når vinduet gemmes
+  visible: boolean;            // kan andre se det? (kun interessant for ens eget)
+  data: any | null;            // kun med, når ét vindue hentes
+};
+```
+
+| Kald | Login | Svar |
+| --- | --- | --- |
+| `GET /api/v1/vindue` | nej | 200 `{ items: Vindue[] }`: synlige vinduer i spillet + ens eget, senest gemte først, højst 200, uden `data` |
+| `GET /api/v1/vindue/{id}` | nej | 200 `Vindue` med `data`, eller 404 (findes ikke, er skjult eller hører til et andet spil) |
+| `GET /api/v1/vindue/mit` | ja | 200 `Vindue` med `data`, eller 404 hvis profilen ikke har et |
+| `GET /api/v1/vindue/{id}/billede` | nej | billedet, eller 404 |
+| `PUT /api/v1/vindue` med `{ data, preview? }` | ja | 200 `Vindue`. Opretter eller overskriver (billedet erstattes også) |
+| `DELETE /api/v1/vindue` | ja | 204. Fjerner ens eget vindue og hilsnerne til det |
+
+Vinduet er et udsnit af den private tilstand: læg kun det i, som andre skal se (bygninger, marker, pynt), ikke mønter og lager.
+
+## Hilsner: `/api/v1/vindue/{id}/hilsen` og `/api/v1/hilsner`
+
+En hilsen er en fast kode fra én spiller til en andens vindue. Der er ingen fri tekst og ingen chat.
+
+- `code`: små bogstaver, tal og bindestreg, evt. delt med kolon i art og mål, højst 32 tegn: `hjerte`, `blomst`, `vand:mark-3`.
+  Delen før første kolon er hilsenens art (`vand`). Spillet bestemmer selv koderne og skal ignorere koder, det ikke kender.
+- Højst én hilsen pr. afsender pr. vindue pr. dansk døgn (ellers 429), aldrig til sig selv (400), og kun til synlige vinduer (404).
+- Modtageren ser afsenderens figur (navn efter samme regel som på vinduer) og `fromShowcaseId`: afsenderens eget vindue
+  i spillet, hvis det kan besøges, så man kan gå på genbesøg.
+- Hilsner slettes efter 14 dage, og når vinduet eller afsenderen slettes.
+
+```ts
+type Hilsen = {
+  id: string;
+  code: string;
+  from: { avatar: string; avatarEmoji: string; name: string | null };
+  fromShowcaseId: string | null;
+  createdAt: string;
+};
+```
+
+| Kald | Svar |
+| --- | --- |
+| `POST /api/v1/vindue/{id}/hilsen` med `{ code }` | 204. Kræver login |
+| `GET /api/v1/hilsner[?efter={id}]` | 200 `{ items: Hilsen[] }`: hilsner til ens eget vindue i spillet, ældste først, højst 200. Kræver login |
+
+**Siden sidst:** portalen husker ikke, hvad spillet har set. Gem `id` på den sidste hilsen, spillet har behandlet, i den
+private tilstand (`/gemt`), og send den som `?efter=`. Så kommer kun nyere hilsner, også på en anden enhed, og en hilsen
+(fx en vandet mark) bliver hverken tabt eller talt to gange. Er der 200 i svaret, så kald igen med det sidste id.
+
+```js
+const { items } = await Stjaer.hentHilsner(gaard.sidsteHilsen);
+for (const h of items) {
+  if (h.code === "hjerte") visHjerte(h.from.avatarEmoji);
+  else if (h.code.startsWith("vand:")) goerMarkFaerdig(h.code.slice(5));   // tjek at marken findes
+  gaard.sidsteHilsen = h.id;
+}
+```
+
+**Hjælp og vejbod senere:** arten gemmes for sig, og loftet pr. vindue pr. døgn er en indstilling i portalen
+(`Play__MaxGreetingsPerShowcasePerDay`, 1 i dag; der kan aldrig sendes to af samme art til samme vindue samme dag).
+En vejbod kan derfor bygges sådan: ejeren lægger sine tilbud i vinduets `data`, en besøgende sender fx `bod:plads-2`,
+og ejerens spil flytter varen, når hilsenen hentes. Det kræver kun, at loftet hæves, ikke nye endpoints.
+Skal to besøgende ikke kunne tage samme vare, mangler portalen en "første vinder"-regel pr. kode; den er ikke bygget.
+
 ## Fejl og statuskoder
 
 Fejl fra API'et er JSON: `{ "fejl": "dansk tekst" }`. Teksten er skrevet til brugeren, men børnene kan ikke læse, så vis også et ikon.
@@ -268,8 +403,11 @@ Fejl fra API'et er JSON: `{ "fejl": "dansk tekst" }`. Teksten er skrevet til bru
 | 404 | Findes ikke, er ikke synligt, hører til et andet spil, eller er ikke dit (ved ret/slet) | `{ fejl }` |
 | 413 | Request over 1,5 MB | ikke nødvendigvis JSON |
 | 429 | Over 30 nye pr. profil pr. døgn | `{ fejl }` |
+| 401 | Ethvert kald til `/gemt`, `/vindue/mit` og `/hilsner` uden login, samt `PUT`/`DELETE /vindue` og `POST .../hilsen` | `{ fejl }` |
+| 409 | `PUT /gemt/{navn}` med en `version`, der ikke længere passer, eller over 20 navne i spillet | `{ fejl, current? }` |
+| 429 | Vindue gemt over 60 gange i døgnet, eller hilsen allerede sendt til det vindue i dag | `{ fejl }` |
 
-Læsekald (`GET`) giver aldrig 401. Uden login får man bare det offentlige udsnit.
+Læsekald (`GET`) til indholdslageret og vinduer giver aldrig 401. Uden login får man bare det offentlige udsnit.
 
 ```js
 try {
@@ -305,7 +443,6 @@ Disse ting har portalen ingen endpoints til i dag. Kald dem ikke, og opfind ikke
 
 - **Score, highscore og ranglister.** Ingen endpoints, ingen tabeller.
 - **Point og trofæer på tværs af spil.** Planlagt som en senere fælles funktion i portalen, men ikke designet eller bygget.
-- **Privat gemt spiltilstand** (fremskridt, oplåste baner, indstillinger pr. spiller). Ikke bygget.
 - **Bedømmelse, likes eller antal spilninger** på baner. Ikke bygget.
 - **Paginering, søgning og sortering** i indholdslisten. Kun de 100 nyeste.
 - **Log ud via API.** Sker kun på portalen.
@@ -314,9 +451,10 @@ Disse ting har portalen ingen endpoints til i dag. Kald dem ikke, og opfind ikke
 Hvad spillet gør i stedet, indtil det findes:
 
 ```js
-// Score og fremskridt: gem lokalt på enheden, pr. profil.
+// Egen score og fremskridt: gem i den private tilstand, når spilleren er logget ind, ellers lokalt pr. profil.
 const noegle = `stjaer:borg:${mig.player?.id ?? "gaest"}:fremskridt`;   // altid præfikset stjaer:<spil>:
 localStorage.setItem(noegle, JSON.stringify({ bedsteScore: 1200, klaredeBaner: ["a", "b"] }));
+if (mig.player) await Stjaer.gemGemt("fremskridt", { bedsteScore: 1200, klaredeBaner: ["a", "b"] });
 ```
 
 Brug ikke indholdslageret til score eller fremskridt. Hvert `gem` og `ret` lander i admins godkendelseskø,
@@ -327,7 +465,7 @@ så den kan skiftes til et portal-endpoint, når det kommer.
 
 1. Spillet ligger på `https://stjaerspillet.dk/spil/<navn>/`, indlæser `/sdk/stjaer.js` og følger `docs/spil-regler.md` i mini-games.
 2. Kald `Stjaer.mig()` ved start, og tål at den fejler eller giver `player: null`.
-3. Spillet kan spilles uden login. Login kræves kun for at gemme baner.
+3. Spillet kan spilles uden login. Login kræves kun for at gemme i portalen (baner, gemt tilstand, vindue, hilsner).
 4. Giv `data` et `version`-felt, så formatet kan ændres senere. Hold `data` under 1 MB og billedet under 200 KB.
 5. Vis spillerens egne baner med status (venter, godkendt, afvist) som ikoner, og andres godkendte baner med skaberens figur.
 6. Gem kladder i `localStorage`, og send først til portalen, når spilleren er færdig.

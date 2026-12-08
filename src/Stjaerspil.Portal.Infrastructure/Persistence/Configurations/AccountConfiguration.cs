@@ -29,6 +29,8 @@ internal sealed class ProfileConfiguration : IEntityTypeConfiguration<Profile>
         b.Property(p => p.Id).ValueGeneratedNever();
         b.Property(p => p.FirstName).HasMaxLength(Profile.MaxNameLength).IsRequired();
         b.Property(p => p.Avatar).HasMaxLength(32).IsRequired();
+        // Eksisterende profiler er synlige, indtil den voksne slår det fra.
+        b.Property(p => p.ShowcaseVisible).HasDefaultValue(true);
         b.HasIndex(p => p.AccountId);
         // Højst én egen profil pr. konto.
         b.HasIndex(p => p.AccountId, "IX_profiles_AccountId_owner").IsUnique().HasFilter("\"IsOwner\"");

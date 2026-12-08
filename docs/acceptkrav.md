@@ -139,3 +139,36 @@
 - [x] Til højre en lidt tilbagetrukket, lav murstenstilbygning med fladt tag.
 - [x] På butiksfrontens tag: den lille togbane med grøn kasse, tog, malet snebakke med grantræer og tunnelbue.
 - [x] Ingen biler, indkøbsvogne eller andet midlertidigt. Stedet trykkes som før. Ingen konsolfejl.
+
+## PR: Gemt spiltilstand, vinduer og hilsner (til Bondegården og Tog)
+
+A. Gemt spiltilstand (`/api/v1/gemt`)
+
+- [x] `PUT /api/v1/gemt/{navn}` gemmer uigennemsigtig JSON (højst 1 MB) for den aktive profil i det kaldende spil; `GET` henter den igen uændret, `DELETE` sletter, og `GET /api/v1/gemt` lister navnene.
+- [x] Kun profilen selv kan læse og skrive den: en anden spiller, et andet barn på samme konto og et andet spil får 404. Uden login 401.
+- [x] Ingen godkendelse og ingen admin-SMS. Følger profilen til en anden enhed.
+- [x] Med `version` overskriver en enhed ikke en nyere gemning fra en anden enhed (409 med den nuværende version). Uden `version` vinder sidste gemning.
+- [x] Højst 20 navne pr. profil pr. spil. Samtidige første gemninger giver hverken fejl eller dubletter.
+
+B. Vinduer (`/api/v1/vindue`)
+
+- [x] `PUT /api/v1/vindue` opretter eller overskriver profilens ene vindue i spillet (JSON højst 256 KB + valgfrit billede), synligt for alle i samme spil uden godkendelse og uden login.
+- [x] Listen har ikke `data` og ikke profil-id; ét vindue hentes med `data`. Spil kan ikke se hinandens vinduer.
+- [x] Den voksne styrer synligheden pr. spiller fra profilen på Min side ("Det, barnet bygger i spillene, må ses af andre spillere"), slået til fra start, også når et barn oprettes.
+- [x] Admin kan skjule et vindue og vise det igen på `/admin/vinduer`. En ny gemning ophæver ikke det.
+- [x] Er vinduet skjult (af den voksne eller admin), ser andre det ikke (liste, enkelt, billede, hilsen giver 404), men ejeren ser og gemmer stadig sit eget med `visible: false`.
+- [x] Navnet vises kun for andre, hvis det må vises, og admin har godkendt netop det navn på noget indhold.
+- [x] Højst 60 gemninger pr. dansk døgn (429), og loftet nulstilles næste dag.
+
+C. Hilsner (`/api/v1/vindue/{id}/hilsen`, `/api/v1/hilsner`)
+
+- [x] En hilsen er kun en fast kode (små bogstaver, tal, bindestreg, kolon mellem art og mål; højst 32 tegn). Fri tekst afvises.
+- [x] Højst én hilsen pr. afsender pr. vindue pr. dansk døgn (429), aldrig til sig selv, kun fra en indlogget spiller og kun til et synligt vindue i samme spil.
+- [x] Ejeren henter sine hilsner ældste først med afsenderens figur og afsenderens eget vindue (til genbesøg); `?efter=<id>` giver kun de nyere.
+- [x] Hilsner forsvinder efter 14 dage. Arten gemmes for sig, og loftet pr. døgn er en indstilling, så hjælp via fx en vejbod kan komme til uden nye tabeller.
+
+Fælles
+
+- [x] Sletning af konto eller barn fjerner gemt tilstand, vinduer og hilsner (sendte og modtagne).
+- [x] Ændringer kræver portalens Origin og JSON som resten af spil-API'et.
+- [x] SDK'en har `hentGemt/gemGemt/sletGemt/gemtListe`, `gemVindue/hentVinduer/hentVindue/mitVindue/sletVindue` og `sendHilsen/hentHilsner`. Privatlivsteksten nævner de nye data.

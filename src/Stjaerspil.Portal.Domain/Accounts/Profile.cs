@@ -23,6 +23,12 @@ public sealed class Profile
     public int? BirthYear { get; private set; }
     public bool NameMayBeShown { get; private set; }
 
+    /// <summary>
+    /// Må det, profilen bygger i spillene (fx gården), ses af andre spillere? Styres af den voksne på Min side.
+    /// Gælder vinduer (<see cref="Play.Showcase"/>), som vises uden godkendelse.
+    /// </summary>
+    public bool ShowcaseVisible { get; private set; } = true;
+
     /// <summary>Kontoens egen (den voksnes) profil.</summary>
     public bool IsOwner { get; private set; }
 
@@ -43,4 +49,6 @@ public sealed class Profile
         BirthYear = birthYear;
         NameMayBeShown = nameMayBeShown;
     }
+
+    public void SetShowcaseVisible(bool value) => ShowcaseVisible = value;
 }

@@ -15,6 +15,9 @@ Aarhus IT ApS, Vestebro 80 (CVR: 37978183). Skriv hvis du har spørgsmål.
 - **Barnets fornavn eller kaldenavn.** Det vises kun for andre, hvis I har sagt ja til det.
 - **Den valgte figur** (avatar).
 - **Nye baner som barnet designer.** Det bliver først synligt for andre, når vi har godkendt det.
+- **Gemte spil.** Hvor langt barnet er nået i et spil (fx sin gård), så det kan fortsætte på en anden enhed. Kun barnet selv kan se det.
+- **Det barnet bygger og viser frem** (fx gården, som andre børn kan besøge). Andre ser kun figuren og det byggede, aldrig fri tekst. På "Min side" kan I for hver spiller slå fra, at andre må se det.
+- **Hilsner mellem spillere** (fx et hjerte til en andens gård). En hilsen er et fast billede uden tekst og slettes efter 14 dage.
 
 - **Teknisk log over login.** Når der sendes en kode, gemmer vi nummer, tidspunkt og IP-adresse for at forhindre misbrug. Koden slettes efter et døgn og loggen efter 90 dage.
 
@@ -26,7 +29,7 @@ Vi bruger kun nødvendige cookies: én som holder jer logget ind i 6 måneder, o
 
 ## Sletning
 
-Under "Min side" kan I slette kontoen. Så sletter vi mobilnummer, navn og figur med det samme. Godkendte baner bliver liggende, men uden navn.
+Under "Min side" kan I slette kontoen. Så sletter vi mobilnummer, navn og figur med det samme. Gemte spil, det byggede og hilsner slettes også. Godkendte baner bliver liggende, men uden navn.
 
 ## Dine rettigheder
 

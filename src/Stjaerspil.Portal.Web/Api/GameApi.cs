@@ -56,6 +56,8 @@ public static class GameApi
 
         api.MapGet("/mig", GetMeAsync);
         api.MapContentApi();
+        api.MapSavedStateApi();
+        api.MapShowcaseApi();
         return app;
     }
 

@@ -33,7 +33,7 @@ public sealed class BarnModel(ProfileService profiles) : ProfileFormModel
         var accountId = User.GetAccountId()!.Value;
         try
         {
-            var result = await profiles.AddChildProfileAsync(accountId, FirstName!.Trim(), Avatar!, BirthYear, NameMayBeShown, ct);
+            var result = await profiles.AddChildProfileAsync(accountId, FirstName!.Trim(), Avatar!, BirthYear, NameMayBeShown, ct, ShowcaseVisible);
             switch (result.Status)
             {
                 case AddChildStatus.NoOwnProfile:

@@ -6,6 +6,12 @@
 //   await Stjaer.gem("bane", "Min bane", { ... }, canvas.toDataURL("image/png"));  // venter på godkendelse
 //   const { items } = await Stjaer.hent("bane");   // godkendte + spillerens egne
 //   await Stjaer.ret(id, "Ny titel", { ... }, billede);  await Stjaer.slet(id);
+//   const gemt = await Stjaer.hentGemt("gaard");          // privat, følger profilen: { name, version, updatedAt, data } eller null
+//   await Stjaer.gemGemt("gaard", { ... }, gemt && gemt.version);   // 409 hvis en anden enhed har gemt i mellemtiden
+//   await Stjaer.gemVindue({ ... }, billede);              // profilens offentlige udgave (fx gården), uden godkendelse
+//   const { items } = await Stjaer.hentVinduer();          // andres synlige vinduer + ens eget
+//   await Stjaer.sendHilsen(vindueId, "hjerte");           // fast kode, én pr. vindue pr. dag
+//   const { items } = await Stjaer.hentHilsner(sidsteId);  // hilsner til ens eget vindue, ældste først
 //   Stjaer.spil                       // spillets navn ud fra stien, fx "kirken" på /spil/kirken/
 (function (global) {
   "use strict";
@@ -27,7 +33,12 @@
     return fetch(portal + "/api/v1" + path, init).then(function (r) {
       if (r.status === 204) return null;
       return r.json().catch(function () { return {}; }).then(function (body) {
-        if (!r.ok) { var e = new Error(body.fejl || ("Portalen svarede " + r.status)); e.status = r.status; throw e; }
+        if (!r.ok) {
+          var e = new Error(body.fejl || ("Portalen svarede " + r.status));
+          e.status = r.status;
+          if (body.current !== undefined) e.current = body.current;
+          throw e;
+        }
         return body;
       });
     });
@@ -56,5 +67,31 @@
       return api("/indhold/" + id, { method: "PUT", body: { title: title, data: data, preview: preview || null } });
     },
     slet: function (id) { return api("/indhold/" + id, { method: "DELETE" }); },
+
+    // Privat gemt tilstand pr. profil og spil (kræver login). navn: små bogstaver, tal og bindestreg.
+    gemtListe: function () { return api("/gemt"); },
+    hentGemt: function (navn) {
+      return api("/gemt/" + encodeURIComponent(navn)).catch(function (e) { if (e.status === 404) return null; throw e; });
+    },
+    // version (valgfri): den version man sidst hentede, 0 hvis intet fandtes. Ved 409 har fejlen .current (portalens udgave).
+    gemGemt: function (navn, data, version) {
+      var body = { data: data };
+      if (version !== undefined && version !== null) body.version = version;
+      return api("/gemt/" + encodeURIComponent(navn), { method: "PUT", body: body });
+    },
+    sletGemt: function (navn) { return api("/gemt/" + encodeURIComponent(navn), { method: "DELETE" }); },
+
+    // Vindue: profilens offentlige udgave i spillet (fx gården). Synligt uden godkendelse, hvis den voksne tillader det.
+    hentVinduer: function () { return api("/vindue"); },
+    hentVindue: function (id) { return api("/vindue/" + id); },
+    mitVindue: function () {
+      return api("/vindue/mit").catch(function (e) { if (e.status === 404) return null; throw e; });
+    },
+    gemVindue: function (data, preview) { return api("/vindue", { method: "PUT", body: { data: data, preview: preview || null } }); },
+    sletVindue: function () { return api("/vindue", { method: "DELETE" }); },
+
+    // Hilsner: en fast kode til en andens vindue, fx "hjerte" eller "vand:mark-3". Aldrig fri tekst.
+    sendHilsen: function (vindueId, kode) { return api("/vindue/" + vindueId + "/hilsen", { method: "POST", body: { code: kode } }); },
+    hentHilsner: function (efterId) { return api("/hilsner" + (efterId ? "?efter=" + encodeURIComponent(efterId) : "")); },
   };
 })(window);
