@@ -8,7 +8,8 @@ public sealed class FrontPageGames(IOptionsMonitor<FrontPageOptions> options, Ga
 {
     /// <summary>Stederne på kortet. Skal passe med PLACES i wwwroot/js/kort.js.</summary>
     public static readonly IReadOnlyList<string> Places =
-        ["skolen", "boernehaven", "hallen", "tavernaen", "soeen", "kirken", "brugsen", "bakkegaarden", "legepladsen", "borgen", "gamleskole"];
+        ["skolen", "boernehaven", "hallen", "tavernaen", "soeen", "kirken", "brugsen", "bakkegaarden", "legepladsen", "borgen", "gamleskole",
+         "bondegaarden", "spejderhytten", "baalhytten", "engsoeen"];
 
     public const int MaxNameLength = 60;
 

@@ -14,7 +14,7 @@ Alt ligger på ét domæne, fordi en installeret app på iPad viser en browserbj
    `https://stjaerspillet.dk/spil/<navn>`. Coolify sender stien til appen og fjerner præfikset, så appen serverer spillet fra `/`.
 3. Spillets navn skal være ét ord med små bogstaver, tal og bindestreg. Det bruges også som navn i indholdslageret.
 4. Sæt spillet på forsidens kort ved at give portalen tre miljøvariabler i Coolify og genstarte den (ingen kodeændring):
-   - `FrontPage__Games__0__Place=hallen` (et af `skolen`, `boernehaven`, `hallen`, `tavernaen`, `soeen`, `kirken`, `brugsen`, `bakkegaarden`, `legepladsen`, `borgen`, `gamleskole`)
+   - `FrontPage__Games__0__Place=hallen` (et af `skolen`, `boernehaven`, `hallen`, `tavernaen`, `soeen`, `kirken`, `brugsen`, `bakkegaarden`, `legepladsen`, `borgen`, `gamleskole`, `bondegaarden`, `spejderhytten`, `baalhytten`, `engsoeen`)
    - `FrontPage__Games__0__Name=Banespillet`
    - `FrontPage__Games__0__Url=/spil/bane/` (en sti med skråstreg til sidst, ikke en fuld adresse)
 
