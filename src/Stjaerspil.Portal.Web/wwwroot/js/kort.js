@@ -2,25 +2,34 @@
 (()=>{
 'use strict';
 /* ---------- Konfiguration: én linje pr. sted. iso = [øst, syd] i gitteret ---------- */
-const NI=18,JA=-2,NJ=16;         // kvadratisk gitter: 18 x 18 (j går fra -2 i nord til 16 i syd)
+const IA=-8,NI=18,JA=-10,NJ=16;  // kvadratisk gitter: 26 x 26 (i fra -8 i vest til 18 i øst, j fra -10 i nord til 16 i syd)
+// Udvidet mod nord og vest 9/12-2026 efter Martins forslag (tegning i projektets bykort-udvidelse/).
 const PLACES=[
-  {id:'skolen',   name:'Skolen',      kind:'school', iso:[4.9,.6],   col:'#c8553d', icon:'star'},
+  {id:'skolen',   name:'Skolen',      kind:'school', iso:[1.3,-1.7],   col:'#c8553d', icon:'star'},
   {id:'boernehaven',   name:'Børnehaven',  kind:'kinder', iso:[.8,1.4],   col:'#d08a3c', icon:'heart'},
-  {id:'hallen',     name:'Hallen',      kind:'hall',   iso:[4.4,4.8],  col:'#3d7fd9', icon:'ball'},
-  {id:'tavernaen', name:'Tavernaen',   kind:'taverna',iso:[.4,6.8],   col:'#a9785a', icon:'heart'},
+  {id:'hallen',     name:'Hallen',      kind:'hall',   iso:[.4,4.2],  col:'#3d7fd9', icon:'ball'},
+  {id:'tavernaen', name:'Tavernaen',   kind:'taverna',iso:[-3.6,6.6],   col:'#a9785a', icon:'heart'},
   {id:'soeen',      name:'Søen',        kind:'lake',   iso:[5.6,9.8],  col:'#2f9fd0', icon:'star'},
   {id:'kirken',   name:'Kirken',      kind:'church', iso:[11.4,9.7],col:'#d8473b', icon:'heart'},
   {id:'brugsen',   name:'Brugsen',     kind:'brugs',  iso:[15.2,8.9], col:'#d8232a', icon:'car'},
   {id:'bakkegaarden',   name:'Bakkegården', kind:'farm',   iso:[10.6,13.4],col:'#b5563c', icon:'star'},
   {id:'legepladsen',     name:'Legepladsen', kind:'play',   iso:[2.4,9.7],  col:'#3da9fc', icon:'ball'},
-  {id:'borgen',   name:'Borgen',      kind:'castle', iso:[1.3,-1.7],col:'#7d6bd6', icon:'tower'},
+  {id:'borgen',   name:'Borgen',      kind:'castle', iso:[13.8,-5.4],col:'#7d6bd6', icon:'tower'},
   {id:'gamleskole', name:'Den gamle skole', kind:'oldschool', iso:[15.3,13.3],col:'#b5452f', icon:'train'},
+  {id:'bondegaarden', name:'Bondegården', kind:'nygaard', iso:[6.8,5.6], col:'#e0a526', icon:'star'},
+  {id:'spejderhytten', name:'Spejderhytten', kind:'scout', iso:[-7.4,6.6], col:'#6f8f6a', icon:'heart'},
+  {id:'baalhytten', name:'Bålhytten', kind:'firehut', iso:[4.8,-3.6], col:'#e8742a', icon:'ball'},
+  {id:'engsoeen', name:'Engsøen', kind:'meadowlake', iso:[12,-9.6], col:'#2f9fd0', icon:'star'},
 ];
 const ROADS=[ // hovedveje som rektangler: [i0,j0,i1,j1]
-  [0,11.7,NI,12.7],     // Vesterbro / Østerbro
+  [IA,11.7,NI,12.7],    // Vesterbro / Østerbro
   [10.2,JA,11.2,11.7],  // Stjærvej
 ];
-const LANES=[[8,3.2,10.2,3.6],[11.2,5,NI,5.4],[3.2,12.7,3.6,NJ],[7.1,12.7,7.5,NJ],[14.8,12.7,15.2,NJ]];
+// små veje: skolevejen (fra Stjærvej syd om skolen og ned øst om Hallen), Toftkjærvej, vejen mod nordøst fra Østerbro og vejene mod syd
+const LANES=[[3.6,3.9,10.2,4.3],[3.6,4.3,4,7.3],[-.4,9.8,0,11.7],[11.2,5,NI,5.4],[17.2,7.2,17.6,11.7],[17.6,7.2,NI,7.6],
+  [3.2,12.7,3.6,NJ],[7.1,12.7,7.5,NJ],[14.8,12.7,15.2,NJ]];
+const LANE_SKRAA=[[3.6,7.3,0],[4,7.3,0],[0,9.8,0],[-.4,9.8,0]];  // skolevejen skråt mod sydvest forbi Tavernaen
+const BAEK=[[-2.4,JA],[-2.8,-7],[-3.6,-5],[-4.2,-3.4],[-5,-1],[-6.2,1.2],[-6.6,2.4]]; // Møgeleng Bæk gennem skoven
 const svg=document.getElementById('kort');
 if(!svg)return;
 document.documentElement.classList.add('har-kort');
@@ -48,7 +57,7 @@ const wrap=(g,i,inner,hit,top)=>`<g class="bld" data-id="${g.id}" data-n="${i}" 
 
 /* ---------- Isometrisk motor ---------- */
 const T=40,C=.866;
-const P=(i,j,z=0)=>[(i-j+JA)*C*T,(i+j-JA)*.5*T-z*T];
+const P=(i,j,z=0)=>[(i-j-2)*C*T,(i+j+2)*.5*T-z*T]; // fast nulpunkt: (0,-2) er øverst, som før udvidelsen
 const pts=a=>a.map(p=>P(...p).map(f).join(',')).join(' ');
 const pg=(a,fill,x='')=>`<polygon points="${pts(a)}" fill="${fill}" ${x}/>`;
 const flat=(i0,j0,i1,j1,c,z=0)=>pg([[i0,j0,z],[i1,j0,z],[i1,j1,z],[i0,j1,z]],c);
@@ -313,6 +322,53 @@ function building(g,n){
     const [cx,cy]=P(i+w/2,j+d/2),k=1/3;
     s=`<g transform="translate(${f(cx)},${f(cy)}) scale(${k.toFixed(3)}) translate(${f(-cx)},${f(-cy)})">${s}</g>`;
     hit=hitIso(i+w/2-.5,j+d/2-.5,1,1,1.3);top=P(i+w/2,j+d/2,2.55);
+  }else if(g.kind==='nygaard'){w=3.2;d=2.8;h=1.1;
+    // Bondegården (Nygård, Stjærvej 114): hvidkalket stuehus mod nord, stald mod vest, rød lade mod øst og gårdsplads med brosten.
+    const kalk='#f4efe4',tegl='#c8553d',lade='#b5453a',tag='#4a4f5a';
+    s=flat(i,j,i+w,j+d,'#cfc6b4')+flat(i+1.05,j+1.05,i+2.15,j+d-.05,'#bdb3a0');
+    for(let k=0;k<5;k++){const [x,y]=P(i+1.2+(k%3)*.4,j+1.4+(k>>1)*.45);s+=`<ellipse cx="${f(x)}" cy="${f(y)}" rx="4" ry="2" fill="#a89e8a"/>`}
+    s+=box(i,j,w,1,h,kalk)+gable(i,j,w,1,h,.7,tegl,kalk);
+    for(let k=0;k<5;k++)s+=wL(i,j,1,.3+k*.6,.35,.25,.35,win);
+    s+=wL(i,j,1,1.45,0,.3,.6,'#7a4b2a');
+    s+=box(i,j+1,1,d-1,.9,kalk)+gableJ(i,j+1,1,d-1,.9,.65,tegl,kalk)+wR(i,j+1,1,.3,.3,.5,.3,win)+wR(i,j+1,1,1,.3,.5,.3,win);
+    s+=box(i+2.2,j+1,1,d-1,1,lade)+gableJ(i+2.2,j+1,1,d-1,1,.7,tag,lade)+pg([[i+2.2,j+1.5,0],[i+2.2,j+2.3,0],[i+2.2,j+2.3,.8],[i+2.2,j+1.5,.8]],'#7a2f28')+
+       ln([i+2.2,j+1.5,0],[i+2.2,j+2.3,.8],'#f4efe4',2)+ln([i+2.2,j+2.3,0],[i+2.2,j+1.5,.8],'#f4efe4',2);
+    // høballer på gårdspladsen
+    [[1.35,2.35],[1.75,2.4]].forEach(([u,v])=>{const [x,y]=P(i+u,j+v,.15);s+=`<ellipse cx="${f(x)}" cy="${f(y)}" rx="8" ry="7" fill="#e8c35a" stroke="#b8923a" stroke-width="1.5"/>`});
+    top=P(i+w/2,j+d/2,2.4);
+  }else if(g.kind==='scout'){w=3.4;d=1.6;h=.8;
+    // Spejderhytten efter Martins foto: lav, grøn træhytte med hvide vinduer og et stort halvtag mod øst over en flisebelagt terrasse.
+    const gr='#8fa58c',rf='#5b5f63',fl='#b4b4ae';
+    s=flat(i-.1,j+.9,i+w,j+d+.25,fl)+box(i,j,2.2,1.3,h,gr);
+    for(let v=.15;v<h;v+=.13)s+=wL(i,j,1.3,0,v,2.2,.018,shade(gr,-.18))+wR(i,j,2.2,0,v,1.3,.018,shade(gr,-.18));
+    s+=gable(i,j,2.2,1.3,h,.35,rf,gr)+wL(i,j,1.3,.3,.3,.45,.35,'#fff')+wL(i,j,1.3,.33,.33,.39,.29,'#8fb3c4')+wL(i,j,1.3,1.3,.3,.5,.35,'#fff')+wL(i,j,1.3,1.33,.33,.44,.29,'#8fb3c4');
+    s+=ln([i,j+1.3,h],[i+2.2,j+1.3,h],'#fff',2);
+    // halvtaget: hviler på hytten og på to stolper
+    [[3.2,.15],[3.2,1.5]].forEach(([u,v])=>s+=ln([i+u,j+v,0],[i+u,j+v,h+.05],'#8fa58c',4));
+    s+=pg([[i+2.2,j,h+.25],[i+3.3,j,h+.05],[i+3.3,j+d+.05,h+.05],[i+2.2,j+d+.05,h+.25]],shade(rf,.2))+pg([[i+2.2,j+d+.05,h+.25],[i+3.3,j+d+.05,h+.05],[i+3.3,j+d+.05,h-.02],[i+2.2,j+d+.05,h+.18]],'#fff');
+    // bænkesæt foran hytten
+    s+=box(i+.6,j+1.65,.6,.3,.18,'#6b5a45')+box(i+.55,j+1.55,.7,.05,.1,'#7d6a52')+box(i+.55,j+2,.7,.05,.1,'#7d6a52');
+    top=P(i+w/2,j+d/2,2);h=1.4;
+  }else if(g.kind==='firehut'){w=2.4;d=1.6;h=1.2;
+    // Bålhytten nord for skolen: åben træhytte om et bål, og multibanen ved siden af.
+    const wd='#9a6b45';
+    s=flat(i+1.2,j+.1,i+w,j+d-.1,'#4c8ad6')+flat(i+1.3,j+.2,i+w-.1,j+d-.2,'#5b9be3');
+    s+=flat(i+1.78,j+.2,i+1.82,j+d-.2,'#fff')+box(i+1.2,j+.1,1.2,.05,.2,'#d8dde3')+box(i+1.2,j+d-.15,1.2,.05,.2,'#d8dde3');
+    s+=box(i+1.3,j+.65,.06,.3,.3,'#fff')+box(i+w-.16,j+.65,.06,.3,.3,'#fff');
+    s+=flat(i,j+.2,i+1.1,j+1.4,'#c9b48a');
+    [[.1,.3],[1,.3],[.1,1.3],[1,1.3]].forEach(([u,v])=>s+=ln([i+u,j+v,0],[i+u,j+v,.6],wd,4));
+    s+=pyr(i-.05,j+.15,1.2,1.3,.6,.7,'#6b4a2f');
+    const [bx,by]=P(i+.55,j+.8);s+=`<ellipse cx="${f(bx)}" cy="${f(by)}" rx="10" ry="5" fill="#555"/><path class="tw" d="M${f(bx-6)} ${f(by)} Q${f(bx-4)} ${f(by-14)} ${f(bx)} ${f(by-20)} Q${f(bx+4)} ${f(by-12)} ${f(bx+6)} ${f(by)}Z" fill="#ff8c1a"/><path d="M${f(bx-3)} ${f(by)} Q${f(bx)} ${f(by-10)} ${f(bx+3)} ${f(by)}Z" fill="#ffd23f"/>`;
+    top=P(i+w/2,j+d/2,2);
+  }else if(g.kind==='meadowlake'){w=4.4;d=1.8;h=.6;
+    // Engsøen (Målundegård Engsø) med siv og et fugleskjul på pæle.
+    const el=(m,c)=>[[i+m+c,j+m],[i+w-m-c,j+m],[i+w-m,j+m+c],[i+w-m,j+d-m-c],[i+w-m-c,j+d-m],[i+m+c,j+d-m],[i+m,j+d-m-c],[i+m,j+m+c]].map(p=>[...p,0]);
+    s=pg(el(-.15,.4),'#a7d38a')+pg(el(0,.35),'#4fbfe9')+pg(el(.35,.3),'#74d0f1');
+    for(let k=0;k<9;k++){const [x,y]=P(i+.25+k*.5,j+(k%2?.15:d-.15));s+=`<line x1="${f(x)}" y1="${f(y)}" x2="${f(x+2)}" y2="${f(y-16)}" stroke="#5a8a3a" stroke-width="3"/><ellipse cx="${f(x+2)}" cy="${f(y-16)}" rx="2.5" ry="5" fill="#7a5230"/>`}
+    [[.3,.3],[.9,.3],[.3,.8],[.9,.8]].forEach(([u,v])=>s+=ln([i+3.2+u,j+v,0],[i+3.2+u,j+v,.4],'#6b4a2f',3));
+    s+=box(i+3.4,j+.2,.9,.8,.55,'#8a6240',.4)+gable(i+3.4,j+.2,.9,.8,.95,.3,'#4a4f5a','#8a6240')+wL(i+3.4,j+.2,.8,.2,.65,.5,.12,'#2b2d33');
+    [[1.3,.7],[2.1,1.1]].forEach(([u,v])=>{const [x,y]=P(i+u,j+v);s+=`<ellipse cx="${f(x)}" cy="${f(y-4)}" rx="9" ry="5" fill="#fff"/><circle cx="${f(x+8)}" cy="${f(y-10)}" r="4" fill="#fff"/><polygon points="${f(x+11)},${f(y-11)} ${f(x+16)},${f(y-10)} ${f(x+11)},${f(y-8)}" fill="#ffb703"/>`});
+    top=P(i+w/2,j+d/2,1.6);
   }else if(g.kind==='pit'){w=2.6;d=2.4;h=1;
     s=flat(i,j,i+w,j+d,'#dcc9a0')+flat(i+.3,j+.3,i+w-.3,j+d-.3,'#c6ae80')+flat(i+.65,j+.65,i+w-.65,j+d-.65,'#b0986a')+
       pyr(i+.25,j+.15,.9,.9,0,.6,'#cdbb98')+pyr(i+1.55,j+.3,.8,.8,0,.5,'#b9a37c')+
@@ -344,22 +400,33 @@ function scene(){
   for(let k=0;k<46;k++){const x=R()*2600-1200,y=R()*1600-500;bg+=`<path d="M${f(x)} ${f(y)} q10 -8 20 0 q10 8 20 0" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none"/>`}
   const cloud=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})" fill="#fff"><circle r="30"/><circle cx="34" cy="8" r="24"/><circle cx="-32" cy="10" r="22"/><rect x="-54" y="8" width="112" height="24" rx="12"/></g>`;
   bg+=`<g class="drift">${cloud(-260,-120,1)}${cloud(420,-150,.8)}</g>`;
-  let isl=pg([[NI,JA,0],[NI,NJ,0],[NI,NJ,-.6],[NI,JA,-.6]],'#9b6b43')+pg([[0,NJ,0],[NI,NJ,0],[NI,NJ,-.6],[0,NJ,-.6]],'#b8824f')+flat(0,JA,NI,NJ,grass);
-  for(let a=0;a<NI;a++)for(let b=JA;b<NJ;b++)if((a+b+4)%2)isl+=flat(a,b,a+1,b+1,shade(grass,-.05));
+  let isl=pg([[NI,JA,0],[NI,NJ,0],[NI,NJ,-.6],[NI,JA,-.6]],'#9b6b43')+pg([[IA,NJ,0],[NI,NJ,0],[NI,NJ,-.6],[IA,NJ,-.6]],'#b8824f')+flat(IA,JA,NI,NJ,grass);
+  for(let a=IA;a<NI;a++)for(let b=JA;b<NJ;b++)if((a+b+20)%2)isl+=flat(a,b,a+1,b+1,shade(grass,-.05));
+  // skovbunden i nordvest og bækken
+  isl+=flat(IA,JA,-1.5,-3.6,'#6fb64f')+flat(IA,-3.6,-5.2,1.6,'#6fb64f');
+  isl+=`<polyline points="${BAEK.map(p=>P(...p).map(f).join(',')).join(' ')}" fill="none" stroke="#4fbfe9" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`;
   // marker uden for byen
-  const pi=[3.7,7.3,5.9,9.5],ln2='#d9f2c9';isl+=flat(...pi,'#79c95a')+flat(pi[0],8.36,pi[2],8.44,ln2)+flat(pi[0],pi[1],pi[2],pi[1]+.07,ln2)+flat(pi[0],pi[3]-.07,pi[2],pi[3],ln2)+flat(pi[0],pi[1],pi[0]+.07,pi[3],ln2)+flat(pi[2]-.07,pi[1],pi[2],pi[3],ln2);
-  LANES.forEach(r=>isl+=flat(...r,shade(road,-.06)));
+  const pi=[4.2,7.3,6.5,9.5],ln2='#d9f2c9';isl+=flat(...pi,'#79c95a')+flat(pi[0],8.36,pi[2],8.44,ln2)+flat(pi[0],pi[1],pi[2],pi[1]+.07,ln2)+flat(pi[0],pi[3]-.07,pi[2],pi[3],ln2)+flat(pi[0],pi[1],pi[0]+.07,pi[3],ln2)+flat(pi[2]-.07,pi[1],pi[2],pi[3],ln2);
+  LANES.forEach(r=>isl+=flat(...r,shade(road,-.06)));isl+=pg(LANE_SKRAA,shade(road,-.06));
   ROADS.forEach(r=>isl+=flat(...r,road));
-  for(let k=.3;k<NI;k+=1.5)isl+=flat(k,12.15,k+.7,12.25,'#fff');
+  for(let k=IA+.3;k<NI;k+=1.5)isl+=flat(k,12.15,k+.7,12.25,'#fff');
   for(let k=JA+.3;k<11.2;k+=1.5)isl+=flat(10.65,k,10.75,k+.7,'#fff');
   const obj=PLACES.map(building);
   const hc=['#6ec1e4','#ff8fab','#9d8df1','#ffd23f'];
-  const houses=[[12,-.4],[14.4,.4],[12.2,2.2],[15,2.6],[12.4,6.4],[14.8,6.6],[8.2,4.4],[8.6,7.8],[7.8,-1.7],[13.4,-1.8],
-    [.8,13.4],[4.4,13.6],[5.2,15],[8.2,13.6],[8.6,15],[1.6,15]].map(([i,j],k)=>[i,j,hc[k%4]]);
+  const houses=[[12,-.4],[14.4,.4],[12.2,2.2],[15,2.6],[12.4,6.4],[14.8,6.6],[5.8,1],[7.9,1.4],[7.8,-1.7],[13.4,-1.8],
+    [.8,13.4],[4.4,13.6],[5.2,15],[8.2,13.6],[8.6,15],[1.6,15],
+    [8.6,-4.6],[8.4,-7.4],[12.2,-6.2],[16.4,-2.6],[11.8,-3.4],[16.8,-5.6],[-6,13.4],[-3.4,13.6],[-5,15],[-1.6,15.2]].map(([i,j],k)=>[i,j,hc[k%4]]);
   houses.forEach(([i,j,c])=>obj.push({i,j,depth:i+j+1.1,svg:box(i,j,1.2,1,.9,c)+gable(i,j,1.2,1,.9,.6,'#7a4b2a',c)+wL(i,j,1,.35,.3,.4,.35,'#bfe9f7')}));
-  [[.3,-.2],[.3,-1.5],[3.7,-1.5],[9.2,-.4],[16.3,-.5],[16.2,4],[13.6,4.2],[16.3,6.6],[9.4,5.6],[6.8,8.6],[1.2,10.6],[6,13.4],[2.4,13.6],[9.4,14.4],[6.4,15.6],[16,15.8],[15.7,12.95],[11.8,8.6],[7.4,2.8],[17.3,2],[17.6,15.7],[16.6,-1.6]]
+  [[.3,-.2],[.3,-1.5],[9.2,-.4],[16.3,-.5],[16.2,4],[13.6,4.2],[16.3,6.6],[1.2,10.6],[-2,2],[-3.6,.4],[-1.2,-.8],[-6,9.6],[-3,10.4],[-7.2,11],
+    [-1.6,5],[-4.6,4.8],[3.4,-6.4],[6,-8.4],[1,-9],[8.8,-9.6],[17,-9.4],[16.8,-4.6],[2.6,-4.6],[6,13.4],[2.4,13.6],[9.4,14.4],[6.4,15.6],[16,15.8],[15.7,12.95],[11.8,8.6],[7.4,2.8],[17.3,2],[17.6,15.7],[16.6,-1.6]]
     .forEach(([i,j])=>obj.push({i,j,depth:i+j+.2,svg:tree(i,j)}));
-  [[.6,4.6],[1.6,5],[.8,5.5],[2.6,5.4]].forEach(([i,j])=>obj.push({i,j,depth:i+j+.2,svg:fir(i,j,1)}));
+  // skoven i nordvest: mange træer, ikke oven i bækken
+  let fr=11;const FR=()=>(fr=fr*16807%2147483647)/2147483647;
+  const iSkov=(i,j)=>(j<-3.8&&i<-1.8)||(i<-5.4&&j<1.4);
+  for(let n=0;n<260;n++){const i=IA+.3+FR()*(6.4),j=JA+.3+FR()*12;if(!iSkov(i,j))continue;
+    const bi=BAEK.reduce((b,p,k)=>k&&j>=BAEK[k-1][1]&&j<=p[1]?BAEK[k-1][0]+(p[0]-BAEK[k-1][0])*(j-BAEK[k-1][1])/(p[1]-BAEK[k-1][1]):b,null);
+    if(bi!==null&&Math.abs(i-bi)<.45)continue;
+    obj.push({i,j,depth:i+j+.2,svg:FR()<.6?fir(i,j,.8+FR()*.4):tree(i,j)});}
   obj.sort((a,b)=>a.depth-b.depth);
   const marks=obj.filter(o=>o.g&&GAMES[o.g.id]).map(o=>`<g transform="translate(${f(o.top[0])},${f(o.top[1]+30)})"><g class="mark"><circle r="20" fill="#ffd23f" stroke="#fff" stroke-width="5"/><polygon points="-6,-10 11,0 -6,10" fill="#fff"/></g></g>`).join('');
   // lag: vejene deler kortet, så køretøjer kan ligge korrekt bag/foran bygninger
@@ -368,9 +435,9 @@ function scene(){
 }
 
 /* ---------- Visning, panorering, tryk ---------- */
-const cbox=[-655,-310,1310,1260];let vb=[0,0,1,1];
+const cbox=[-932,-500,1864,1320];let vb=[0,0,1,1];
 function fit(){const a=innerWidth/innerHeight,[bx,by,bw,bh]=cbox;
-  let vw=Math.max(bh*a,bw*(a>=1.2?1:.6)),vh=vw/a;vb=[bx+(bw-vw)/2,by+(bh-vh)/2,vw,vh];setVB()}
+  let vw=Math.max(bh*a,bw*(a>=1.2?1:.45)),vh=vw/a;vb=[bx+(bw-vw)/2,by+(bh-vh)/2,vw,vh];setVB()}
 function setVB(){const [bx,by,bw,bh]=cbox;
   vb[0]=vb[2]>=bw?bx+(bw-vb[2])/2:Math.min(Math.max(vb[0],bx),bx+bw-vb[2]);
   vb[1]=vb[3]>=bh?by+(bh-vb[3])/2:Math.min(Math.max(vb[1],by),by+bh-vb[3]);
@@ -399,7 +466,7 @@ function veh(type,axis,dir,col){
 const VEH=[{t:'car',r:'ew',c:'#e63b2e',v:1.7,p:0},{t:'car',r:'ew',c:'#3d7fd9',v:1.4,p:.55},{t:'tractor',r:'ew',c:'#2e9e4f',v:.7,p:.3},
            {t:'car',r:'ns',c:'#ffb703',v:1.5,p:.2},{t:'tractor',r:'ns',c:'#d8473b',v:.6,p:.7}];
 const NSG='http://www.w3.org/2000/svg';
-VEH.forEach(o=>{const ew=o.r==='ew';o.a0=ew?.5:JA+.5;o.len=(ew?NI-.5:11.1)-o.a0;
+VEH.forEach(o=>{const ew=o.r==='ew';o.a0=ew?IA+.5:JA+.5;o.len=(ew?NI-.5:11.1)-o.a0;
   o.el=[1,-1].map(d=>{const g=document.createElementNS(NSG,'g');g.innerHTML=veh(o.t,ew?'i':'j',d,o.c);svg.querySelector(ew?'#vEW':'#vNS').appendChild(g);return g})});
 function drive(ms){const t=ms/1000;
   VEH.forEach(o=>{const s=(o.p*2*o.len+o.v*t)%(2*o.len),fw=s<o.len,a=fw?o.a0+s:o.a0+2*o.len-s;
