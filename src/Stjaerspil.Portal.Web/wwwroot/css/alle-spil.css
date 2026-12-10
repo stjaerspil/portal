@@ -1,0 +1,98 @@
+/* "Alle spil": et kort pr. spil med billede (karrusel), titel og kort beskrivelse. */
+.alle-spil .page::before { display: none; }
+
+.spilkort-liste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 72rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: 1.5rem;
+    text-align: left;
+}
+
+.spilkort {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #fff;
+    border-radius: 1.75rem;
+    box-shadow: 0 6px 0 rgba(29, 78, 137, .22), 0 12px 24px rgba(29, 53, 87, .12);
+}
+.spilkort-ny { outline: 5px solid #ffb703; }
+
+/* Billederne ligger på række og skubbes med fingeren. */
+.spilkort-billeder {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    aspect-ratio: 4 / 3;
+    background: #dff3fa;
+}
+.spilkort-billeder::-webkit-scrollbar { display: none; }
+.spilkort-billeder img {
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    scroll-snap-align: start;
+    display: block;
+}
+
+.spilkort-prikker {
+    display: flex;
+    padding-top: .25rem;
+    justify-content: center;
+    gap: .25rem;
+}
+.spilkort-prik {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+}
+.spilkort-prik::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #d5dde8;
+}
+.spilkort-prik.aktiv::before { background: var(--accent); }
+
+.spilkort-tekst {
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    flex: 1;
+    padding: .75rem 1.25rem 1.25rem;
+}
+.spilkort-titel {
+    margin: 0;
+    font-family: var(--rounded);
+    font-size: 1.6rem;
+    font-weight: 800;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+.spilkort-nyhed {
+    padding: .15rem .7rem;
+    border-radius: 999px;
+    background: #ffb703;
+    color: var(--ink);
+    font-size: 1rem;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+}
+.spilkort-beskrivelse { margin: 0; font-size: 1.05rem; line-height: 1.45; flex: 1; }
+.spilkort-spil { align-self: flex-start; min-width: 0; margin-top: .25rem; }
