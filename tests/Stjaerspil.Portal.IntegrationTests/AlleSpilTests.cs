@@ -1,0 +1,50 @@
+using System.Net;
+using Microsoft.AspNetCore.Hosting;
+
+namespace Stjaerspil.Portal.IntegrationTests;
+
+public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
+{
+    private CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task Menu_on_the_front_page_links_to_all_games()
+    {
+        var html = await factory.CreateClient().GetStringAsync("/", Ct);
+
+        Assert.Contains("href=\"/alle-spil\"", html);
+    }
+
+    [Fact]
+    public async Task All_games_shows_a_card_per_game_on_the_map_with_the_news_first()
+    {
+        var app = factory.WithWebHostBuilder(b =>
+        {
+            b.UseSetting("FrontPage:Games:0:Place", "kirken");
+            b.UseSetting("FrontPage:Games:0:Name", "Klokkeringeren");
+            b.UseSetting("FrontPage:Games:0:Url", "/spil/kirken/");
+            b.UseSetting("FrontPage:Games:1:Place", "bondegaarden");
+            b.UseSetting("FrontPage:Games:1:Name", "Gård");
+            b.UseSetting("FrontPage:Games:1:Url", "/spil/gaard/");
+        });
+        var client = app.CreateClient();
+
+        var html = await client.GetStringAsync("/alle-spil", Ct);
+
+        Assert.Contains("Alle spil</h1>", html);
+        Assert.True(html.IndexOf("Bondegården", StringComparison.Ordinal) < html.IndexOf("Klokkeringeren", StringComparison.Ordinal));
+        Assert.Contains("data-testid=\"nyhed\"", html);
+        Assert.Contains("href=\"/spil/gaard/\"", html);
+        Assert.Contains("src=\"/img/spil/gaard-1.jpg\"", html);
+        Assert.Contains("/js/alle-spil.", html);
+        Assert.DoesNotContain("Age of Stjær", html); // ikke på kortet her
+        // Menuen peger ikke på siden, man står på.
+        Assert.DoesNotContain("href=\"/alle-spil\"", html);
+        Assert.DoesNotContain("<script>", html);
+        Assert.DoesNotContain(" style=\"", html);
+
+        var image = await client.GetAsync("/img/spil/gaard-1.jpg", Ct);
+        Assert.Equal(HttpStatusCode.OK, image.StatusCode);
+        Assert.Equal("image/jpeg", image.Content.Headers.ContentType?.MediaType);
+    }
+}

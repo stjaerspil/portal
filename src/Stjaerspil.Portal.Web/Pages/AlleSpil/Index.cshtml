@@ -1,0 +1,55 @@
+@page "/alle-spil"
+@model Stjaerspil.Portal.Web.Pages.AlleSpil.IndexModel
+@{
+    ViewData["Title"] = "Alle spil";
+    ViewData["BodyClass"] = "side alle-spil";
+}
+<h1 class="title title-small">Alle spil</h1>
+
+<ul class="spilkort-liste" data-testid="alle-spil">
+    @foreach (var game in Model.Games)
+    {
+        <li class="spilkort@(game.IsNew ? " spilkort-ny" : "")" data-testid="spilkort" data-url="@game.Url">
+            @if (game.Images.Count > 0)
+            {
+                @* Billederne kan skubbes til siden med fingeren (scroll-snap); prikkerne styres af alle-spil.js. *@
+                <a class="spilkort-billeder" href="@game.Url" tabindex="-1" aria-hidden="true" data-karrusel>
+                    @for (var i = 0; i < game.Images.Count; i++)
+                    {
+                        <img src="@game.Images[i]" alt="" width="800" height="600" loading="@(i == 0 ? "eager" : "lazy")" decoding="async" />
+                    }
+                </a>
+                @if (game.Images.Count > 1)
+                {
+                    <div class="spilkort-prikker" aria-hidden="true" data-prikker>
+                        @for (var i = 0; i < game.Images.Count; i++)
+                        {
+                            <button type="button" class="spilkort-prik@(i == 0 ? " aktiv" : "")" tabindex="-1" data-prik="@i"></button>
+                        }
+                    </div>
+                }
+            }
+            <div class="spilkort-tekst">
+                <h2 class="spilkort-titel">
+                    @if (game.IsNew)
+                    {
+                        <span class="spilkort-nyhed" data-testid="nyhed">Nyhed</span>
+                    }
+                    @game.Title
+                </h2>
+                @if (game.Description.Length > 0)
+                {
+                    <p class="spilkort-beskrivelse">@game.Description</p>
+                }
+                <a class="button spilkort-spil" href="@game.Url" aria-label="Spil @game.Title">▶ Spil</a>
+            </div>
+        </li>
+    }
+</ul>
+
+@section Head {
+    <link rel="stylesheet" href="~/css/alle-spil.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/alle-spil.js" asp-append-version="true" defer></script>
+}

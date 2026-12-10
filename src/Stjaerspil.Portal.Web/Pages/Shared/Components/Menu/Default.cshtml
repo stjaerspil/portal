@@ -20,6 +20,10 @@
                     <span class="who-name">@profile.FirstName</span>
                 </div>
             }
+            @if (!Model.IsHere("/alle-spil"))
+            {
+                <a class="menu-punkt" href="/alle-spil" data-testid="alle-spil-link"><span class="menu-ikon" aria-hidden="true">🎮</span> Alle spil</a>
+            }
             @if (!Model.IsHere("/profil/vaelg"))
             {
                 <a class="menu-punkt" href="/profil/vaelg"><span class="menu-ikon" aria-hidden="true">🔄</span> Skift spiller</a>
@@ -39,6 +43,10 @@
         }
         else
         {
+            @if (!Model.IsHere("/alle-spil"))
+            {
+                <a class="menu-punkt" href="/alle-spil" data-testid="alle-spil-link"><span class="menu-ikon" aria-hidden="true">🎮</span> Alle spil</a>
+            }
             @if (!Model.IsHere("/log-ind"))
             {
                 <a class="menu-punkt" href="/log-ind"><span class="menu-ikon" aria-hidden="true">🔑</span> Log ind</a>
