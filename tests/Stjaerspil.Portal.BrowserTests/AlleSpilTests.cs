@@ -31,7 +31,9 @@ public class AlleSpilTests(AlleSpilFixture fx) : IClassFixture<AlleSpilFixture>
         await using var _ = context;
         var page = await context.NewPageAsync();
         var errors = new List<string>();
-        page.Console += (_, m) => { if (m.Type == "error") errors.Add(m.Text); };
+        // ERR_NETWORK_CHANGED kommer fra CI-maskinen, når Docker ændrer netværket under testen (en anden testpakke starter
+        // PostgreSQL samtidig). Det er ikke en fejl i siden; alle svar med fejlkode fanges stadig af Response nedenfor.
+        page.Console += (_, m) => { if (m.Type == "error" && !m.Text.Contains("ERR_NETWORK_CHANGED")) errors.Add(m.Text); };
         page.PageError += (_, e) => errors.Add(e);
         page.Response += (_, r) => { if (r.Status >= 400 && !r.Url.Contains("/spil/")) errors.Add($"{r.Status} {r.Url}"); };
 
