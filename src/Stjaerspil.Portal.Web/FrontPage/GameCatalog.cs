@@ -69,6 +69,10 @@ public static class GameCatalog
             new("boernemarch.mp3", "Children's March Theme", "cleytonkauffman", "CC0", "https://opengameart.org/content/childrens-march-theme"),
             new("fanfare.mp3", "Fanfare ved nyt niveau (banjo og fele)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
             new("lirekasse.mp3", "Lirekassemandens cirkuspolka", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("dyrskue.mp3", "Dyrskuet (lille hornorkester)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("damper.mp3", "Skovlhjulsdamperen sejler (tuba og kalliope)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("floejt.mp3", "Damperens fløjt", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("fundet.mp3", "Et sjældent dyr i albummet (spilledåse)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
         ],
         ["aos"] =
         [

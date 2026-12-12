@@ -2,13 +2,14 @@
 
 Bondegården er et roligt og hyggeligt gårdspil, hvor barnet sår og høster, passer dyr, laver varer og leverer ordrer.
 Gården vokser langsomt fra tre marker og lidt hvede til en stor gård med køer, får, grise, ænder, heste, maskiner,
-en vejbod og en landevejskro. Alt foregår med fingeren, og der er ingen tekst i spillet: kun billeder, tal og tale.
+en vejbod og en landevejskro. Senere kommer ridebane, dyrskue, sjældne dyr, en havn med skovlhjulsdamper, og
+stuehuset kan bygges om fra skur til slot. Alt foregår med fingeren, og der er ingen tekst i spillet: kun billeder, tal og tale.
 
 Spillet er inspireret af gårdspil som Hay Day, men uden alt det, der skal få børn til at bruge penge:
 
 - **Ingen diamanter**, ingen premium-valuta, ingen reklamer, ingen køb og intet lykkehjul.
 - **Tid kan ikke købes.** Afgrøder og varer tager den tid, de tager, og gården gror videre, mens spillet er lukket.
-- **Mønter tjenes kun i spillet**, ved at levere ordrer, sælge i vejboden og have gæster på kroen.
+- **Mønter tjenes kun i spillet**, ved at levere ordrer, sælge i vejboden, have gæster på kroen og fylde damperens store ordrer.
 - **Man kan ikke gå i stå.** Har man hverken afgrøden i laden eller på en mark, er den næste såning gratis.
 
 ## Sådan spilles det
@@ -79,6 +80,70 @@ Fra niveau 15 kan overskuddet bruges på pynt: blomsterbede, fugleskræmsler, b�
 en ønskebrønd og statuer. Pynten kan stilles frit og flyttes, og den ses af dem, der besøger gården. Hver slags kan
 købes igen og igen, og prisen stiger med en fjerdedel for hver, man har.
 
+### Byg-skuffen
+
+Når barnet vælger noget i byg-skuffen, siger stemmen navnet på det. Et tryk på hammeren bekræfter købet, og et tryk
+uden for skuffen fortryder, så man ikke kommer til at købe noget ved et uheld.
+
+### Hestegave og ridebane
+
+- I hestefolden kan barnet give hestene en **hestegave**: 3 gulerødder bliver til 40 mønter på 2 minutter.
+- Fra niveau 14 kan man bygge en **ridebane** inde i hestefolden (1000 mønter). En hest rider banen rundt i galop og
+  springer over 3 spring. En ren runde giver 3 stjerner. Vælter hesten en bom (sker ved ca. hvert 7. spring), giver
+  runden 1 stjerne. Bagefter hviler hesten i 5 minutter.
+
+### Stuehuset: fra skur til slot
+
+Fra niveau 15 får gården en fast byggegrund ved kroen med et stort bræddeskur. Skuret kan bygges om i 10 trin, og hvert
+trin står i stillads, mens der bygges. Det er et langt mål at spare op til: alle 10 trin koster 57.000 mønter i alt.
+
+| Trin | Stuehuset | Pris | Byggetid |
+|---|---|---|---|
+| 1 | Stort bræddeskur | 500 mønter | 2 min |
+| 2 | Lille stuehus med bindingsværk | 1.000 mønter | 4 min |
+| 3 | Rødt murstenshus med hæk og flagstang | 1.500 mønter | 6 min |
+| 4 | Murstensgård med længer og hvid lade | 2.500 mønter | 8 min |
+| 5 | Hvid herregård i to etager | 3.500 mønter | 10 min |
+| 6 | Herregård med tårn og pyntehave | 5.000 mønter | 12 min |
+| 7 | Lille slot med springvand | 7.000 mønter | 14 min |
+| 8 | Stort slot med fire tårne | 9.000 mønter | 16 min |
+| 9 | Slot med voldgrav, vindebro og svaner | 12.000 mønter | 18 min |
+| 10 | Slot med guldtage, rød løber og helikopter | 15.000 mønter | 20 min |
+
+### Dyrskue og høstmarked
+
+Fra niveau 16 kan man bygge et dyrskuetelt (500 mønter). Hvert skue har tre klasser: en afgrøde fra markerne, en vare
+fra dyrene og en vare fra køkkenet. Barnet afleverer varer til en klasse med et tryk og får bronze-, sølv- og guldbånd,
+efterhånden som der kommer nok. Første aflevering i en klasse koster en lille tilmelding (5 mønter pr. niveau). Tre
+guldbånd giver en pokal til pokalhylden og stjerner, og et nyt skue begynder, der kræver 10 % mere. Der er intet loft.
+
+### Havnen og skovlhjulsdamperen
+
+Fra niveau 18 kan man bygge en havn (1500 mønter) på et nyt stykke land mod vest med en flod. En skovlhjulsdamper
+sejler op ad floden med sin egen musik, fløjter og ryger, når man trykker på den, og lægger til ved kajen med en
+**stor ordre fra byen**: 6 kasser med varer (150 varer i alt på niveau 18, 10 mere pr. niveau, højst 300). Når alle
+kasser er fyldt, sejler damperen af sted, og barnet får mønter (halvanden gang varernes værdi), stjerner nok til et
+helt niveau og en ny samleting til kajen: anker, papegøje, skibsklokke, fyrtårn, skattekiste, kompas, flaskepost og
+galionsfigur. Damperen kommer igen efter 15 minutter.
+
+### Sjældne dyr og albummet
+
+Fra niveau 15 kommer sjældne dyr på besøg, mens spillet er åbent: det første efter 45 sekunder og derefter hvert 5.
+minut. Hvert dyr lokkes af en bestemt slags pynt og bliver stående ved den i et minut. Trykker barnet på dyret, kommer
+det i albummet og giver mønter første gang (25 mønter de næste gange). Albummet viser grå skygger af de dyr, man
+mangler, og den pynt, der lokker dem. Et dyr i albummet kan købes, så det bor på gården og går frit rundt.
+
+| Dyr | Lokkes af | Gave første gang | Pris for at bo på gården |
+|---|---|---|---|
+| Pindsvin | Blomsterbed | 100 mønter | 1000 mønter |
+| Ræv | Fugleskræmsel | 100 mønter | 1500 mønter |
+| Egern | Bænk | 150 mønter | 1500 mønter |
+| Stork | Fuglebad | 200 mønter | 2000 mønter |
+| Rådyr | Høstak | 250 mønter | 2500 mønter |
+| Påfugl | Ønskebrønd | 400 mønter | 3000 mønter |
+| Lama | Kostatue | 500 mønter | 4000 mønter |
+| Struds | Hestestatue | 800 mønter | 5000 mønter |
+
 ### Gemt i portalen
 
 Gården gemmes på iPad'en og i portalen under barnets profil, så den følger med til en anden iPad eller computer.
@@ -104,11 +169,11 @@ Antallet af stjerner til næste niveau er 5 gange niveauet.
 | 11 | 55 | 8 | Kartofler, Grisesti, 1 mark mere |
 | 12 | 60 | 8 | Andedam, Landevejskro |
 | 13 | 65 | 9 | Hestefold, 1 mark mere |
-| 14 | 70 | 9 | - |
-| 15 | 75 | 9 | Blomsterbed, Fugleskræmsel, pynte-butikken åbner |
-| 16 | 80 | 9 | Bænk |
+| 14 | 70 | 9 | Ridebane |
+| 15 | 75 | 9 | Stuehus (skur til slot), Blomsterbed, Fugleskræmsel, pynte-butikken åbner, sjældne dyr på besøg |
+| 16 | 80 | 9 | Dyrskuetelt, Bænk |
 | 17 | 85 | 9 | Flagstang, Fuglebad |
-| 18 | 90 | 9 | Høstak |
+| 18 | 90 | 9 | Havn med skovlhjulsdamper, Høstak |
 | 19 | 95 | 9 | Ønskebrønd, Kostatue |
 | 20 | 100 | 9 | - |
 | 21 | 105 | 9 | Hestestatue |
@@ -144,16 +209,20 @@ Antallet af stjerner til næste niveau er 5 gange niveauet.
 | Grisesti | 11 | 500 mønter | Bacon |
 | Andedam | 12 | 600 mønter | Andeæg (giver æg) |
 | Landevejskro | 12 | 700 mønter | Morgenmad |
-| Hestefold | 13 | 800 mønter | Heste at kigge på (nyt land mod øst) |
+| Hestefold | 13 | 800 mønter | Hestegave |
+| Ridebane | 14 | 1000 mønter | Ridetur |
+| Stuehus (skur til slot) | 15 | 500 mønter | Bygges om i 10 trin til et slot |
+| Dyrskuetelt | 16 | 500 mønter | Dyrskue med bånd og pokaler |
+| Havn med skovlhjulsdamper | 18 | 1500 mønter | Store ordrer fra byen |
 
 ### Varer
 
 | Vare | Niveau | Laves af | Giver | Tid | Værdi pr. stk. |
 |---|---|---|---|---|---|
-| Hønsefoder | 2 | 2 hvede | 2 | 20 s | foder til hønsene og ænderne |
+| Hønsefoder | 2 | 2 hvede | 2 | 20 s | foder til dyrene |
 | Æg | 2 | 2 hønsefoder | 2 | 1 min | 7 mønter |
 | Brød | 4 | 3 hvede | 1 | 1 min 30 s | 16 mønter |
-| Kofoder | 5 | 2 majs | 2 | 30 s | foder til køerne |
+| Kofoder | 5 | 2 majs | 2 | 30 s | foder til dyrene |
 | Mælk | 5 | 2 kofoder | 2 | 2 min | 14 mønter |
 | Smør | 7 | 2 mælk | 1 | 3 min | 34 mønter |
 | Ost | 7 | 3 mælk | 1 | 5 min | 50 mønter |
@@ -165,6 +234,7 @@ Antallet af stjerner til næste niveau er 5 gange niveauet.
 | Bacon | 11 | 2 sukkerroer | 2 | 4 min | 36 mønter |
 | Andeæg (giver æg) | 12 | 2 hønsefoder | 3 | 1 min 30 s | 7 mønter |
 | Morgenmad | 12 | 2 æg, 1 bacon, 1 brød | 2 | 2 min | spises på kroen |
+| Hestegave (hestene) | 13 | 3 gulerødder | 40 mønter | 2 min | lægges direkte i pungen |
 
 ### Pynt
 
