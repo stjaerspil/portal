@@ -86,7 +86,7 @@ public class AlleSpilTests(AlleSpilFixture fx) : IClassFixture<AlleSpilFixture>
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Bondegården", Level = 1 })).ToBeVisibleAsync();
         Assert.True(await page.Locator(".spilside-billede").EvaluateAsync<bool>("i => i.complete && i.naturalWidth > 0"));
         Assert.True(await page.Locator(".spilside-tekst table").CountAsync() >= 4);
-        await Assertions.Expect(page.GetByTestId("musik").Locator("audio")).ToHaveCountAsync(5);
+        await Assertions.Expect(page.GetByTestId("musik").Locator("audio")).ToHaveCountAsync(9);
         // Siden ruller aldrig til siden, heller ikke med brede tabeller på telefon.
         Assert.True(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= innerWidth"));
         await Screenshot(page, device, "spilside-gaard");
