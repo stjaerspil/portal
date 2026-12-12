@@ -1,0 +1,45 @@
+@page "/alle-spil/{navn}"
+@model Stjaerspil.Portal.Web.Pages.AlleSpil.SpilModel
+@{
+    ViewData["Title"] = Model.Game.Title;
+    ViewData["BodyClass"] = "side spilside";
+    ViewData["Tilbage"] = "/alle-spil";
+    ViewData["TilbageTekst"] = "Til alle spil";
+}
+<article class="spilside-indhold" data-testid="spilside" data-spil="@Model.Game.Slug">
+    <h1 class="title title-small">@Model.Game.Title</h1>
+    @if (Model.Game.Images.Count > 0)
+    {
+        <img class="spilside-billede" src="@Model.Game.Images[0]" alt="" width="800" height="600" />
+    }
+    <p class="spilside-spil"><a class="button" href="@Model.Game.Url" aria-label="Spil @Model.Game.Title">▶ Spil</a></p>
+    <div class="prose spilside-tekst">
+        @Html.Raw(Model.Html)
+        @if (Model.Music.Count > 0)
+        {
+            <h2 id="musik">Musik</h2>
+            <p>Spillet spiller disse stykker. Tryk på afspil for at lytte. Musikken kan slås fra i spillet.</p>
+            <ul class="musik-liste" data-testid="musik">
+                @foreach (var track in Model.Music)
+                {
+                    <li class="musik-stykke">
+                        <strong>@track.Title</strong>
+                        <span class="small">
+                            @track.By · @track.License
+                            @if (track.Source is { } source)
+                            {
+                                <text> · </text><a href="@source" rel="noopener">kilde</a>
+                            }
+                        </span>
+                        <audio controls preload="none" src="/musik/@Model.Game.Slug/@track.File"></audio>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+    <p class="spilside-spil"><a class="button" href="@Model.Game.Url" aria-label="Spil @Model.Game.Title">▶ Spil</a></p>
+</article>
+
+@section Head {
+    <link rel="stylesheet" href="~/css/alle-spil.css" asp-append-version="true" />
+}

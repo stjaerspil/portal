@@ -96,3 +96,33 @@
 }
 .spilkort-beskrivelse { margin: 0; font-size: 1.05rem; line-height: 1.45; flex: 1; }
 .spilkort-spil { align-self: flex-start; min-width: 0; margin-top: .25rem; }
+.spilkort-titel-link { color: inherit; text-decoration: none; }
+.spilkort-knapper { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .25rem; }
+.spilkort-knapper .spilkort-spil { margin-top: 0; }
+.spilkort-mere { min-width: 0; }
+
+/* Siden om ét spil */
+.spilside-indhold { width: 100%; max-width: 52rem; display: flex; flex-direction: column; align-items: center; gap: 1.25rem; }
+.spilside .page::before { display: none; }
+.spilside-billede {
+    width: 100%;
+    height: auto;
+    border-radius: 1.75rem;
+    box-shadow: 0 6px 0 rgba(29, 78, 137, .22), 0 12px 24px rgba(29, 53, 87, .12);
+    display: block;
+}
+.spilside-spil { margin: 0; }
+.spilside-tekst { max-width: none; }
+.spilside-tekst h2 { margin: 1.75rem 0 .5rem; font-family: var(--rounded); font-size: 1.6rem; }
+.spilside-tekst h3 { margin: 1.25rem 0 .4rem; font-size: 1.2rem; }
+.spilside-tekst ul { padding-left: 1.3rem; }
+.spilside-tekst li { margin: .2rem 0; }
+.spilside-tekst a { color: var(--outline); font-weight: 700; }
+/* Tabeller ruller for sig selv på en smal skærm, så siden aldrig ruller til siden. */
+.spilside-tekst table { display: block; overflow-x: auto; border-collapse: collapse; margin: .5rem 0 1rem; font-size: 1rem; max-width: 100%; }
+.spilside-tekst th, .spilside-tekst td { padding: .4rem .6rem; border-bottom: 1px solid #e5dcc3; text-align: left; vertical-align: top; }
+.spilside-tekst th { background: #f6f1e2; white-space: nowrap; }
+.spilside-tekst tbody tr:nth-child(even) td { background: #fbf9f2; }
+.musik-liste { list-style: none; padding: 0 !important; margin: 0; display: grid; gap: 1rem; }
+.musik-stykke { display: grid; gap: .3rem; }
+.musik-stykke audio { width: 100%; max-width: 30rem; }

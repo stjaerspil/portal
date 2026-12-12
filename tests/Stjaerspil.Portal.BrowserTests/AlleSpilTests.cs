@@ -67,6 +67,34 @@ public class AlleSpilTests(AlleSpilFixture fx) : IClassFixture<AlleSpilFixture>
         Assert.Empty(errors);
     }
 
+    [Theory]
+    [MemberData(nameof(Devices))]
+    public async Task Read_more_opens_the_game_page_with_tables_and_music(string device)
+    {
+        var context = await fx.Browser.NewContextAsync(new BrowserNewContextOptions(fx.Playwright.Devices[device]) { ReducedMotion = ReducedMotion.Reduce });
+        await using var _ = context;
+        var page = await context.NewPageAsync();
+        var errors = new List<string>();
+        page.Console += (_, m) => { if (m.Type == "error" && !m.Text.Contains("ERR_NETWORK_CHANGED")) errors.Add(m.Text); };
+        page.PageError += (_, e) => errors.Add(e);
+        page.Response += (_, r) => { if (r.Status >= 400 && !r.Url.Contains("/spil/")) errors.Add($"{r.Status} {r.Url}"); };
+
+        await page.GotoAsync(fx.BaseUrl + "/alle-spil");
+        await page.GetByTestId("spilkort").Nth(0).GetByTestId("laes-mere").TapAsync();
+        await page.WaitForURLAsync("**/alle-spil/gaard");
+
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Bondegården", Level = 1 })).ToBeVisibleAsync();
+        Assert.True(await page.Locator(".spilside-billede").EvaluateAsync<bool>("i => i.complete && i.naturalWidth > 0"));
+        Assert.True(await page.Locator(".spilside-tekst table").CountAsync() >= 4);
+        await Assertions.Expect(page.GetByTestId("musik").Locator("audio")).ToHaveCountAsync(5);
+        // Siden ruller aldrig til siden, heller ikke med brede tabeller på telefon.
+        Assert.True(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= innerWidth"));
+        await Screenshot(page, device, "spilside-gaard");
+        // Tilbage-pilen går til alle spil.
+        await Assertions.Expect(page.GetByTestId("tilbage")).ToHaveAttributeAsync("href", "/alle-spil");
+        Assert.Empty(errors);
+    }
+
     private static async Task Screenshot(IPage page, string device, string name)
     {
         var dir = Environment.GetEnvironmentVariable("SCREENSHOT_DIR");

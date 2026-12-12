@@ -54,3 +54,29 @@ public class GameCatalogTests
         return dir?.FullName ?? throw new InvalidOperationException("Fandt ikke repoets rod");
     }
 }
+
+public class GamePageTests
+{
+    [Fact]
+    public void Every_game_in_the_catalog_has_a_page() =>
+        Assert.All(GameCatalog.All, g => Assert.True(Stjaerspil.Portal.Web.Pages.AlleSpil.SpilModel.HasPage(g.Slug), $"Siden mangler: {g.Slug}"));
+
+    [Fact]
+    public void Music_files_exist_and_belong_to_a_game()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Stjaerspil.Portal.slnx"))) dir = dir.Parent;
+        var musik = Path.Combine(dir!.FullName, "src", "Stjaerspil.Portal.Web", "wwwroot", "musik");
+        foreach (var (slug, tracks) in GameCatalog.Music)
+        {
+            Assert.Contains(GameCatalog.All, g => g.Slug == slug);
+            foreach (var t in tracks) Assert.True(File.Exists(Path.Combine(musik, slug, t.File)), $"Musikken mangler: {slug}/{t.File}");
+        }
+    }
+
+    [Theory]
+    [InlineData("/spil/gaard/", "gaard")]
+    [InlineData("/spil/tog", "tog")]
+    public void Slug_is_the_last_part_of_the_url(string url, string slug) =>
+        Assert.Equal(slug, new GameInfo(url, "x", "y", []).Slug);
+}
