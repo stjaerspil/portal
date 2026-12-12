@@ -47,4 +47,44 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
         Assert.Equal(HttpStatusCode.OK, image.StatusCode);
         Assert.Equal("image/jpeg", image.Content.Headers.ContentType?.MediaType);
     }
+
+    [Fact]
+    public async Task Each_game_has_a_page_with_title_image_details_and_music()
+    {
+        var app = factory.WithWebHostBuilder(b =>
+        {
+            b.UseSetting("FrontPage:Games:0:Place", "bondegaarden");
+            b.UseSetting("FrontPage:Games:0:Name", "Gård");
+            b.UseSetting("FrontPage:Games:0:Url", "/spil/gaard/");
+        });
+        var client = app.CreateClient();
+
+        var oversigt = await client.GetStringAsync("/alle-spil", Ct);
+        Assert.Contains("href=\"/alle-spil/gaard\"", oversigt);
+
+        var html = await client.GetStringAsync("/alle-spil/gaard", Ct);
+        Assert.Contains("Bondegården</h1>", html);
+        Assert.Contains("src=\"/img/spil/gaard-1.jpg\"", html);
+        Assert.Contains("<table>", html);
+        Assert.Contains("Lirekassemanden", html);
+        Assert.Contains("<audio controls preload=\"none\" src=\"/musik/gaard/gaarden.mp3\"", html);
+        Assert.Contains("href=\"/spil/gaard/\"", html);
+        Assert.DoesNotContain("<script>", html);
+        Assert.DoesNotContain(" style=\"", html);
+
+        var mp3 = await client.GetAsync("/musik/gaard/gaarden.mp3", HttpCompletionOption.ResponseHeadersRead, Ct);
+        Assert.Equal(HttpStatusCode.OK, mp3.StatusCode);
+        Assert.Equal("audio/mpeg", mp3.Content.Headers.ContentType?.MediaType);
+    }
+
+    [Theory]
+    [InlineData("/alle-spil/aos")]          // ikke på kortet her
+    [InlineData("/alle-spil/findes-ikke")]
+    [InlineData("/alle-spil/..%2Fprivatliv")]
+    public async Task Games_not_on_the_map_have_no_page(string url)
+    {
+        var response = await factory.CreateClient().GetAsync(url, Ct);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }

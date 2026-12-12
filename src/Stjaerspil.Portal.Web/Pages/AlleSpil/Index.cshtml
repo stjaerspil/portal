@@ -35,13 +35,26 @@
                     {
                         <span class="spilkort-nyhed" data-testid="nyhed">Nyhed</span>
                     }
-                    @game.Title
+                    @if (Stjaerspil.Portal.Web.Pages.AlleSpil.SpilModel.HasPage(game.Slug))
+                    {
+                        <a class="spilkort-titel-link" href="/alle-spil/@game.Slug">@game.Title</a>
+                    }
+                    else
+                    {
+                        @game.Title
+                    }
                 </h2>
                 @if (game.Description.Length > 0)
                 {
                     <p class="spilkort-beskrivelse">@game.Description</p>
                 }
-                <a class="button spilkort-spil" href="@game.Url" aria-label="Spil @game.Title">▶ Spil</a>
+                <div class="spilkort-knapper">
+                    <a class="button spilkort-spil" href="@game.Url" aria-label="Spil @game.Title">▶ Spil</a>
+                    @if (Stjaerspil.Portal.Web.Pages.AlleSpil.SpilModel.HasPage(game.Slug))
+                    {
+                        <a class="button button-quiet spilkort-mere" href="/alle-spil/@game.Slug" data-testid="laes-mere" aria-label="Læs mere om @game.Title">Læs mere</a>
+                    }
+                </div>
             </div>
         </li>
     }

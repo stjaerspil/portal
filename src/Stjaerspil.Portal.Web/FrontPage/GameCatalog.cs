@@ -4,7 +4,14 @@ namespace Stjaerspil.Portal.Web.FrontPage;
 /// <param name="Url">Samme sti som spillets FrontPage__Games__N__Url, fx "/spil/gaard/".</param>
 /// <param name="Images">Stier under wwwroot, fx "/img/spil/gaard-1.jpg". Flere billeder giver en karrusel.</param>
 /// <param name="IsNew">Vises øverst med mærket "Nyhed".</param>
-public sealed record GameInfo(string Url, string Title, string Description, IReadOnlyList<string> Images, bool IsNew = false);
+public sealed record GameInfo(string Url, string Title, string Description, IReadOnlyList<string> Images, bool IsNew = false)
+{
+    /// <summary>Spillets navn i adresser, fx "gaard" for "/spil/gaard/". Siden om spillet er /alle-spil/{Slug}.</summary>
+    public string Slug => Url.TrimEnd('/').Split('/')[^1].ToLowerInvariant();
+}
+
+/// <summary>Et stykke musik fra spillet, som kan afspilles på spillets side. Filen ligger i wwwroot/musik/{spil}/.</summary>
+public sealed record MusicTrack(string File, string Title, string By, string License, string? Source = null);
 
 /// <summary>
 /// Teksterne og billederne til "Alle spil". Kun spil, der også står i konfigurationen (er på kortet), vises,
@@ -51,6 +58,32 @@ public static class GameCatalog
             "Mal felterne, så billedet ligner det på den store skærm.",
             Billeder("bakkegaarden", 1)),
     ];
+
+    /// <summary>Musikken i hvert spil (nøgle: <see cref="GameInfo.Slug"/>), i den rækkefølge spillet spiller den.</summary>
+    public static readonly IReadOnlyDictionary<string, IReadOnlyList<MusicTrack>> Music = new Dictionary<string, IReadOnlyList<MusicTrack>>
+    {
+        ["gaard"] =
+        [
+            new("gaarden.mp3", "Gården (fele og guitar)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("byen.mp3", "Town Theme RPG", "cynicmusic", "CC0", "https://opengameart.org/content/town-theme-rpg"),
+            new("boernemarch.mp3", "Children's March Theme", "cleytonkauffman", "CC0", "https://opengameart.org/content/childrens-march-theme"),
+            new("fanfare.mp3", "Fanfare ved nyt niveau (banjo og fele)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("lirekasse.mp3", "Lirekassemandens cirkuspolka", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+        ],
+        ["aos"] =
+        [
+            new("den-smukke-skov.mp3", "Beautiful Forest [Orchestra]", "nene", "CC0", "https://opengameart.org/content/beautiful-forest-orchestra"),
+            new("riget.mp3", "Riget (harpe, lut, fløjte og horn)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("paa-opdagelse.mp3", "Medieval: Exploration", "RandomMind", "CC0", "https://opengameart.org/content/medieval-exploration"),
+            new("haeren.mp3", "Hæren (march med trommer og horn)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+        ],
+        ["tog"] =
+        [
+            new("boernemarch.mp3", "Children's March Theme", "cleytonkauffman", "CC0", "https://opengameart.org/content/childrens-march-theme"),
+            new("regnbuetog.mp3", "The Rainbow Train", "Spring Spring", "CC0", "https://opengameart.org/content/the-rainbow-train"),
+            new("byen.mp3", "Town Theme RPG", "cynicmusic", "CC0", "https://opengameart.org/content/town-theme-rpg"),
+        ],
+    };
 
     /// <summary>
     /// Spillene til oversigten: nyheder først, derefter katalogets rækkefølge, til sidst spil fra kortet uden linje i kataloget.
