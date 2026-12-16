@@ -17,7 +17,8 @@ medmindre det står under "Findes IKKE endnu".
 | Gem, hent, ret og slet baner (eller andet spillerskabt indhold) | Ja | `/api/v1/indhold` / `Stjaer.gem/hent/hentEn/ret/slet` |
 | Forhåndsbillede til en bane | Ja | `preview` som data-URL, hentes via `previewUrl` |
 | Godkendelseskø (admin godkender før andre ser det) | Ja | Automatisk. Spillet kan ikke omgå den |
-| Score, highscore, point, trofæer | **Nej** | Ikke implementeret. Se "Findes IKKE endnu" |
+| Rangliste: hver spillers bedste point i spillet (top 100) | Ja | `/api/v1/rangliste` / `Stjaer.sendPoint/hentRangliste` |
+| Point og trofæer på tværs af spil | **Nej** | Ikke implementeret. Se "Findes IKKE endnu" |
 | Privat gemt spiltilstand (savegame, fremskridt), som følger profilen til en anden enhed | Ja | `/api/v1/gemt` / `Stjaer.hentGemt/gemGemt/sletGemt/gemtListe` |
 | Offentligt "vindue" pr. profil (fx en gård, andre kan besøge), uden godkendelse | Ja | `/api/v1/vindue` / `Stjaer.gemVindue/hentVinduer/hentVindue/mitVindue/sletVindue` |
 | Hilsner mellem spillere (faste koder, ingen tekst) | Ja | `/api/v1/vindue/{id}/hilsen`, `/api/v1/hilsner` / `Stjaer.sendHilsen/hentHilsner` |
@@ -390,6 +391,31 @@ En vejbod kan derfor bygges sådan: ejeren lægger sine tilbud i vinduets `data`
 og ejerens spil flytter varen, når hilsenen hentes. Det kræver kun, at loftet hæves, ikke nye endpoints.
 Skal to besøgende ikke kunne tage samme vare, mangler portalen en "første vinder"-regel pr. kode; den er ikke bygget.
 
+## Rangliste: `/api/v1/rangliste`
+
+Hver profils bedste point i det kaldende spil (fx Hullet). Kun et tal pr. profil pr. spil: portalen gemmer kun den bedste
+runde, så en dårlig runde aldrig tager pladsen fra en god. Ingen fri tekst og ingen godkendelse.
+
+- Andre ser kun figuren, og navnet kun hvis admin tidligere har godkendt netop det navn på noget indhold (som vinduerne).
+- Har den voksne slået fra, at andre må se, hvad profilen laver (samme valg som vinduerne), står profilen kun på sin egen liste.
+- `points` er et helt tal fra 0 til 100.000.000. Ved lige mange point står den, der kom først, øverst.
+- Slettes sammen med profilen eller kontoen.
+
+```ts
+type Plads = { rank: number; mine: boolean; creator: { avatar: string; avatarEmoji: string; name: string | null };
+               points: number; achievedAt: string };
+```
+
+| Kald | Login | Svar |
+| --- | --- | --- |
+| `GET /api/v1/rangliste` | nej | 200 `{ items: Plads[], mine: Plads \| null }`: top 100, og ens egen plads (også uden for top 100) |
+| `POST /api/v1/rangliste` med `{ points }` | ja | 200 `{ best, newBest, rank }`: bedste point, om runden slog den, og pladsen nu |
+
+```js
+const { best, newBest, rank } = await Stjaer.sendPoint(1234);
+const { items, mine } = await Stjaer.hentRangliste();
+```
+
 ## Fejl og statuskoder
 
 Fejl fra API'et er JSON: `{ "fejl": "dansk tekst" }`. Teksten er skrevet til brugeren, men børnene kan ikke læse, så vis også et ikon.
@@ -441,7 +467,6 @@ try {
 
 Disse ting har portalen ingen endpoints til i dag. Kald dem ikke, og opfind ikke adresser til dem.
 
-- **Score, highscore og ranglister.** Ingen endpoints, ingen tabeller.
 - **Point og trofæer på tværs af spil.** Planlagt som en senere fælles funktion i portalen, men ikke designet eller bygget.
 - **Bedømmelse, likes eller antal spilninger** på baner. Ikke bygget.
 - **Paginering, søgning og sortering** i indholdslisten. Kun de 100 nyeste.
@@ -451,7 +476,7 @@ Disse ting har portalen ingen endpoints til i dag. Kald dem ikke, og opfind ikke
 Hvad spillet gør i stedet, indtil det findes:
 
 ```js
-// Egen score og fremskridt: gem i den private tilstand, når spilleren er logget ind, ellers lokalt pr. profil.
+// Fremskridt (fx pokaler): gem i den private tilstand, når spilleren er logget ind, ellers lokalt pr. profil.
 const noegle = `stjaer:borg:${mig.player?.id ?? "gaest"}:fremskridt`;   // altid præfikset stjaer:<spil>:
 localStorage.setItem(noegle, JSON.stringify({ bedsteScore: 1200, klaredeBaner: ["a", "b"] }));
 if (mig.player) await Stjaer.gemGemt("fremskridt", { bedsteScore: 1200, klaredeBaner: ["a", "b"] });

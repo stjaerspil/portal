@@ -20,6 +20,7 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
     public DbSet<SavedState> SavedStates => Set<SavedState>();
     public DbSet<Showcase> Showcases => Set<Showcase>();
     public DbSet<Greeting> Greetings => Set<Greeting>();
+    public DbSet<Score> Scores => Set<Score>();
 
     /// <summary>Nøgler til cookies mv., så login overlever en ny udrulning.</summary>
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();

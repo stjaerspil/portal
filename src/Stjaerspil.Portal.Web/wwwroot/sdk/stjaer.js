@@ -12,6 +12,8 @@
 //   const { items } = await Stjaer.hentVinduer();          // andres synlige vinduer + ens eget
 //   await Stjaer.sendHilsen(vindueId, "hjerte");           // fast kode, én pr. vindue pr. dag
 //   const { items } = await Stjaer.hentHilsner(sidsteId);  // hilsner til ens eget vindue, ældste først
+//   const { best, newBest, rank } = await Stjaer.sendPoint(1234);  // en runde til spillets rangliste (kræver login)
+//   const { items, mine } = await Stjaer.hentRangliste();  // top 100 og ens egen plads
 //   Stjaer.spil                       // spillets navn ud fra stien, fx "kirken" på /spil/kirken/
 (function (global) {
   "use strict";
@@ -93,5 +95,9 @@
     // Hilsner: en fast kode til en andens vindue, fx "hjerte" eller "vand:mark-3". Aldrig fri tekst.
     sendHilsen: function (vindueId, kode) { return api("/vindue/" + vindueId + "/hilsen", { method: "POST", body: { code: kode } }); },
     hentHilsner: function (efterId) { return api("/hilsner" + (efterId ? "?efter=" + encodeURIComponent(efterId) : "")); },
+
+    // Rangliste: hver profils bedste point i spillet. Kun tal og figurer.
+    sendPoint: function (point) { return api("/rangliste", { method: "POST", body: { points: point } }); },
+    hentRangliste: function () { return api("/rangliste"); },
   };
 })(window);

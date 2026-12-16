@@ -402,6 +402,41 @@ namespace Stjaerspil.Portal.Infrastructure.Persistence.Migrations
                     b.ToTable("saved_states", (string)null);
                 });
 
+            modelBuilder.Entity("Stjaerspil.Portal.Domain.Play.Score", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("AchievedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Game")
+                        .IsRequired()
+                        .HasMaxLength(63)
+                        .HasColumnType("character varying(63)");
+
+                    b.Property<long>("Points")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Rounds")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProfileId", "Game")
+                        .IsUnique();
+
+                    b.HasIndex("Game", "Points", "AchievedAt");
+
+                    b.ToTable("scores", (string)null);
+                });
+
             modelBuilder.Entity("Stjaerspil.Portal.Domain.Play.Showcase", b =>
                 {
                     b.Property<Guid>("Id")
@@ -498,6 +533,15 @@ namespace Stjaerspil.Portal.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("Stjaerspil.Portal.Domain.Play.SavedState", b =>
+                {
+                    b.HasOne("Stjaerspil.Portal.Domain.Accounts.Profile", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Stjaerspil.Portal.Domain.Play.Score", b =>
                 {
                     b.HasOne("Stjaerspil.Portal.Domain.Accounts.Profile", null)
                         .WithMany()

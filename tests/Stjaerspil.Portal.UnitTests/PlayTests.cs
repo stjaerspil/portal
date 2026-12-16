@@ -96,4 +96,26 @@ public class PlayTests
         showcase.Unhide();
         Assert.Null(showcase.HiddenAt);
     }
+
+    [Fact]
+    public void A_score_keeps_only_the_best_round()
+    {
+        var score = new Score("hole", Guid.NewGuid(), 100, Now);
+        Assert.False(score.Submit(50, Now.AddMinutes(1)));
+        Assert.Equal(100, score.Points);
+        Assert.Equal(Now, score.AchievedAt);
+        Assert.True(score.Submit(150, Now.AddMinutes(2)));
+        Assert.Equal(150, score.Points);
+        Assert.Equal(Now.AddMinutes(2), score.AchievedAt);
+        Assert.Equal(3, score.Rounds);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(Score.MaxPoints + 1)]
+    public void A_score_must_be_between_0_and_the_cap(long points)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Score("hole", Guid.NewGuid(), points, Now));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Score("hole", Guid.NewGuid(), 1, Now).Submit(points, Now));
+    }
 }
