@@ -60,3 +60,19 @@ internal sealed class GreetingConfiguration : IEntityTypeConfiguration<Greeting>
         b.HasOne<Profile>().WithMany().HasForeignKey(g => g.SenderProfileId).OnDelete(DeleteBehavior.Cascade);
     }
 }
+
+internal sealed class ScoreConfiguration : IEntityTypeConfiguration<Score>
+{
+    public void Configure(EntityTypeBuilder<Score> b)
+    {
+        b.ToTable("scores");
+        b.HasKey(s => s.Id);
+        b.Property(s => s.Id).ValueGeneratedNever();
+        b.Property(s => s.Game).HasMaxLength(ContentItem.MaxGameLength).IsRequired();
+        // Én bedste runde pr. profil pr. spil.
+        b.HasIndex(s => new { s.ProfileId, s.Game }).IsUnique();
+        // Ranglisten: flest point først, ved lige mange den der kom først.
+        b.HasIndex(s => new { s.Game, s.Points, s.AchievedAt });
+        b.HasOne<Profile>().WithMany().HasForeignKey(s => s.ProfileId).OnDelete(DeleteBehavior.Cascade);
+    }
+}

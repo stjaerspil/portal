@@ -19,6 +19,7 @@ public static class DependencyInjection
         services.AddScoped<AdminNoticeService>();
         services.AddScoped<SavedStateService>();
         services.AddScoped<ShowcaseService>();
+        services.AddScoped<ScoreService>();
         services.AddScoped<Admin.AdminService>();
         return services;
     }

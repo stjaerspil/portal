@@ -19,6 +19,7 @@ public interface IPortalDbContext
     DbSet<SavedState> SavedStates { get; }
     DbSet<Showcase> Showcases { get; }
     DbSet<Greeting> Greetings { get; }
+    DbSet<Score> Scores { get; }
 
     DatabaseFacade Database { get; }
     ChangeTracker ChangeTracker { get; }

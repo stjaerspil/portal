@@ -172,3 +172,12 @@ Fælles
 - [x] Sletning af konto eller barn fjerner gemt tilstand, vinduer og hilsner (sendte og modtagne).
 - [x] Ændringer kræver portalens Origin og JSON som resten af spil-API'et.
 - [x] SDK'en har `hentGemt/gemGemt/sletGemt/gemtListe`, `gemVindue/hentVinduer/hentVindue/mitVindue/sletVindue` og `sendHilsen/hentHilsner`. Privatlivsteksten nævner de nye data.
+
+## Rangliste til spillene (16/12-2026, Hullet)
+
+- [x] `GET /api/v1/rangliste`: top 100 i det kaldende spil (hver profils bedste point) og ens egen plads, også uden for top 100. Kræver ikke login.
+- [x] `POST /api/v1/rangliste` med `{ points }` (helt tal 0-100.000.000): gemmer kun, hvis runden slår profilens bedste. Svarer `{ best, newBest, rank }`. Kræver login.
+- [x] Ved lige mange point står den, der kom først, øverst.
+- [x] Andre ser kun figuren, og navnet kun hvis admin har godkendt netop det navn (som vinduerne). Intet profil-id i svaret.
+- [x] Har den voksne slået fra, at andre må se profilens byggeri, står den kun på sin egen liste.
+- [x] Slettes med profilen og kontoen. SDK: `Stjaer.sendPoint(point)` og `Stjaer.hentRangliste()`.
