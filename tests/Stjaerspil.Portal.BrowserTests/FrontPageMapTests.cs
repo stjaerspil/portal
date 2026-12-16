@@ -51,7 +51,7 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
         await using var _ = context;
 
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Stjær Spillet" })).ToBeVisibleAsync();
-        await Assertions.Expect(page.Locator("#kort .bld")).ToHaveCountAsync(15);
+        await Assertions.Expect(page.Locator("#kort .bld")).ToHaveCountAsync(16);
         // Menuen øverst til højre: åbner ved tryk, og lukker igen ved tryk udenfor uden at ramme kortet.
         var om = page.GetByRole(AriaRole.Link, new() { Name = "Om.." });
         await Assertions.Expect(om).ToBeHiddenAsync();
@@ -71,6 +71,7 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
         await Assertions.Expect(page.Locator(".bld[data-id=borgen]")).ToHaveAttributeAsync("aria-label", "Borgen");
         await Assertions.Expect(page.Locator(".bld[data-id=gamleskole]")).ToHaveAttributeAsync("aria-label", "Den gamle skole");
         await Assertions.Expect(page.Locator(".bld[data-id=spejderhytten]")).ToHaveAttributeAsync("aria-label", "Spejderhytten");
+        await Assertions.Expect(page.Locator(".bld[data-id=hullet]")).ToHaveAttributeAsync("aria-label", "Hullet");
         await Assertions.Expect(page.Locator("#kort .mark")).ToHaveCountAsync(1);
         // Kortet fylder skærmen, og siden kan ikke rulle.
         Assert.True(await page.EvaluateAsync<bool>("() => { const r = document.getElementById('kort').getBoundingClientRect(); return r.width === innerWidth && r.height === innerHeight && document.documentElement.scrollHeight <= innerHeight; }"));

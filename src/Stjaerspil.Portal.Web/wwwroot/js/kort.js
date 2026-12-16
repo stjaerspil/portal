@@ -20,6 +20,7 @@ const PLACES=[
   {id:'spejderhytten', name:'Spejderhytten', kind:'scout', iso:[-7.4,6.6], col:'#6f8f6a', icon:'heart'},
   {id:'baalhytten', name:'Bålhytten', kind:'firehut', iso:[4.8,-3.6], col:'#e8742a', icon:'ball'},
   {id:'engsoeen', name:'Engsøen', kind:'meadowlake', iso:[12,-9.6], col:'#2f9fd0', icon:'star'},
+  {id:'hullet', name:'Hullet', kind:'hole', iso:[1.5,-6.6], col:'#2b2d33', icon:'star'},
 ];
 const ROADS=[ // hovedveje som rektangler: [i0,j0,i1,j1]
   [IA,11.7,NI,12.7],    // Vesterbro / Østerbro
@@ -360,6 +361,15 @@ function building(g,n){
     s+=pyr(i-.05,j+.15,1.2,1.3,.6,.7,'#6b4a2f');
     const [bx,by]=P(i+.55,j+.8);s+=`<ellipse cx="${f(bx)}" cy="${f(by)}" rx="10" ry="5" fill="#555"/><path class="tw" d="M${f(bx-6)} ${f(by)} Q${f(bx-4)} ${f(by-14)} ${f(bx)} ${f(by-20)} Q${f(bx+4)} ${f(by-12)} ${f(bx+6)} ${f(by)}Z" fill="#ff8c1a"/><path d="M${f(bx-3)} ${f(by)} Q${f(bx)} ${f(by-10)} ${f(bx+3)} ${f(by)}Z" fill="#ffd23f"/>`;
     top=P(i+w/2,j+d/2,2);
+  }else if(g.kind==='hole'){w=3.2;d=2.2;h=.4;
+    // Hullet (Martin 16/12-2026): en sort sø nord for skolen, der sluger alt. Græskant, mørke ringe og et par ting på vej ned.
+    const el=(m,c)=>[[i+m+c,j+m],[i+w-m-c,j+m],[i+w-m,j+m+c],[i+w-m,j+d-m-c],[i+w-m-c,j+d-m],[i+m+c,j+d-m],[i+m,j+d-m-c],[i+m,j+m+c]].map(p=>[...p,0]);
+    s=pg(el(-.12,.55),'#5d9e46')+pg(el(0,.5),'#3a3550')+pg(el(.22,.42),'#221f30')+pg(el(.45,.32),'#0f0d16');
+    // en lille kasse og en kugle, der vipper ned i hullet
+    const [kx,ky]=P(i+1.1,j+.8);
+    s+=`<g transform="rotate(-24 ${f(kx)} ${f(ky)})"><rect x="${f(kx-8)}" y="${f(ky-14)}" width="16" height="14" rx="2" fill="#ff8fab"/><rect x="${f(kx-8)}" y="${f(ky-14)}" width="16" height="4" rx="2" fill="#ffb6c8"/></g>`;
+    const [bx,by]=P(i+2.1,j+1.3);s+=`<circle cx="${f(bx)}" cy="${f(by-6)}" r="7" fill="#ffd23f"/><circle cx="${f(bx-2)}" cy="${f(by-8)}" r="2.5" fill="#fff3b0"/>`;
+    top=P(i+w/2,j+d/2,1.4);
   }else if(g.kind==='meadowlake'){w=4.4;d=1.8;h=.6;
     // Engsøen (Målundegård Engsø) med siv og et fugleskjul på pæle.
     const el=(m,c)=>[[i+m+c,j+m],[i+w-m-c,j+m],[i+w-m,j+m+c],[i+w-m,j+d-m-c],[i+w-m-c,j+d-m],[i+m+c,j+d-m],[i+m,j+d-m-c],[i+m,j+m+c]].map(p=>[...p,0]);
@@ -418,7 +428,7 @@ function scene(){
     [8.6,-4.6],[8.4,-7.4],[12.2,-6.2],[16.4,-2.6],[11.8,-3.4],[16.8,-5.6],[-6,13.4],[-3.4,13.6],[-5,15],[-1.6,15.2]].map(([i,j],k)=>[i,j,hc[k%4]]);
   houses.forEach(([i,j,c])=>obj.push({i,j,depth:i+j+1.1,svg:box(i,j,1.2,1,.9,c)+gable(i,j,1.2,1,.9,.6,'#7a4b2a',c)+wL(i,j,1,.35,.3,.4,.35,'#bfe9f7')}));
   [[.3,-.2],[.3,-1.5],[9.2,-.4],[16.3,-.5],[16.2,4],[13.6,4.2],[16.3,6.6],[1.2,10.6],[-2,2],[-3.6,.4],[-1.2,-.8],[-6,9.6],[-3,10.4],[-7.2,11],
-    [-1.6,5],[-4.6,4.8],[3.4,-6.4],[6,-8.4],[1,-9],[8.8,-9.6],[17,-9.4],[16.8,-4.6],[2.6,-4.6],[6,13.4],[2.4,13.6],[9.4,14.4],[6.4,15.6],[16,15.8],[15.7,12.95],[11.8,8.6],[7.4,2.8],[17.3,2],[17.6,15.7],[16.6,-1.6]]
+    [-1.6,5],[-4.6,4.8],[3.4,-6.4],[6,-8.4],[1,-9],[8.8,-9.6],[17,-9.4],[16.8,-4.6],[6,13.4],[2.4,13.6],[9.4,14.4],[6.4,15.6],[16,15.8],[15.7,12.95],[11.8,8.6],[7.4,2.8],[17.3,2],[17.6,15.7],[16.6,-1.6]]
     .forEach(([i,j])=>obj.push({i,j,depth:i+j+.2,svg:tree(i,j)}));
   // skoven i nordvest: mange træer, ikke oven i bækken
   let fr=11;const FR=()=>(fr=fr*16807%2147483647)/2147483647;
