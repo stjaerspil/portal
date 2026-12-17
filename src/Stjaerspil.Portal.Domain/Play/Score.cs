@@ -3,7 +3,7 @@ using Stjaerspil.Portal.Domain.Content;
 namespace Stjaerspil.Portal.Domain.Play;
 
 /// <summary>
-/// En profils bedste point i et spil, til spillets rangliste (fx top 100 i Hullet). Kun et tal: ingen fri tekst.
+/// En profils bedste point i et spil (og en bane i spillet), til spillets rangliste (fx top 100 pr. bane i Hullet). Kun et tal: ingen fri tekst.
 /// Portalen gemmer kun den bedste, så en dårlig runde aldrig tager pladsen fra en god. Slettes sammen med profilen.
 /// </summary>
 public sealed class Score
@@ -13,12 +13,14 @@ public sealed class Score
 
     private Score() { }
 
-    public Score(string game, Guid profileId, long points, DateTimeOffset now)
+    public Score(string game, Guid profileId, long points, DateTimeOffset now, int level = 0)
     {
         if (!ContentItem.IsValidKey(game, ContentItem.MaxGameLength)) throw new ArgumentException("Ugyldigt spil.", nameof(game));
+        if (!GameRound.IsValidLevel(level)) throw new ArgumentOutOfRangeException(nameof(level));
         if (!IsValidPoints(points)) throw new ArgumentOutOfRangeException(nameof(points));
         Id = Guid.CreateVersion7(now);
         Game = game;
+        Level = level;
         ProfileId = profileId;
         Points = points;
         CreatedAt = now;
@@ -28,6 +30,9 @@ public sealed class Score
 
     public Guid Id { get; private set; }
     public string Game { get; private set; } = "";
+    /// <summary>Banen, listen gælder (0: hele spillet, som før baner fandtes).</summary>
+    public int Level { get; private set; }
+
     public Guid ProfileId { get; private set; }
 
     /// <summary>Den bedste runde.</summary>

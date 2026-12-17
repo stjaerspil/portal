@@ -12,8 +12,9 @@
 //   const { items } = await Stjaer.hentVinduer();          // andres synlige vinduer + ens eget
 //   await Stjaer.sendHilsen(vindueId, "hjerte");           // fast kode, én pr. vindue pr. dag
 //   const { items } = await Stjaer.hentHilsner(sidsteId);  // hilsner til ens eget vindue, ældste først
-//   const { best, newBest, rank } = await Stjaer.sendPoint(1234);  // en runde til spillets rangliste (kræver login)
-//   const { items, mine } = await Stjaer.hentRangliste();  // top 100 og ens egen plads
+//   const { best, newBest, rank } = await Stjaer.sendPoint(1234, 2);  // en runde til spillets rangliste for bane 2 (kræver login)
+//   const { items, mine } = await Stjaer.hentRangliste(2);  // top 100 og ens egen plads (bane 2; udeladt: hele spillet)
+//   await Stjaer.sendRunde({ level: 2, points: 1234, trophy: "bronze" });  // statistik over spillede runder, også uden login
 //   Stjaer.spil                       // spillets navn ud fra stien, fx "kirken" på /spil/kirken/
 (function (global) {
   "use strict";
@@ -43,6 +44,30 @@
         return body;
       });
     });
+  }
+
+  // Et tilfældigt id for enheden (til statistik over spillede runder), lavet første gang og gemt i localStorage.
+  // Det kan ikke føres tilbage til en person og deles af alle spil på enheden.
+  function enhed() {
+    var key = "stjaer:enhed";
+    try {
+      var id = global.localStorage.getItem(key);
+      if (id && /^[0-9a-f-]{36}$/.test(id)) return id;
+      id = global.crypto && global.crypto.randomUUID ? global.crypto.randomUUID() : nytId();
+      global.localStorage.setItem(key, id);
+      return id;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function nytId() {
+    var b = new Uint8Array(16);
+    global.crypto.getRandomValues(b);
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    var h = Array.prototype.map.call(b, function (x) { return (x + 0x100).toString(16).slice(1); }).join("");
+    return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
   }
 
   function go(path) {
@@ -95,8 +120,16 @@
     sendHilsen: function (vindueId, kode) { return api("/vindue/" + vindueId + "/hilsen", { method: "POST", body: { code: kode } }); },
     hentHilsner: function (efterId) { return api("/hilsner" + (efterId ? "?efter=" + encodeURIComponent(efterId) : "")); },
 
-    // Rangliste: hver profils bedste point i spillet. Kun tal og figurer.
-    sendPoint: function (point) { return api("/rangliste", { method: "POST", body: { points: point } }); },
-    hentRangliste: function () { return api("/rangliste"); },
+    // Rangliste: hver profils bedste point i spillet, pr. bane (level; udeladt: hele spillet). Kun tal og figurer.
+    sendPoint: function (point, level) {
+      return api("/leaderboard", { method: "POST", body: level ? { points: point, level: level } : { points: point } });
+    },
+    hentRangliste: function (level) { return api("/leaderboard" + (level ? "?level=" + encodeURIComponent(level) : "")); },
+
+    // Spillede runder: hver færdig runde, også uden login, til statistik. Kun tal og enhedens tilfældige id.
+    sendRunde: function (runde) {
+      var r = runde || {};
+      return api("/rounds", { method: "POST", body: { level: r.level || 0, points: r.points, trophy: r.trophy || null, device: enhed() } });
+    },
   };
 })(window);

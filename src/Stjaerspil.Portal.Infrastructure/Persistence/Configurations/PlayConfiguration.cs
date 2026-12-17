@@ -69,10 +69,29 @@ internal sealed class ScoreConfiguration : IEntityTypeConfiguration<Score>
         b.HasKey(s => s.Id);
         b.Property(s => s.Id).ValueGeneratedNever();
         b.Property(s => s.Game).HasMaxLength(ContentItem.MaxGameLength).IsRequired();
-        // Én bedste runde pr. profil pr. spil.
-        b.HasIndex(s => new { s.ProfileId, s.Game }).IsUnique();
+        b.Property(s => s.Level).HasDefaultValue(0);
+        // Én bedste runde pr. profil pr. spil og bane.
+        b.HasIndex(s => new { s.ProfileId, s.Game, s.Level }).IsUnique();
         // Ranglisten: flest point først, ved lige mange den der kom først.
-        b.HasIndex(s => new { s.Game, s.Points, s.AchievedAt });
+        b.HasIndex(s => new { s.Game, s.Level, s.Points, s.AchievedAt });
         b.HasOne<Profile>().WithMany().HasForeignKey(s => s.ProfileId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class GameRoundConfiguration : IEntityTypeConfiguration<GameRound>
+{
+    public void Configure(EntityTypeBuilder<GameRound> b)
+    {
+        b.ToTable("game_rounds");
+        b.HasKey(r => r.Id);
+        b.Property(r => r.Id).ValueGeneratedNever();
+        b.Property(r => r.Game).HasMaxLength(ContentItem.MaxGameLength).IsRequired();
+        b.Property(r => r.Trophy).HasMaxLength(GameRound.MaxTrophyLength);
+        // Statistik pr. spil over tid, og "seneste runde fra enheden" mod gentagelser.
+        b.HasIndex(r => new { r.Game, r.CreatedAt });
+        b.HasIndex(r => new { r.DeviceId, r.CreatedAt });
+        b.HasIndex(r => r.CreatedAt);
+        // Slettes profilen, bliver runderne (til statistikken), men uden profil.
+        b.HasOne<Profile>().WithMany().HasForeignKey(r => r.ProfileId).OnDelete(DeleteBehavior.SetNull);
     }
 }

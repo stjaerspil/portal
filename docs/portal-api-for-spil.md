@@ -17,7 +17,8 @@ medmindre det står under "Findes IKKE endnu".
 | Gem, hent, ret og slet baner (eller andet spillerskabt indhold) | Ja | `/api/v1/indhold` / `Stjaer.gem/hent/hentEn/ret/slet` |
 | Forhåndsbillede til en bane | Ja | `preview` som data-URL, hentes via `previewUrl` |
 | Godkendelseskø (admin godkender før andre ser det) | Ja | Automatisk. Spillet kan ikke omgå den |
-| Rangliste: hver spillers bedste point i spillet (top 100) | Ja | `/api/v1/rangliste` / `Stjaer.sendPoint/hentRangliste` |
+| Rangliste: hver spillers bedste point i spillet eller pr. bane (top 100) | Ja | `/api/v1/leaderboard` / `Stjaer.sendPoint/hentRangliste` |
+| Statistik: hver spillet runde, også uden login | Ja | `POST /api/v1/rounds` / `Stjaer.sendRunde` |
 | Point og trofæer på tværs af spil | **Nej** | Ikke implementeret. Se "Findes IKKE endnu" |
 | Privat gemt spiltilstand (savegame, fremskridt), som følger profilen til en anden enhed | Ja | `/api/v1/gemt` / `Stjaer.hentGemt/gemGemt/sletGemt/gemtListe` |
 | Offentligt "vindue" pr. profil (fx en gård, andre kan besøge), uden godkendelse | Ja | `/api/v1/vindue` / `Stjaer.gemVindue/hentVinduer/hentVindue/mitVindue/sletVindue` |
@@ -391,11 +392,14 @@ En vejbod kan derfor bygges sådan: ejeren lægger sine tilbud i vinduets `data`
 og ejerens spil flytter varen, når hilsenen hentes. Det kræver kun, at loftet hæves, ikke nye endpoints.
 Skal to besøgende ikke kunne tage samme vare, mangler portalen en "første vinder"-regel pr. kode; den er ikke bygget.
 
-## Rangliste: `/api/v1/rangliste`
+## Rangliste: `/api/v1/leaderboard`
 
-Hver profils bedste point i det kaldende spil (fx Hullet). Kun et tal pr. profil pr. spil: portalen gemmer kun den bedste
-runde, så en dårlig runde aldrig tager pladsen fra en god. Ingen fri tekst og ingen godkendelse.
+Nye endpoints får engelske, generiske navne, så alle spil kan bruge dem. `/api/v1/rangliste` virker stadig som ældre navn.
 
+Hver profils bedste point i det kaldende spil (fx Hullet), pr. bane. Kun et tal pr. profil pr. spil pr. bane: portalen gemmer
+kun den bedste runde, så en dårlig runde aldrig tager pladsen fra en god. Ingen fri tekst og ingen godkendelse.
+
+- `level` er banen (helt tal 0-999). Udeladt er det 0: én liste for hele spillet. Hver bane har sin egen top 100.
 - Andre ser kun figuren, og navnet kun hvis admin tidligere har godkendt netop det navn på noget indhold (som vinduerne).
 - Har den voksne slået fra, at andre må se, hvad profilen laver (samme valg som vinduerne), står profilen kun på sin egen liste.
 - `points` er et helt tal fra 0 til 100.000.000. Ved lige mange point står den, der kom først, øverst.
@@ -408,12 +412,28 @@ type Plads = { rank: number; mine: boolean; creator: { avatar: string; avatarEmo
 
 | Kald | Login | Svar |
 | --- | --- | --- |
-| `GET /api/v1/rangliste` | nej | 200 `{ items: Plads[], mine: Plads \| null }`: top 100, og ens egen plads (også uden for top 100) |
-| `POST /api/v1/rangliste` med `{ points }` | ja | 200 `{ best, newBest, rank }`: bedste point, om runden slog den, og pladsen nu |
+| `GET /api/v1/leaderboard?level=2` | nej | 200 `{ items: Plads[], mine: Plads \| null }`: top 100, og ens egen plads (også uden for top 100) |
+| `POST /api/v1/leaderboard` med `{ points, level? }` | ja | 200 `{ best, newBest, rank }`: bedste point, om runden slog den, og pladsen nu |
 
 ```js
-const { best, newBest, rank } = await Stjaer.sendPoint(1234);
-const { items, mine } = await Stjaer.hentRangliste();
+const { best, newBest, rank } = await Stjaer.sendPoint(1234, 2);   // bane 2
+const { items, mine } = await Stjaer.hentRangliste(2);
+```
+
+## Spillede runder: `POST /api/v1/rounds`
+
+Hver færdig runde, også uden login, så vi kan se, hvor meget et spil bruges, og hvor svære banerne er (statistik under
+`/admin/runder`: runder, enheder, spillere, median, 90 %-grænse og pokaler pr. spil og bane de seneste 30 dage).
+
+- Body: `{ level, points, trophy?, device? }`. `trophy` er små bogstaver/tal (højst 16 tegn, fx `"bronze"`), `device` et
+  tilfældigt id, SDK'et laver første gang og gemmer i localStorage `stjaer:enhed` (fælles for alle spil på enheden).
+- Svar: 204. 400 ved ugyldige tal. 429 hvis samme enhed sender igen i samme spil inden for 5 sekunder, eller over 200
+  runder fra samme IP på 10 minutter (tælles kun i hukommelsen).
+- Med login gemmes profilen også. Ingen IP-adresse, cookies eller headers gemmes. Runderne slettes efter 12 måneder;
+  slettes profilen, bliver runden uden profil.
+
+```js
+await Stjaer.sendRunde({ level: 2, points: 1234, trophy: "bronze" });
 ```
 
 ## Fejl og statuskoder

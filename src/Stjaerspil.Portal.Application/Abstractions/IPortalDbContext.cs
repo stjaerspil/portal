@@ -20,6 +20,7 @@ public interface IPortalDbContext
     DbSet<Showcase> Showcases { get; }
     DbSet<Greeting> Greetings { get; }
     DbSet<Score> Scores { get; }
+    DbSet<GameRound> GameRounds { get; }
 
     DatabaseFacade Database { get; }
     ChangeTracker ChangeTracker { get; }

@@ -1,0 +1,28 @@
+@page "/admin/runder"
+@model Stjaerspil.Portal.Web.Pages.Admin.RunderModel
+@{
+    ViewData["Title"] = "Runder";
+    ViewData["AdminNav"] = "runder";
+}
+<h1 class="title title-small">Spillede runder</h1>
+<partial name="_AdminNav" />
+
+<section class="card card-wide">
+    <p class="small">De seneste @RunderModel.Days dage. Alle runder tæller, også uden login.</p>
+    @if (Model.Stats.Count == 0)
+    {
+        <p class="small" data-testid="runder-tom">Ingen runder endnu.</p>
+    }
+    else
+    {
+        <table class="admin-table">
+            <thead><tr><th scope="col">Spil</th><th scope="col">Bane</th><th scope="col">Runder</th><th scope="col">Enheder</th><th scope="col">Spillere</th><th scope="col">Median</th><th scope="col">90 %</th><th scope="col">Pokaler</th></tr></thead>
+            <tbody>
+                @foreach (var s in Model.Stats)
+                {
+                    <tr data-testid="runde-row"><td>@s.Game</td><td>@s.Level</td><td>@s.Rounds</td><td>@s.Devices</td><td>@s.Players</td><td>@s.Median</td><td>@s.P90</td><td>@RunderModel.TrophyText(s.Trophies)</td></tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>

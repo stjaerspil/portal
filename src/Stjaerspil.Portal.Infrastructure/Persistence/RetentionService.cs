@@ -7,7 +7,7 @@ namespace Stjaerspil.Portal.Infrastructure.Persistence;
 
 /// <summary>
 /// Sletter gamle data: pinkoder efter 1 døgn, SMS-log (nummer og IP) efter 90 dage,
-/// udløbne eller loggede-ud sessioner efter 30 dage, hilsner mellem spillere efter 14 dage.
+/// udløbne eller loggede-ud sessioner efter 30 dage, hilsner mellem spillere efter 14 dage, spillede runder efter et år.
 /// </summary>
 internal sealed partial class RetentionService(IServiceProvider services, TimeProvider clock, ILogger<RetentionService> logger) : BackgroundService
 {
@@ -41,11 +41,13 @@ internal sealed partial class RetentionService(IServiceProvider services, TimePr
             .ExecuteDeleteAsync(ct);
         var greetings = await db.Greetings
             .Where(g => g.CreatedAt < now.AddDays(-Domain.Play.Greeting.RetentionDays)).ExecuteDeleteAsync(ct);
-        if (codes + sms + sessions + greetings > 0) LogCleaned(codes, sms, sessions, greetings);
+        var rounds = await db.GameRounds
+            .Where(r => r.CreatedAt < now.AddDays(-Domain.Play.GameRound.RetentionDays)).ExecuteDeleteAsync(ct);
+        if (codes + sms + sessions + greetings + rounds > 0) LogCleaned(codes, sms, sessions, greetings, rounds);
     }
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Oprydning: {Codes} koder, {Sms} SMS-logs, {Sessions} sessioner, {Greetings} hilsner slettet")]
-    private partial void LogCleaned(int codes, int sms, int sessions, int greetings);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Oprydning: {Codes} koder, {Sms} SMS-logs, {Sessions} sessioner, {Greetings} hilsner, {Rounds} runder slettet")]
+    private partial void LogCleaned(int codes, int sms, int sessions, int greetings, int rounds);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Oprydning fejlede")]
     private partial void LogFailed(Exception ex);

@@ -317,6 +317,48 @@ namespace Stjaerspil.Portal.Infrastructure.Persistence.Migrations
                     b.ToTable("sms_messages", (string)null);
                 });
 
+            modelBuilder.Entity("Stjaerspil.Portal.Domain.Play.GameRound", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DeviceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Game")
+                        .IsRequired()
+                        .HasMaxLength(63)
+                        .HasColumnType("character varying(63)");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("Points")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid?>("ProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Trophy")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("ProfileId");
+
+                    b.HasIndex("DeviceId", "CreatedAt");
+
+                    b.HasIndex("Game", "CreatedAt");
+
+                    b.ToTable("game_rounds", (string)null);
+                });
+
             modelBuilder.Entity("Stjaerspil.Portal.Domain.Play.Greeting", b =>
                 {
                     b.Property<Guid>("Id")
@@ -418,6 +460,11 @@ namespace Stjaerspil.Portal.Infrastructure.Persistence.Migrations
                         .HasMaxLength(63)
                         .HasColumnType("character varying(63)");
 
+                    b.Property<int>("Level")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
                     b.Property<long>("Points")
                         .HasColumnType("bigint");
 
@@ -429,10 +476,10 @@ namespace Stjaerspil.Portal.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ProfileId", "Game")
+                    b.HasIndex("ProfileId", "Game", "Level")
                         .IsUnique();
 
-                    b.HasIndex("Game", "Points", "AchievedAt");
+                    b.HasIndex("Game", "Level", "Points", "AchievedAt");
 
                     b.ToTable("scores", (string)null);
                 });
@@ -515,6 +562,14 @@ namespace Stjaerspil.Portal.Infrastructure.Persistence.Migrations
                         .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Stjaerspil.Portal.Domain.Play.GameRound", b =>
+                {
+                    b.HasOne("Stjaerspil.Portal.Domain.Accounts.Profile", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("Stjaerspil.Portal.Domain.Play.Greeting", b =>

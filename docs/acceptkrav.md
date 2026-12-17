@@ -181,3 +181,14 @@ Fælles
 - [x] Andre ser kun figuren, og navnet kun hvis admin har godkendt netop det navn (som vinduerne). Intet profil-id i svaret.
 - [x] Har den voksne slået fra, at andre må se profilens byggeri, står den kun på sin egen liste.
 - [x] Slettes med profilen og kontoen. SDK: `Stjaer.sendPoint(point)` og `Stjaer.hentRangliste()`.
+
+## Runder og ranglister pr. bane (17/12-2026, Hullet)
+
+- [x] Engelske, generiske endpoints: `/api/v1/leaderboard` (samme som `/api/v1/rangliste`, som stadig virker) og `/api/v1/rounds`.
+- [x] Ranglisten har `level` (0-999, udeladt 0): hver bane har sin egen top 100 og egen plads.
+- [x] `POST /api/v1/rounds` med `{ level, points, trophy?, device? }` gemmer hver runde, også uden login. Svarer 204.
+- [x] Samme enhed i samme spil højst én runde pr. 5 sekunder (429). Højst 200 runder pr. IP pr. 10 minutter (i hukommelsen).
+- [x] Ingen IP, cookies eller headers gemmes. Runder slettes efter 12 måneder; slettes profilen, bliver runden uden profil.
+- [x] `/admin/runder`: runder, enheder, spillere, median, 90 %-grænse og pokaler pr. spil og bane de seneste 30 dage.
+- [x] SDK: `Stjaer.sendPoint(point, level)`, `Stjaer.hentRangliste(level)`, `Stjaer.sendRunde({ level, points, trophy })`.
+- [x] Privatlivsteksten nævner ranglister og spillede runder.

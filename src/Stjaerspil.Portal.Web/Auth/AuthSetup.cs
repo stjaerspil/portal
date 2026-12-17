@@ -10,6 +10,9 @@ public static class AuthSetup
 {
     public const string LoginRateLimit = "login";
     public const string DeleteRateLimit = "slet";
+    /// <summary>Spillede runder (/api/v1/rounds): højst så mange pr. IP pr. 10 minutter, kun i hukommelsen.</summary>
+    public const string RoundRateLimit = "runder";
+    public const int MaxRoundsPerIpPer10Minutes = 200;
 
     public static IServiceCollection AddPortalAuth(this IServiceCollection services, IConfiguration configuration, IHostEnvironment env)
     {
@@ -50,6 +53,9 @@ public static class AuthSetup
                     "slet:" + (IpKey.For(ctx.Connection.RemoteIpAddress) ?? "ukendt"),
                     _ => new FixedWindowRateLimiterOptions { PermitLimit = login.MaxRequestsPerIpPer10Minutes, Window = TimeSpan.FromMinutes(10), QueueLimit = 0 })
                 : RateLimitPartition.GetNoLimiter("slet-get"));
+            o.AddPolicy(RoundRateLimit, ctx => RateLimitPartition.GetFixedWindowLimiter(
+                "runder:" + (IpKey.For(ctx.Connection.RemoteIpAddress) ?? "ukendt"),
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = MaxRoundsPerIpPer10Minutes, Window = TimeSpan.FromMinutes(10), QueueLimit = 0 }));
             o.OnRejected = async (ctx, ct) =>
             {
                 ctx.HttpContext.Response.ContentType = "text/plain; charset=utf-8";
