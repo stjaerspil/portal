@@ -21,6 +21,9 @@ public static class GameCatalog
 {
     public static readonly IReadOnlyList<GameInfo> All =
     [
+        new("/spil/hole/", "Hullet",
+            "Styr et sort hul rundt i Stjær By, på Landet og på Pirat-øen. Slug ting, dyr og huse, voks dig stor og vind pokaler på 200 sekunder.",
+            Billeder("hole", 3), IsNew: true),
         new("/spil/gaard/", "Bondegården",
             "Så og høst på din egen gård, pas dyrene og lav varer til ordrerne. Tjen mønter og lås nye marker, dyr og maskiner op.",
             Billeder("gaard", 3), IsNew: true),
@@ -80,6 +83,18 @@ public static class GameCatalog
             new("riget.mp3", "Riget (harpe, lut, fløjte og horn)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
             new("paa-opdagelse.mp3", "Medieval: Exploration", "RandomMind", "CC0", "https://opengameart.org/content/medieval-exploration"),
             new("haeren.mp3", "Hæren (march med trommer og horn)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+        ],
+        ["hole"] =
+        [
+            new("by-a.mp3", "Bane 1, Stjær By: arcade A", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("by-c.mp3", "Bane 1, Stjær By: arcade C", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("by-e.mp3", "Bane 1, Stjær By: arcade E", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("land-b.mp3", "Bane 2, Landet: banjo og arcade B", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("land-d.mp3", "Bane 2, Landet: banjo og arcade D", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("land-e.mp3", "Bane 2, Landet: banjo og arcade E", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("pirat-c.mp3", "Bane 3, Pirat-øen: pirat C", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("pirat-e.mp3", "Bane 3, Pirat-øen: pirat E", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("pokal.mp3", "Pokalen efter runden (cirkusfanfare)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
         ],
         ["tog"] =
         [
