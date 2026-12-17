@@ -78,7 +78,7 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
     }
 
     [Fact]
-    public async Task Dj_stjaer_has_a_page_with_every_track_of_the_disco_theme()
+    public async Task Dj_stjaer_has_a_page_with_every_track_of_each_theme()
     {
         var app = factory.WithWebHostBuilder(b =>
         {
@@ -102,8 +102,10 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
         Assert.Contains("<table>", html);
         Assert.Contains("href=\"/spil/dj/\"", html);
         Assert.Equal(9, System.Text.RegularExpressions.Regex.Matches(html, "<audio controls preload=\"none\" src=\"/musik/dj/disco-[a-z]+\\.mp3\"").Count);
+        Assert.Equal(9, System.Text.RegularExpressions.Regex.Matches(html, "<audio controls preload=\"none\" src=\"/musik/dj/jungle-[a-z]+\\.mp3\"").Count);
+        Assert.Contains("Panfløjte", html);
 
-        var mp3 = await client.GetAsync("/musik/dj/disco-alle.mp3", HttpCompletionOption.ResponseHeadersRead, Ct);
+        var mp3 = await client.GetAsync("/musik/dj/jungle-alle.mp3", HttpCompletionOption.ResponseHeadersRead, Ct);
         Assert.Equal(HttpStatusCode.OK, mp3.StatusCode);
         Assert.Equal("audio/mpeg", mp3.Content.Headers.ContentType?.MediaType);
     }

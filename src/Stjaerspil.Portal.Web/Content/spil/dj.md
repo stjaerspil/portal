@@ -10,16 +10,19 @@ tempo og toneart og hele tiden følges ad. Spillet er en ren sandkasse: der er i
 - Et tryk på en pude tænder dens spor, og et tryk mere slukker det igen. Puden lyser i sin egen farve, når sporet
   spiller.
 - Sporet kommer ind på det næste halve taktslag, så det altid er i takt. Det føles, som om puden svarer med det samme.
-- På dansegulvet øverst kommer der et dyr for hvert spor, der spiller. Dyrene hopper, og gulvet blinker i takt.
+- På dansegulvet øverst kommer der et dyr for hvert spor, der spiller. Dyrene hopper og vipper i takt, og lysene
+  skifter side på hvert slag.
+- Nederst til venstre vælges temaet: diskokuglen er disco, og palmen er jungle. Hvert tema har sine egne otte spor og
+  sine egne dansere.
 - Dyrene nederst siger deres lyd, og lyden lander også på slaget.
 - Den røde knap slukker alle spor på én gang.
 
-### De otte spor
+### De otte spor i disco
 
 | Pude | Spor | Hvad man hører |
 |---|---|---|
 | Tromme | Trommer | Stortromme på alle slag, lilletromme og hi-hat |
-| Klap | Percussion | Congas, tamburin, rasle og klap |
+| Tamburin | Percussion | Congas, tamburin, rasle og klap |
 | Højttaler | Bas | En funk-bas, der hopper på grundtonen |
 | Guitar | Guitar | Rytmeguitar med wah-wah |
 | Klaver | El-klaver | Lyse akkorder |
@@ -27,7 +30,29 @@ tempo og toneart og hele tiden følges ad. Spillet er en ren sandkasse: der er i
 | Trompet | Blæsere | Trompeter og saxofoner med korte stød |
 | Glimmer | Synth | Et klokkeklart løb af toner |
 
-### Dyrene
+### De otte spor i jungle
+
+| Pude | Spor | Hvad man hører |
+|---|---|---|
+| Djembe | Trommer | Dybe jungletrommer |
+| Maracas | Percussion | Rasler, bongo og claves |
+| Højttaler | Bas | En dyb, rund bas |
+| Marimba | Marimba | Et legende mønster på træklodser |
+| Kalimba | Kalimba | Små lyse dryp af toner |
+| Panfløjte | Panfløjte | Korte, luftige fraser |
+| Guitar | Guitar | En lys, hoppende guitar |
+| Ståltromme | Ståltrommer | Glade toner fra en ståltromme |
+
+### Danserne
+
+| Tema | Dansere |
+|---|---|
+| Disco | Bjørn, frø, gris, høne, kanin, kat, ræv og panda |
+| Jungle | Abe, papegøje, elefant, løve, tiger, giraf, slange og zebra |
+
+Alle billeder i spillet er tegnet til spillet: dyrene, instrumenterne og dansegulvet.
+
+### Dyrelydene
 
 | Dyr | Lyd |
 |---|---|
@@ -38,12 +63,16 @@ tempo og toneart og hele tiden følges ad. Spillet er en ren sandkasse: der er i
 | And | Rap |
 | Hest | Vrinsk |
 
-## Temaet disco
+## Temaerne
 
-Det første tema er disco: 110 taktslag i minuttet, i a-mol, og hver løkke er otte takter lang (godt 17 sekunder).
+| Tema | Tempo | Toneart | Løkke |
+|---|---|---|---|
+| Disco | 110 taktslag i minuttet | a-mol | 8 takter, godt 17 sekunder |
+| Jungle | 100 taktslag i minuttet | D-dur | 8 takter, godt 19 sekunder |
+
 Hvert instrument er lavet for sig og klippet præcis samme sted, så sporene passer sammen på en tusindedel af et sekund.
 
-Senere kommer der flere temaer (jungle, rock og godnat), et dyre-diskotek, hvor dyrenes lyde er musikken, og en
+Senere kommer der flere temaer (rock og godnat), et dyre-diskotek, hvor dyrenes lyde er musikken, og en
 optager, så barnet kan gemme sit eget nummer.
 
 ## Godt at vide
