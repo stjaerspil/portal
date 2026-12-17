@@ -2,6 +2,10 @@
 @model Stjaerspil.Portal.Web.Pages.AlleSpil.SpilModel
 @{
     ViewData["Title"] = Model.Game.Title;
+    ViewData["FuldTitel"] = $"{Model.Game.Title} · Gratis børnespil · {Seo.SiteName}";
+    if (Model.Game.Description.Length > 0) ViewData["Beskrivelse"] = Model.Game.Description;
+    if (Model.Game.Images.Count > 0) ViewData["Billede"] = Model.Game.Images[0];
+    ViewData["JsonLd"] = Seo.GameJson(Seo.BaseUrl(HttpContext), Model.Game);
     ViewData["BodyClass"] = "side spilside";
     ViewData["Tilbage"] = "/alle-spil";
     ViewData["TilbageTekst"] = "Til alle spil";

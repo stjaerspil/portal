@@ -18,7 +18,7 @@ public class PortalTests(PortalFactory factory) : IClassFixture<PortalFactory>
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("<html lang=\"da\">", html);
         Assert.Contains("Stjær Spillet</h1>", html);
-        Assert.Contains("<title>Stjær Spillet</title>", html);
+        Assert.Contains("<title>Stjær Spillet · Gratis spil for børn i Stjær</title>", html);
     }
 
     [Theory]
