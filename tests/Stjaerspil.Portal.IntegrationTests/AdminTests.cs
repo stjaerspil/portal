@@ -293,7 +293,8 @@ public partial class AdminTests(PortalFactory factory) : IClassFixture<PortalFac
         Assert.Equal(HttpStatusCode.NoContent, (await guest.SendAsync(req, Ct)).StatusCode);
 
         var html = await (await AdminAsync()).GetStringAsync("/admin/runder", Ct);
-        Assert.Contains("<td>admin-runder</td><td>3</td><td>1</td><td>1</td><td>0</td><td>1234</td><td>1234</td><td>guld 1</td>", html);
+        Assert.Contains("<td data-label=\"Spil\">admin-runder</td><td data-label=\"Bane\">3</td><td data-label=\"Runder\">1</td><td data-label=\"Enheder\">1</td>"
+            + "<td data-label=\"Spillere\">0</td><td data-label=\"Median\">1234</td><td data-label=\"90 %\">1234</td><td data-label=\"Pokaler\">guld 1</td>", html);
     }
 
     [GeneratedRegex("[0-9]{6}")]
