@@ -227,6 +227,17 @@ body {
 .admin-json { background: #fff; border: 1px solid #e5dcc3; border-radius: 0.75rem; padding: 0.75rem; overflow: auto; max-height: 60vh; font-size: 0.85rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .admin-table { width: 100%; border-collapse: collapse; font-size: 1rem; }
 .admin-table th, .admin-table td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid #e5dcc3; }
+.admin-table th { white-space: nowrap; }
+/* Smal skærm (telefon på højkant): hver række bliver et lille kort med overskriften foran hvert tal */
+@media (max-width: 40rem) {
+    .admin-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .admin-table, .admin-table tbody { display: block; }
+    .admin-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem 1rem; padding: 0.75rem 0; border-bottom: 1px solid #e5dcc3; }
+    .admin-table td { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0; border-bottom: 0; overflow-wrap: anywhere; }
+    .admin-table td { text-align: right; }
+    .admin-table td::before { content: attr(data-label); flex: none; font-weight: 700; text-align: left; }
+    .admin-table td[data-label="Pokaler"] { grid-column: 1 / -1; }
+}
 
 /* Menuen øverst til højre (fælles for alle sider). Hører sammen med /js/menu.js. */
 .menu { position: absolute; top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(8px + env(safe-area-inset-right, 0px)); z-index: 7; }

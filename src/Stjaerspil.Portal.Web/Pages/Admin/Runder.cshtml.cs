@@ -12,5 +12,13 @@ public sealed class RunderModel(RoundService rounds) : AdminPageModel
     public async Task OnGetAsync(CancellationToken ct) => Stats = await rounds.StatsAsync(Days, ct);
 
     public static string TrophyText(IReadOnlyDictionary<string, int> trophies) =>
-        trophies.Count == 0 ? "–" : string.Join(", ", trophies.OrderBy(t => t.Key).Select(t => $"{(t.Key == "" ? "ingen" : t.Key)} {t.Value}"));
+        trophies.Count == 0 ? "–" : string.Join(", ", trophies.OrderBy(t => t.Key).Select(t => $"{TrophyName(t.Key)} {t.Value}"));
+
+    /// <summary>Pokalens navn på dansk; spillene sender "soelv" uden ø.</summary>
+    public static string TrophyName(string key) => key switch
+    {
+        "" => "ingen",
+        "soelv" => "sølv",
+        _ => key,
+    };
 }

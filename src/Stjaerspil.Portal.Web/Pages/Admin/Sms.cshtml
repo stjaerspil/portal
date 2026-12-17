@@ -20,7 +20,7 @@
             <tbody>
                 @foreach (var r in Model.Usage.Rows)
                 {
-                    <tr data-testid="sms-row"><td>@SmsModel.KindText(r.Kind)</td><td>@SmsModel.StatusText(r.Status)</td><td>@r.Last24Hours</td><td>@r.Last30Days</td></tr>
+                    <tr data-testid="sms-row"><td data-label="Slags">@SmsModel.KindText(r.Kind)</td><td data-label="Status">@SmsModel.StatusText(r.Status)</td><td data-label="Døgn">@r.Last24Hours</td><td data-label="30 dage">@r.Last30Days</td></tr>
                 }
             </tbody>
         </table>

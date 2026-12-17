@@ -20,7 +20,7 @@
             <tbody>
                 @foreach (var s in Model.Stats)
                 {
-                    <tr data-testid="runde-row"><td>@s.Game</td><td>@s.Level</td><td>@s.Rounds</td><td>@s.Devices</td><td>@s.Players</td><td>@s.Median</td><td>@s.P90</td><td>@RunderModel.TrophyText(s.Trophies)</td></tr>
+                    <tr data-testid="runde-row"><td data-label="Spil">@s.Game</td><td data-label="Bane">@s.Level</td><td data-label="Runder">@s.Rounds</td><td data-label="Enheder">@s.Devices</td><td data-label="Spillere">@s.Players</td><td data-label="Median">@s.Median</td><td data-label="90 %">@s.P90</td><td data-label="Pokaler">@RunderModel.TrophyText(s.Trophies)</td></tr>
                 }
             </tbody>
         </table>
