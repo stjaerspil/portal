@@ -22,8 +22,8 @@ public static class GameCatalog
     public static readonly IReadOnlyList<GameInfo> All =
     [
         new("/spil/hole/", "Hullet",
-            "Styr et sort hul rundt i Stjær By, på Landet og på Pirat-øen. Slug ting, dyr og huse, voks dig stor og vind pokaler på 200 sekunder.",
-            Billeder("hole", 3), IsNew: true),
+            "Styr et sort hul rundt i Stjær By, på Landet, på Pirat-øen og i Dino-dalen. Slug ting, dyr og huse, voks dig stor og vind pokaler.",
+            Billeder("hole", 4), IsNew: true),
         new("/spil/dj/", "DJ Stjær",
             "Leg DJ: otte store puder tænder og slukker trommer, bas, guitar og flere. Det lyder altid godt, og dyrene danser med. Nu med disco og jungle.",
             Billeder("dj", 3), IsNew: true),
@@ -97,6 +97,10 @@ public static class GameCatalog
             new("land-e.mp3", "Bane 2, Landet: banjo og arcade E", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
             new("pirat-c.mp3", "Bane 3, Pirat-øen: pirat C", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
             new("pirat-e.mp3", "Bane 3, Pirat-øen: pirat E", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("dino-a.mp3", "Bane 4, Dino-dalen: orkester A", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("dino-b.mp3", "Bane 4, Dino-dalen: orkester B", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("dino-d.mp3", "Bane 4, Dino-dalen: orkester D", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("dino-e.mp3", "Bane 4, Dino-dalen: orkester E", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
             new("pokal.mp3", "Pokalen efter runden (cirkusfanfare)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
         ],
         // DJ Stjær: de otte spor i temaet disco, først alle sammen og så ét ad gangen (hver løkke to gange).

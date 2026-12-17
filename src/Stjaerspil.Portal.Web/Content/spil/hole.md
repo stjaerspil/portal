@@ -2,7 +2,7 @@
 
 Hullet er et sort hul i jorden, som barnet styrer rundt med fingeren. Alt, der er mindre end hullet, falder ned i det:
 kokosnødder, cykler, biler, dyr, træer og til sidst hele huse og byens kendte bygninger. Jo mere hullet sluger, jo
-større bliver det. Spillet har tre baner: Stjær By, Landet ved Bondegården og Pirat-øen. Der er ingen tekst, ingen
+større bliver det. Spillet har fire baner: Stjær By, Landet ved Bondegården, Pirat-øen og Dino-dalen. Der er ingen tekst, ingen
 køb og ingen personer i byen.
 
 ## Sådan spilles det
@@ -33,7 +33,7 @@ spillere, med billeder af de ting, de slugte.
 ### Albummet
 
 Første gang hullet sluger en ny slags ting, kommer den i albummet som et billede. Albummet har en side for hver bane og
-25 af byens kendte bygninger og steder.
+31 kendte bygninger og steder.
 
 ## Banerne
 
@@ -42,6 +42,7 @@ Første gang hullet sluger en ny slags ting, kommer den i albummet som et billed
 | 1. Stjær By | Byen fra forsidens bykort: kirken, skolen, Brugsen, villaer, søen med ænder og både | Busser og biler kører rundt | fra start |
 | 2. Landet | Marker, høballer, traktorer, møller og Bondegården | Dyrene løber lidt væk fra hullet | bronze i Stjær By |
 | 3. Pirat-øen | Palmer, hytter, kanoner, piratskibet, fyrtårnet og dødningeklippen | Tidevand og guldkister | bronze på Landet |
+| 4. Dino-dalen | Vulkanen, hulen, kæmperedet, dinoskelettet, brontosauren, sumpen og tjernen | Tyrannen, en kæmpe dinosaur, der går rundt | bronze på Pirat-øen |
 
 Når en bane er klaret med mindst bronze, viser slutskærmen en stor grøn pil, der går videre til næste bane.
 
@@ -50,10 +51,17 @@ Når en bane er klaret med mindst bronze, viser slutskærmen en stor grøn pil, 
 Havet langs øens kyst stiger og falder hvert **50. sekund**. Ved højvande står stranden under vand, og det, der ligger
 der, kan ikke sluges. Ved lavvande kommer stranden frem igen, og så ligger der **guldkister**, som giver 25 point hver.
 
+### Tyrannen i Dino-dalen
+
+Babydinoer, triceratopser og stegosaurer går rundt og løber lidt væk, langhalse og ankylosaurer går på stierne, og
+svaneøgler svømmer i vandet. Dinoerne brøler, når de bliver slugt. Tyrannen er dalens boss: den er større end alt
+andet og går rundt, så hullet først kan sluge den til sidst i runden. Den giver 150 point.
+
 ### Musik pr. bane
 
 Hver bane har sin egen musik, og et tilfældigt stykke spiller i hver runde. Stjær By har tre arcade-stykker med god
-bas, Landet tre stykker med banjo og arcade, og Pirat-øen to pirat-stykker. Efter runden spiller en kort cirkusfanfare
+bas, Landet tre stykker med banjo og arcade, Pirat-øen to pirat-stykker og Dino-dalen fire
+stykker for stort filmorkester. Efter runden spiller en kort cirkusfanfare
 til pokalen. Alle stykkerne kan høres nedenfor.
 
 ## Til forældre
