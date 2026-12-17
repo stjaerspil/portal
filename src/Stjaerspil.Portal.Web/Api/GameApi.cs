@@ -1,6 +1,3 @@
-using Microsoft.AspNetCore.Cors.Infrastructure;
-using Microsoft.Extensions.Options;
-using Stjaerspil.Portal.Application;
 using Stjaerspil.Portal.Domain.Accounts;
 using Stjaerspil.Portal.Web.Auth;
 
@@ -8,47 +5,36 @@ namespace Stjaerspil.Portal.Web.Api;
 
 /// <summary>
 /// API'et som spillene kalder gennem /sdk/stjaer.js. Spillene ligger på portalens eget domæne under /spil/&lt;navn&gt;/,
-/// så kaldene er same-origin og login-cookien følger med. CORS er der kun for de gamle subdomæner (*.stjaerspillet.dk).
+/// så kaldene er same-origin og login-cookien følger med. Der er ingen CORS: andre sider kan ikke læse svarene.
 /// Spillene får aldrig mobilnummeret, og kun navnet hvis det må vises.
 /// </summary>
 public static class GameApi
 {
-    public const string CorsPolicy = "games";
-
     public static IServiceCollection AddGameApi(this IServiceCollection services)
     {
         services.AddSingleton<GameOrigins>();
-        services.AddCors();
-        services.AddOptions<CorsOptions>().Configure<GameOrigins>((o, games) => o.AddPolicy(CorsPolicy, p => p
-            .SetIsOriginAllowed(games.IsAllowedOrigin)
-            .AllowCredentials()
-            .WithMethods("GET", "POST", "PUT", "DELETE")
-            .WithHeaders("Content-Type", "Accept")
-            .SetPreflightMaxAge(TimeSpan.FromHours(1))));
         return services;
     }
 
     public static IEndpointRouteBuilder MapGameApi(this IEndpointRouteBuilder app)
     {
-        var api = app.MapGroup("/api/v1").RequireCors(CorsPolicy);
+        var api = app.MapGroup("/api/v1");
         api.AddEndpointFilter(async (ctx, next) =>
         {
             var http = ctx.HttpContext;
             // Svar afhænger af hvem der er logget ind: må aldrig caches.
             http.Response.Headers.CacheControl = "no-store";
 
-            // CORS bestemmer kun hvem der må LÆSE svaret. Ændringer kræver derfor selv en kendt Origin
-            // (portalen eller et spil) og JSON, så en formular eller "simpel" request fra et andet sted ikke virker.
+            // Ændringer kræver portalens egen Origin og JSON, så en formular eller "simpel" request fra et andet sted ikke virker.
             if (!HttpMethods.IsGet(http.Request.Method) && !HttpMethods.IsHead(http.Request.Method))
             {
                 var origin = http.Request.Headers.Origin.ToString();
-                var games = http.RequestServices.GetRequiredService<GameOrigins>();
                 var self = $"{http.Request.Scheme}://{http.Request.Host}";
                 // Med en krop skal det være JSON (en formular eller text/plain fra en anden side bliver afvist).
                 var hasBody = http.Request.ContentLength > 0 || http.Request.ContentType is not null
                               || http.Request.Headers.TransferEncoding.Count > 0;
                 var json = !hasBody || http.Request.ContentType?.StartsWith("application/json", StringComparison.OrdinalIgnoreCase) == true;
-                if (!(origin == self || games.IsAllowedOrigin(origin)) || !json)
+                if (origin != self || !json)
                     return Results.StatusCode(StatusCodes.Status403Forbidden);
             }
             return await next(ctx);

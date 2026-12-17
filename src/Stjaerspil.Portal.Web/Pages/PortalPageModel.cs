@@ -13,8 +13,8 @@ public abstract class PortalPageModel : PageModel
     /// <summary>Den validerede tilbage-adresse, eller null.</summary>
     public string? ReturnUrl => HttpContext.RequestServices.GetRequiredService<GameOrigins>().SafeReturnUrl(Tilbage);
 
-    /// <summary>Er tilbage-adressen et spil (ikke en side på portalen)?</summary>
-    public bool ReturnsToGame => ReturnUrl is { } url && !url.StartsWith('/');
+    /// <summary>Er tilbage-adressen et spil (/spil/&lt;navn&gt;/...) og ikke en anden side på portalen?</summary>
+    public bool ReturnsToGame => ReturnUrl?.StartsWith("/spil/", StringComparison.Ordinal) == true;
 
     protected string WithReturn(string path) => GameOrigins.WithReturn(path, ReturnUrl);
 

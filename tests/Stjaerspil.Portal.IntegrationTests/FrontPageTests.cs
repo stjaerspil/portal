@@ -43,18 +43,18 @@ public class FrontPageTests(PortalFactory factory) : IClassFixture<PortalFactory
         {
             b.UseSetting("FrontPage:Games:0:Place", "tavernaen");
             b.UseSetting("FrontPage:Games:0:Name", "Testspil <1>");
-            b.UseSetting("FrontPage:Games:0:Url", "https://test.stjaerspillet.dk/");
+            b.UseSetting("FrontPage:Games:0:Url", "/spil/test/");
             b.UseSetting("FrontPage:Games:1:Place", "kirken");
             b.UseSetting("FrontPage:Games:1:Name", "Fremmed");
             b.UseSetting("FrontPage:Games:1:Url", "https://evil.example/");
             b.UseSetting("FrontPage:Games:2:Place", "raadhuset");
             b.UseSetting("FrontPage:Games:2:Name", "Ukendt sted");
-            b.UseSetting("FrontPage:Games:2:Url", "https://test.stjaerspillet.dk/");
+            b.UseSetting("FrontPage:Games:2:Url", "/spil/test/");
         });
 
         var html = await app.CreateClient().GetStringAsync("/", Ct);
 
-        Assert.Contains("href=\"https://test.stjaerspillet.dk/\" data-sted=\"tavernaen\">Testspil &lt;1&gt;</a>", html);
+        Assert.Contains("href=\"/spil/test/\" data-sted=\"tavernaen\">Testspil &lt;1&gt;</a>", html);
         Assert.DoesNotContain("evil.example", html);
         Assert.DoesNotContain("Ukendt sted", html);
     }

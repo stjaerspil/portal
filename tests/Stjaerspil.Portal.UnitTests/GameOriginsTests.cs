@@ -1,30 +1,10 @@
-using Microsoft.Extensions.Options;
-using Stjaerspil.Portal.Application;
 using Stjaerspil.Portal.Web.Auth;
 
 namespace Stjaerspil.Portal.UnitTests;
 
 public class GameOriginsTests
 {
-    private static readonly GameOrigins Games = new(Options.Create(new PortalOptions { GameDomain = "stjaerspillet.dk" }));
-
-    [Theory]
-    [InlineData("https://test.stjaerspillet.dk", true)]
-    [InlineData("https://bane-bygger.stjaerspillet.dk", true)]
-    [InlineData("https://TEST.stjaerspillet.dk", true)]
-    [InlineData("https://stjaerspillet.dk", false)]
-    [InlineData("https://www.stjaerspillet.dk", false)]
-    [InlineData("http://test.stjaerspillet.dk", false)]
-    [InlineData("https://test.stjaerspillet.dk:8443", false)]
-    [InlineData("https://a.b.stjaerspillet.dk", false)]
-    [InlineData("https://teststjaerspillet.dk", false)]
-    [InlineData("https://test.stjaerspillet.dk.evil.dk", false)]
-    [InlineData("https://evil.dk", false)]
-    [InlineData("null", false)]
-    [InlineData("", false)]
-    [InlineData(null, false)]
-    public void Only_game_subdomains_over_https_are_allowed_origins(string? origin, bool allowed) =>
-        Assert.Equal(allowed, Games.IsAllowedOrigin(origin));
+    private static readonly GameOrigins Games = new();
 
     [Theory]
     // Spil på portalens eget domæne: navnet kommer fra headeren (GET har ingen Origin, POST har portalens).
@@ -38,13 +18,13 @@ public class GameOriginsTests
     [InlineData(null, "../admin", null)]
     [InlineData(null, "a b", null)]
     [InlineData(null, "-x", null)]
-    // Gamle subdomæner: Origin afgør det, og headeren kan ikke bruges til at udgive sig for et andet spil.
-    [InlineData("https://borg.stjaerspillet.dk", null, "borg")]
-    [InlineData("https://borg.stjaerspillet.dk", "aos", "borg")]
+    // De gamle subdomæner er væk (17/12-2026) og får heller ikke et spilnavn.
+    [InlineData("https://borg.stjaerspillet.dk", null, null)]
+    [InlineData("https://borg.stjaerspillet.dk", "aos", null)]
     // Fremmede sider får aldrig et spilnavn.
     [InlineData("https://evil.dk", "kirken", null)]
     [InlineData("null", "kirken", null)]
-    public void Game_name_comes_from_the_header_on_our_own_domain_and_from_origin_on_old_subdomains(string? origin, string? header, string? expected) =>
+    public void Game_name_comes_from_the_header_and_only_on_our_own_domain(string? origin, string? header, string? expected) =>
         Assert.Equal(expected, Games.GameName(origin, header, "https://stjaerspillet.dk"));
 
     [Theory]
@@ -52,8 +32,8 @@ public class GameOriginsTests
     [InlineData("/", "/")]
     [InlineData("/spil/kirken/", "/spil/kirken/")]
     [InlineData("/spil/aos/?bane=3#start", "/spil/aos/?bane=3#start")]
-    [InlineData("https://test.stjaerspillet.dk/bane?id=3", "https://test.stjaerspillet.dk/bane?id=3")]
-    [InlineData("https://test.stjaerspillet.dk", "https://test.stjaerspillet.dk/")]
+    [InlineData("https://test.stjaerspillet.dk/bane?id=3", null)]
+    [InlineData("https://stjaerspillet.dk/spil/aos/", null)]
     [InlineData("//evil.dk", null)]
     [InlineData("/\\evil.dk", null)]
     [InlineData("https://evil.dk/", null)]
@@ -65,32 +45,14 @@ public class GameOriginsTests
     [InlineData("https://tæst.stjaerspillet.dk/x", null)]
     [InlineData("https://test\u3002stjaerspillet\u3002dk/", null)]
     [InlineData("https://\uFF54est.stjaerspillet.dk/", null)]
-    [InlineData("https://test.stjaerspillet.dk/æ", "https://test.stjaerspillet.dk/%C3%A6")]
     [InlineData("", null)]
     [InlineData(null, null)]
-    public void Return_url_is_local_path_or_game(string? url, string? expected) =>
+    public void Return_url_is_only_a_local_path(string? url, string? expected) =>
         Assert.Equal(expected, Games.SafeReturnUrl(url));
 
     [Fact]
     public void Long_return_urls_are_rejected() =>
         Assert.Null(Games.SafeReturnUrl("/" + new string('a', GameOrigins.MaxReturnUrlLength)));
-
-    [Fact]
-    public void Nothing_is_allowed_without_a_game_domain()
-    {
-        var none = new GameOrigins(Options.Create(new PortalOptions()));
-        Assert.False(none.IsAllowedOrigin("https://test.stjaerspillet.dk"));
-        Assert.Null(none.SafeReturnUrl("https://test.stjaerspillet.dk/"));
-        Assert.Equal("/x", none.SafeReturnUrl("/x"));
-    }
-
-    [Fact]
-    public void Insecure_origins_only_when_enabled()
-    {
-        var dev = new GameOrigins(Options.Create(new PortalOptions { GameDomain = "stjaerspil.test", AllowInsecureGameOrigins = true }));
-        Assert.True(dev.IsAllowedOrigin("http://spil.stjaerspil.test:5123"));
-        Assert.False(dev.IsAllowedOrigin("http://evil.test:5123"));
-    }
 
     [Fact]
     public void With_return_appends_encoded_parameter()

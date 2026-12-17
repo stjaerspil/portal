@@ -12,7 +12,8 @@ namespace Stjaerspil.Portal.IntegrationTests;
 /// <summary>Admin-siderne: kun admin med egen profil aktiv; godkend, afvis, skjul, data, spær og SMS-forbrug.</summary>
 public partial class AdminTests(PortalFactory factory) : IClassFixture<PortalFactory>
 {
-    private const string Game = "https://bane.stjaerspillet.dk";
+    // Spillet "bane" på /spil/bane/: portalens egen Origin og X-Stjaer-Spil.
+    private const string Game = "bane";
     private CancellationToken Ct => TestContext.Current.CancellationToken;
     private static int _next = 70000000;
     private static string NewPhone() => Interlocked.Increment(ref _next).ToString();
@@ -42,7 +43,7 @@ public partial class AdminTests(PortalFactory factory) : IClassFixture<PortalFac
         {
             Content = JsonContent.Create(new { type = "bane", title, data = data ?? new { felter = new[] { 1, 2 } } }),
         };
-        req.Headers.Add("Origin", Game);
+        req.Headers.Add("Origin", "https://stjaerspillet.dk"); req.Headers.Add("X-Stjaer-Spil", Game);
         var res = await client.SendAsync(req, Ct);
         Assert.Equal(HttpStatusCode.Created, res.StatusCode);
         return (await res.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("id").GetGuid();
@@ -140,7 +141,7 @@ public partial class AdminTests(PortalFactory factory) : IClassFixture<PortalFac
 
         var other = await SignInAsync(NewPhone());
         var req = new HttpRequestMessage(HttpMethod.Get, "/api/v1/indhold?type=bane");
-        req.Headers.Add("Origin", Game);
+        req.Headers.Add("Origin", "https://stjaerspillet.dk"); req.Headers.Add("X-Stjaer-Spil", Game);
         var list = await (await other.SendAsync(req, Ct)).Content.ReadFromJsonAsync<JsonElement>(Ct);
         Assert.Contains(list.GetProperty("items").EnumerateArray(), i => i.GetProperty("id").GetGuid() == id);
     }
@@ -170,7 +171,7 @@ public partial class AdminTests(PortalFactory factory) : IClassFixture<PortalFac
         {
             Content = JsonContent.Create(new { type = "bane", title = "Efter", data = new { ondt = true } }),
         };
-        put.Headers.Add("Origin", Game);
+        put.Headers.Add("Origin", "https://stjaerspillet.dk"); put.Headers.Add("X-Stjaer-Spil", Game);
         Assert.Equal(HttpStatusCode.OK, (await player.SendAsync(put, Ct)).StatusCode);
 
         var res = await ReviewAsync(admin, id, "godkend", version);

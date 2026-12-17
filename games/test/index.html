@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta http-equiv="Content-Security-Policy"
-          content="default-src 'self'; script-src 'self' https://stjaerspillet.dk; connect-src https://stjaerspillet.dk; style-src 'self'; img-src 'self' data: https://stjaerspillet.dk; base-uri 'none'; form-action 'none'" />
+          content="default-src 'self'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'" />
     <title>Testspil · Stjær Spillet</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="style.css" />
@@ -12,7 +12,7 @@
 <body>
 <main>
     <h1>Testspil</h1>
-    <p class="small">Viser hvem der spiller, via login fra stjaerspillet.dk.</p>
+    <p class="small">Viser hvem der spiller, via portalens login.</p>
 
     <div id="player" class="player" hidden>
         <span id="avatar" class="avatar" role="img"></span>
@@ -32,10 +32,10 @@
     <div class="actions">
         <button id="login" type="button" hidden><span aria-hidden="true">🔑</span> Log ind</button>
         <button id="switch" type="button" hidden><span aria-hidden="true">🔄</span> Skift spiller</button>
-        <a class="link" href="https://stjaerspillet.dk/">← Til Stjær Spillet</a>
+        <a class="link" href="/">← Til Stjær Spillet</a>
     </div>
 </main>
-<script src="https://stjaerspillet.dk/sdk/stjaer.js"></script>
+<script src="/sdk/stjaer.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

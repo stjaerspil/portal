@@ -4,10 +4,10 @@ using Microsoft.Playwright;
 namespace Stjaerspil.Portal.BrowserTests;
 
 /// <summary>
-/// Fælles login: et spil på et andet subdomæne bruger portalens login og ser den valgte spiller.
-/// Spillet er det rigtige testspil fra games/test (se <see cref="SubdomainFixture"/>).
+/// Fælles login: et spil under /spil/&lt;navn&gt;/ bruger portalens login og ser den valgte spiller.
+/// Spillet er det rigtige testspil fra games/test (se <see cref="TestspilFixture"/>).
 /// </summary>
-public partial class GameLoginTests(SubdomainFixture fx) : IClassFixture<SubdomainFixture>
+public partial class GameLoginTests(TestspilFixture fx) : IClassFixture<TestspilFixture>
 {
     public static TheoryData<string, string> Devices => new()
     {
@@ -25,7 +25,7 @@ public partial class GameLoginTests(SubdomainFixture fx) : IClassFixture<Subdoma
         page.Console += (_, m) => { if (m.Type == "error") errors.Add(m.Text); };
 
         // 1. Ikke logget ind: spillet viser "Log ind".
-        await page.GotoAsync(fx.GameUrl + "/");
+        await page.GotoAsync(fx.GameUrl);
         await Assertions.Expect(page.Locator("#status")).ToHaveTextAsync("Du er ikke logget ind.", new() { Timeout = 15_000 });
         await page.GetByRole(AriaRole.Button, new() { Name = "Log ind" }).ClickAsync();
 
@@ -52,7 +52,7 @@ public partial class GameLoginTests(SubdomainFixture fx) : IClassFixture<Subdoma
         // 3. Vælg Ida, og så tilbage i spillet, som viser Ida's figur (navnet må ikke vises).
         await page.WaitForURLAsync("**/profil/vaelg?**", new() { WaitUntil = WaitUntilState.Commit });
         await page.GetByRole(AriaRole.Button, new() { Name = "Ida, Enhjørning" }).ClickAsync();
-        await page.WaitForURLAsync(fx.GameUrl + "/", new() { WaitUntil = WaitUntilState.Commit });
+        await page.WaitForURLAsync(fx.GameUrl, new() { WaitUntil = WaitUntilState.Commit });
         await Assertions.Expect(page.Locator("#status")).ToHaveTextAsync("Et barn spiller.");
         await Assertions.Expect(page.Locator("#avatar")).ToHaveTextAsync("🦄");
         await Assertions.Expect(page.Locator("#name")).ToHaveTextAsync("Enhjørning");
@@ -60,8 +60,8 @@ public partial class GameLoginTests(SubdomainFixture fx) : IClassFixture<Subdoma
         // Gem en stjerne i portalens indholdslager: den venter på godkendelse og ses kun af Ida selv.
         await page.GetByRole(AriaRole.Button, new() { Name = "Gem stjernen" }).ClickAsync();
         await Assertions.Expect(page.Locator("#saved")).ToHaveTextAsync("Gemt! Den venter på godkendelse.");
-        await Assertions.Expect(page.GetByTestId("star")).ToHaveCountAsync(1);
-        await Assertions.Expect(page.GetByTestId("star")).ToContainTextAsync("Venter");
+        // Kun barnets egen stjerne venter (godkendte stjerner fra admin-testen kan også stå på listen).
+        await Assertions.Expect(page.GetByTestId("star").Filter(new() { HasText = "Venter" })).ToHaveCountAsync(1);
         await ScreenshotAsync(page, device, "spil-barn");
 
         // 4. Skift spiller fra spillet: til den voksne, og tilbage igen.
@@ -78,7 +78,7 @@ public partial class GameLoginTests(SubdomainFixture fx) : IClassFixture<Subdoma
         await ScreenshotAsync(page, device, "voksen-spoergsmaal");
         await page.GetByLabel(question!).FillAsync((numbers[0] * numbers[1]).ToString());
         await page.GetByRole(AriaRole.Button, new() { Name = "Fortsæt" }).ClickAsync();
-        await page.WaitForURLAsync(fx.GameUrl + "/", new() { WaitUntil = WaitUntilState.Commit });
+        await page.WaitForURLAsync(fx.GameUrl, new() { WaitUntil = WaitUntilState.Commit });
         await Assertions.Expect(page.Locator("#name")).ToHaveTextAsync("Martin");
         await Assertions.Expect(page.Locator("#status")).ToHaveTextAsync("Den voksne spiller.");
 
@@ -111,7 +111,7 @@ public partial class GameLoginTests(SubdomainFixture fx) : IClassFixture<Subdoma
         await game.WaitForURLAsync("**/profil/vaelg", new() { WaitUntil = WaitUntilState.Commit });
         await game.GetByRole(AriaRole.Button, new() { Name = "Bo, Ræv" }).ClickAsync();
         await game.WaitForURLAsync(fx.PortalUrl + "/", new() { WaitUntil = WaitUntilState.Commit });
-        await game.GotoAsync(fx.GameUrl + "/");
+        await game.GotoAsync(fx.GameUrl);
         await game.GetByRole(AriaRole.Button, new() { Name = "Gem stjernen" }).ClickAsync();
         var pending = game.GetByTestId("star").Filter(new() { HasText = "Venter" });
         await Assertions.Expect(pending).ToHaveCountAsync(1);
@@ -123,7 +123,7 @@ public partial class GameLoginTests(SubdomainFixture fx) : IClassFixture<Subdoma
         var errors = new List<string>();
         admin.Console += (_, m) => { if (m.Type == "error") errors.Add(m.Text); };
         await admin.GotoAsync(fx.PortalUrl + "/log-ind?tilbage=%2Fadmin");
-        await SignInAsync(admin, SubdomainFixture.AdminPhone);
+        await SignInAsync(admin, TestspilFixture.AdminPhone);
         await admin.WaitForURLAsync(new Regex("/admin$|/profil/ny"), new() { WaitUntil = WaitUntilState.Commit });
         if (admin.Url.Contains("/profil/ny"))
         {
