@@ -2,8 +2,8 @@
 
 Bondegården er et roligt og hyggeligt gårdspil, hvor barnet sår og høster, passer dyr, laver varer og leverer ordrer.
 Gården vokser langsomt fra tre marker og lidt hvede til en stor gård med køer, får, grise, ænder, heste, maskiner,
-en vejbod og en landevejskro. Senere kommer ridebane, dyrskue, sjældne dyr, en havn med skovlhjulsdamper, og
-stuehuset kan bygges om fra skur til slot. Alt foregår med fingeren, og der er ingen tekst i spillet: kun billeder, tal og tale.
+en vejbod og en landevejskro. Senere kommer ridebane, dyrskue, sjældne dyr, en havn med skovlhjulsdamper, en
+landsby, der vokser, og stuehuset kan bygges om fra skur til slot. Alt foregår med fingeren, og der er ingen tekst i spillet: kun billeder, tal og tale.
 
 Spillet er inspireret af gårdspil som Hay Day, men uden alt det, der skal få børn til at bruge penge:
 
@@ -29,7 +29,15 @@ Spillet er inspireret af gårdspil som Hay Day, men uden alt det, der skal få b
 ### Tale i stedet for tekst
 
 Når noget mangler, siger en dansk stemme det ("Der mangler hvede", "Der mangler mønter" og så videre), og der er tale
-ved nyt niveau, når noget er bygget, og når man får et hjerte fra en ven. Lyden kan slås fra i menuen øverst.
+ved nyt niveau, når noget er bygget, og når man får et hjerte fra en ven. Al tale er indtalt af et barn på 6 år, så
+det er et andet barn, der fortæller, hvad der sker. Lyden kan slås fra i menuen øverst.
+
+### Musikken
+
+Gården har ti stykker roligt musik med få instrumenter ad gangen: fele, banjo, harmonika, mandolin, mundharmonika,
+blokfløjte, klokkespil og guitar. De spiller i blandet rækkefølge, og det samme stykke spiller aldrig to gange i træk.
+Landsbyen har sine egne tre stykker, og dyrskuet, lirekassemanden, damperen og nyt niveau har hver sin lille melodi.
+Alle stykkerne kan høres nedenfor.
 
 ### Køer i husene
 
@@ -126,6 +134,31 @@ kasser er fyldt, sejler damperen af sted, og barnet får mønter (halvanden gang
 helt niveau og en ny samleting til kajen: anker, papegøje, skibsklokke, fyrtårn, skattekiste, kompas, flaskepost og
 galionsfigur. Damperen kommer igen efter 15 minutter.
 
+### Landsbyen vokser
+
+Fra niveau 15 kan barnet bruge sit overskud på at bygge landsbyen større. Landsby-knappen åbner landsbyen, hvor husene
+ligger i ringe rundt om torvet. Der er altid ét byggeri i gang som byggeplads med nogle kasser, der skal fyldes med
+mønter og varer fra laden. Et tryk på en kasse giver alt, hvad laden har, op til det, kassen mangler, så det kan gøres
+lidt ad gangen. Når alle kasser er fulde, bygger hammeren huset, der kommer landsbyfolk, og barnet får stjerner.
+
+| Byggeri | Mønter | Varer | Stjerner |
+|---|---|---|---|
+| 1. Brønd | 300 | 30 hvede, 20 majs | 25 |
+| 2. Skole | 500 | 10 brød, 20 æg, 20 gulerødder | 48 |
+| 3. Købmand | 800 | 20 mælk, 8 smør, 10 honning | 77 |
+| 4. Kirke | 1200 | 20 uld, 20 kartofler, 8 ost | 122 |
+| 5. Mølle | 1500 | 80 hvede, 60 majs, 20 sukkerroer | 116 |
+| 6. Smedje | 2000 | 40 kartofler, 15 bacon, 10 saft | 187 |
+| 7. Brandstation | 2500 | 40 æbler, 15 saft, 40 mælk | 203 |
+| 8. Legeplads | 3000 | 10 kager, 20 honning, 30 uld | 236 |
+| 9. Rådhus | 4000 | 20 ost, 20 smør, 15 kager | 337 |
+| 10. Station | 5000 | 30 bacon, 40 brød, 60 æg | 357 |
+| 11. Svømmehal | 6500 | 30 saft, 80 æbler, 60 kartofler | 485 |
+| 12. Stadion | 8000 | 25 kager, 30 ost, 40 bacon | 635 |
+
+Efter stadion kan man blive ved med at bygge huse til nye landsbyfolk. Det første hus koster 2000 mønter og 20 af to
+varer, og hvert nyt hus er 15 % dyrere end det forrige. De andre børns gårde ligger bag hjertet i landsbyen.
+
 ### Sjældne dyr og albummet
 
 Fra niveau 15 kommer sjældne dyr på besøg, mens spillet er åbent: det første efter 45 sekunder og derefter hvert 5.
@@ -170,7 +203,7 @@ Antallet af stjerner til næste niveau er 5 gange niveauet.
 | 12 | 60 | 8 | Andedam, Landevejskro |
 | 13 | 65 | 9 | Hestefold, 1 mark mere |
 | 14 | 70 | 9 | Ridebane |
-| 15 | 75 | 9 | Stuehus (skur til slot), Blomsterbed, Fugleskræmsel, pynte-butikken åbner, sjældne dyr på besøg |
+| 15 | 75 | 9 | Stuehus (skur til slot), Blomsterbed, Fugleskræmsel, pynte-butikken åbner, sjældne dyr på besøg, landsbyen begynder at vokse |
 | 16 | 80 | 9 | Dyrskuetelt, Bænk |
 | 17 | 85 | 9 | Flagstang, Fuglebad |
 | 18 | 90 | 9 | Havn med skovlhjulsdamper, Høstak |
