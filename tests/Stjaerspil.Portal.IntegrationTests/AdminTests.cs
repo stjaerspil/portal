@@ -72,6 +72,7 @@ public partial class AdminTests(PortalFactory factory) : IClassFixture<PortalFac
     [InlineData("/admin")]
     [InlineData("/admin/brugere")]
     [InlineData("/admin/sms")]
+    [InlineData("/admin/runder")]
     public async Task Admin_pages_require_login(string path)
     {
         var res = await factory.CreateBrowser().GetAsync(path, Ct);
@@ -83,6 +84,7 @@ public partial class AdminTests(PortalFactory factory) : IClassFixture<PortalFac
     [InlineData("/admin")]
     [InlineData("/admin/brugere")]
     [InlineData("/admin/sms")]
+    [InlineData("/admin/runder")]
     public async Task Admin_pages_are_closed_to_other_adults(string path)
     {
         var client = await SignInAsync(NewPhone());
@@ -277,6 +279,21 @@ public partial class AdminTests(PortalFactory factory) : IClassFixture<PortalFac
         Assert.Contains("Loginkode", html);
         Assert.Contains("Seneste døgn", html);
         Assert.DoesNotContain(phone, html);
+    }
+
+    [Fact]
+    public async Task Rounds_page_shows_rounds_per_game_and_level()
+    {
+        var guest = factory.CreateBrowser();
+        var req = new HttpRequestMessage(HttpMethod.Post, "/api/v1/rounds")
+        {
+            Content = System.Net.Http.Json.JsonContent.Create(new { level = 3, points = 1234, trophy = "guld", device = Guid.NewGuid() }),
+        };
+        req.Headers.Add("Origin", "https://stjaerspillet.dk"); req.Headers.Add("X-Stjaer-Spil", "admin-runder");
+        Assert.Equal(HttpStatusCode.NoContent, (await guest.SendAsync(req, Ct)).StatusCode);
+
+        var html = await (await AdminAsync()).GetStringAsync("/admin/runder", Ct);
+        Assert.Contains("<td>admin-runder</td><td>3</td><td>1</td><td>1</td><td>0</td><td>1234</td><td>1234</td><td>guld 1</td>", html);
     }
 
     [GeneratedRegex("[0-9]{6}")]

@@ -118,4 +118,37 @@ public class PlayTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new Score("hole", Guid.NewGuid(), points, Now));
         Assert.Throws<ArgumentOutOfRangeException>(() => new Score("hole", Guid.NewGuid(), 1, Now).Submit(points, Now));
     }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(GameRound.MaxLevel + 1)]
+    public void A_score_and_a_round_need_a_valid_level(int level)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Score("hole", Guid.NewGuid(), 1, Now, level));
+        Assert.False(GameRound.IsValidLevel(level));
+    }
+
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("", true)]
+    [InlineData("bronze", true)]
+    [InlineData("regnbue", true)]
+    [InlineData("Bronze", false)]
+    [InlineData("guld med tekst", false)]
+    [InlineData("abcdefghijklmnopq", false)]
+    public void A_trophy_is_a_short_lowercase_key(string? trophy, bool valid) =>
+        Assert.Equal(valid, GameRound.IsValidTrophy(trophy));
+
+    [Fact]
+    public void Percentile_picks_the_nearest_rank()
+    {
+        long[] none = [];
+        Assert.Equal(0, Application.Play.RoundService.Percentile(none, 0.5));
+        long[] one = [7];
+        Assert.Equal(7, Application.Play.RoundService.Percentile(one, 0.9));
+        var ten = Enumerable.Range(1, 10).Select(i => (long)i * 100).ToList();
+        Assert.Equal(500, Application.Play.RoundService.Percentile(ten, 0.5));
+        Assert.Equal(900, Application.Play.RoundService.Percentile(ten, 0.9));
+        Assert.Equal(1000, Application.Play.RoundService.Percentile(ten, 1));
+    }
 }

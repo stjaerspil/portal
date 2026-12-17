@@ -20,6 +20,7 @@ public static class DependencyInjection
         services.AddScoped<SavedStateService>();
         services.AddScoped<ShowcaseService>();
         services.AddScoped<ScoreService>();
+        services.AddScoped<RoundService>();
         services.AddScoped<Admin.AdminService>();
         return services;
     }
