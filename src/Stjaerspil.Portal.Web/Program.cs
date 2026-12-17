@@ -87,6 +87,7 @@ app.UseRateLimiter();
 app.MapStaticAssets();
 app.MapRazorPages().WithStaticAssets();
 app.MapGameApi();
+app.MapSeo();
 
 // /health/live: processen kører. /health: også databasen svarer (bruges af Coolify).
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });

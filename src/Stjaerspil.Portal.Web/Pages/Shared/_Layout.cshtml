@@ -6,6 +6,10 @@
     var tilbage = ViewData["Tilbage"] as string ?? "/";
     var tilbageTekst = ViewData["TilbageTekst"] as string ?? "Til forsiden";
     var medMenu = ViewData["UdenMenu"] is not true;
+    // Til Google og delte links. Kun offentlige sider findes på Google (Seo.IsIndexed); resten får noindex.
+    var titel = ViewData["FuldTitel"] as string ?? (ViewData["Title"] is string t ? $"{t} · {Seo.SiteName}" : Seo.SiteName);
+    var beskrivelse = ViewData["Beskrivelse"] as string ?? Seo.DefaultDescription;
+    var indekseres = ViewData["Noindex"] is not true && Seo.IsIndexed(Context.Request.Path.Value);
 }
 <!DOCTYPE html>
 <html lang="da">
@@ -13,7 +17,30 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#1d3557" />
-    <title>@(ViewData["Title"] is string t ? $"{t} · Stjær Spillet" : "Stjær Spillet")</title>
+    <title>@titel</title>
+    <meta name="description" content="@beskrivelse" />
+    @if (indekseres)
+    {
+        var url = Seo.BaseUrl(Context) + (Context.Request.Path.Value is { Length: > 1 } sti ? sti.TrimEnd('/') : "/");
+        <link rel="canonical" href="@url" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="@Seo.SiteName" />
+        <meta property="og:locale" content="da_DK" />
+        <meta property="og:title" content="@(ViewData["Title"] as string ?? titel)" />
+        <meta property="og:description" content="@beskrivelse" />
+        <meta property="og:url" content="@url" />
+        <meta property="og:image" content="@Seo.Absolute(Context, ViewData["Billede"] as string ?? Seo.ShareImage)" />
+        <meta name="twitter:card" content="summary_large_image" />
+        @if (ViewData["JsonLd"] is string jsonLd)
+        {
+            @* Data til søgemaskiner, ikke et script: CSP'en tillader det, og teksten er JSON-kodet (\u003C i stedet for <). "!" slår script-taghjælperen fra, så type ikke omkodes. *@
+            <!script type="application/ld+json">@Html.Raw(jsonLd)</!script>
+        }
+    }
+    else
+    {
+        <meta name="robots" content="noindex" />
+    }
     <link rel="icon" href="~/favicon.ico" sizes="32x32" />
     <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="~/apple-touch-icon.png" />

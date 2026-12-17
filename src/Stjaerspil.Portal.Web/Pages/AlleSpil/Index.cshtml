@@ -2,6 +2,9 @@
 @model Stjaerspil.Portal.Web.Pages.AlleSpil.IndexModel
 @{
     ViewData["Title"] = "Alle spil";
+    ViewData["Beskrivelse"] = $"Alle {Model.Games.Count} gratis børnespil på Stjær Spillet: "
+        + string.Join(", ", Model.Games.Take(5).Select(g => g.Title))
+        + " og flere. Billeder, musik og hvad hvert spil kan, til forældre.";
     ViewData["BodyClass"] = "side alle-spil";
 }
 <h1 class="title title-small">Alle spil</h1>

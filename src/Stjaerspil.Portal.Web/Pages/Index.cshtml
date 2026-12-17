@@ -2,6 +2,8 @@
 @model IndexModel
 @{
     ViewData["BodyClass"] = "forside";
+    ViewData["FuldTitel"] = "Stjær Spillet · Gratis spil for børn i Stjær";
+    ViewData["JsonLd"] = Seo.WebSiteJson(Seo.BaseUrl(HttpContext), Seo.DefaultDescription);
 }
 @section Head {
     <link rel="stylesheet" href="~/css/kort.css" asp-append-version="true" />
