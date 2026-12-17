@@ -21,7 +21,6 @@
   var portal = script && script.src ? new URL(script.src).origin : global.location.origin;
   var sameOrigin = portal === global.location.origin;
   // Spillet ligger på portalens domæne under /spil/<spil>/. Navnet sendes med, så portalen ved, hvis indhold det er.
-  // (Et spil på et gammelt subdomæne kendes i stedet på sin Origin, og må ikke sende ekstra headers på tværs af domæner.)
   var match = sameOrigin ? /^\/spil\/([a-z0-9](?:[a-z0-9-]*[a-z0-9])?)(?:\/|$)/.exec(global.location.pathname) : null;
   var spil = match ? match[1] : null;
 

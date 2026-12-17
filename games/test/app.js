@@ -1,4 +1,4 @@
-// Testspil: viser den aktive spiller fra portalen. Bruges til at prøve fælles login på et subdomæne.
+// Testspil: viser den aktive spiller fra portalen. Ligger på /spil/test/ og bruges til at prøve fælles login.
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };

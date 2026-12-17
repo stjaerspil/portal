@@ -422,10 +422,10 @@ Fejl fra API'et er JSON: `{ "fejl": "dansk tekst" }`. Teksten er skrevet til bru
 
 | Status | Hvornår | Body |
 | --- | --- | --- |
-| 400 | `/indhold` kaldt uden gyldig spil-`Origin` (fx åbnet direkte i browseren, eller fra `localhost`) | `{ fejl }` |
+| 400 | `/indhold` kaldt uden gyldigt spilnavn i `X-Stjaer-Spil` (fx åbnet direkte i browseren) | `{ fejl }` |
 | 400 | Ugyldig `type`, `title`, `data` eller `preview`; eller døgnloftet for rettelser er nået | `{ fejl }` |
 | 401 | `POST`, `PUT` eller `DELETE` uden login eller uden aktiv profil | `{ fejl: "Log ind og vælg en spiller først." }` |
-| 403 | Skrivende kald fra ukendt `Origin`, eller body der ikke er `application/json` | tom |
+| 403 | Skrivende kald med en anden `Origin` end portalens, eller body der ikke er `application/json` | tom |
 | 404 | Findes ikke, er ikke synligt, hører til et andet spil, eller er ikke dit (ved ret/slet) | `{ fejl }` |
 | 413 | Request over 1,5 MB | ikke nødvendigvis JSON |
 | 429 | Over 30 nye pr. profil pr. døgn | `{ fejl }` |
@@ -460,8 +460,7 @@ try {
 - Login-cookien sendes også til spillets egen server (samme domæne). Spillets server må ikke logge cookies eller request-headers.
 - Lokal udvikling: uden portalen findes `/sdk/stjaer.js` ikke, og `window.Stjaer` mangler. Byg spillet, så det virker
   uden (ingen spiller, intet gemt indhold), eller kør portalen lokalt og servér spillet under `/spil/<navn>/` på samme vært.
-- Gamle subdomæner (`https://<navn>.stjaerspillet.dk`) virker indtil videre stadig med CORS og `credentials: "include"`,
-  hvor spillet kendes på `Origin`. De udfases; nye spil må ikke bruge dem.
+- Gamle subdomæner (`https://<navn>.stjaerspillet.dk`) virker ikke længere (fjernet 17/12-2026): ingen CORS, og "tilbage" er altid en sti.
 
 ## Findes IKKE endnu
 

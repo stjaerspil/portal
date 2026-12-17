@@ -50,14 +50,6 @@ if (app.Environment.IsDevelopment() && app.Services.GetService<FakeSmsGateway>()
     throw new InvalidOperationException("Rigtig SMS-gateway er ikke tilladt i Development. Brug Sms__Provider=Fake.");
 
 app.UseForwardedHeaders();
-// Efter login/valg af spiller sendes man tilbage til spillet; form-action skal derfor tillade spil-domænerne.
-var portalOptions = app.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<PortalOptions>>().Value;
-var formAction = string.IsNullOrWhiteSpace(portalOptions.GameDomain)
-    ? "'self'"
-    : $"'self' https://*.{portalOptions.GameDomain.Trim('.')}"
-      + (portalOptions.AllowInsecureGameOrigins
-          ? $" http://*.{portalOptions.GameDomain.Trim('.')}:* https://*.{portalOptions.GameDomain.Trim('.')}:*"
-          : "");
 app.Use(async (context, next) =>
 {
     var h = context.Response.Headers;
@@ -67,7 +59,7 @@ app.Use(async (context, next) =>
     h.XFrameOptions = "DENY";
     h.ContentSecurityPolicy =
         "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; " +
-        "object-src 'none'; base-uri 'self'; form-action " + formAction + "; frame-ancestors 'none'";
+        "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
     await next(context);
 });
 if (!app.Environment.IsDevelopment())
@@ -79,7 +71,6 @@ app.UseStatusCodePagesWithReExecute("/Fejl", "?kode={0}");
 app.UseCanonicalHost();
 
 app.UseRouting();
-app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();

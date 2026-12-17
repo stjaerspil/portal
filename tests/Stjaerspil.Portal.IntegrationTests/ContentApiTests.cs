@@ -14,8 +14,10 @@ namespace Stjaerspil.Portal.IntegrationTests;
 /// <summary>Indholdslageret: gem, synlighed (godkendt + eget), grænser, spil-adskillelse, admin-SMS og sletning.</summary>
 public partial class ContentApiTests(PortalFactory factory) : IClassFixture<PortalFactory>
 {
-    private const string Game = "https://bane.stjaerspillet.dk";
-    private const string OtherGame = "https://tegn.stjaerspillet.dk";
+    // Spillenes navne (de ligger på /spil/<navn>/ og kalder med portalens egen Origin og X-Stjaer-Spil).
+    private const string Game = "bane";
+    private const string OtherGame = "tegn";
+    private const string Portal = "https://stjaerspillet.dk";
     private CancellationToken Ct => TestContext.Current.CancellationToken;
     private static int _next = 90000000;
     private static string NewPhone() => Interlocked.Increment(ref _next).ToString();
@@ -41,9 +43,17 @@ public partial class ContentApiTests(PortalFactory factory) : IClassFixture<Port
     private static HttpRequestMessage Request(HttpMethod method, string url, object? body = null, string origin = Game)
     {
         var req = new HttpRequestMessage(method, url);
-        req.Headers.Add("Origin", origin);
+        // En fuld adresse er en fremmed side; ellers er det et spils navn.
+        if (origin.StartsWith("https://", StringComparison.Ordinal)) req.Headers.Add("Origin", origin);
+        else AsGame(req, origin);
         if (body is not null) req.Content = JsonContent.Create(body);
         return req;
+    }
+
+    private static void AsGame(HttpRequestMessage req, string game)
+    {
+        req.Headers.Add("Origin", Portal);
+        req.Headers.Add("X-Stjaer-Spil", game);
     }
 
     private async Task<JsonElement> SaveAsync(HttpClient client, string title = "Min bane", object? data = null, string? preview = Png, string origin = Game)
@@ -202,7 +212,7 @@ public partial class ContentApiTests(PortalFactory factory) : IClassFixture<Port
         {
             Content = new StringContent("{\"type\":\"bane\",\"title\":\"x\",\"data\":1}", Encoding.UTF8, "text/plain"),
         };
-        req.Headers.Add("Origin", Game);
+        AsGame(req, Game);
         var res = await alice.SendAsync(req, Ct);
         Assert.Contains(res.StatusCode, new[] { HttpStatusCode.Forbidden, HttpStatusCode.UnsupportedMediaType });
         Assert.DoesNotContain(await ListAsync(alice), i => i.GetProperty("mine").GetBoolean());
@@ -226,7 +236,7 @@ public partial class ContentApiTests(PortalFactory factory) : IClassFixture<Port
         var alice = await PlayerAsync(NewPhone());
         var body = $"{{\"type\":{JsonSerializer.Serialize(type)},\"title\":{JsonSerializer.Serialize(title)},\"data\":{dataJson},\"preview\":{JsonSerializer.Serialize(preview)}}}";
         var req = new HttpRequestMessage(HttpMethod.Post, "/api/v1/indhold") { Content = new StringContent(body, Encoding.UTF8, "application/json") };
-        req.Headers.Add("Origin", Game);
+        AsGame(req, Game);
         var res = await alice.SendAsync(req, Ct);
         Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
         Assert.True((await res.Content.ReadFromJsonAsync<JsonElement>(Ct)).TryGetProperty("fejl", out _));
@@ -245,10 +255,10 @@ public partial class ContentApiTests(PortalFactory factory) : IClassFixture<Port
         new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }.CopyTo(image, 0);
         var preview = "data:image/png;base64," + Convert.ToBase64String(image);
 
-        var saved = await SaveAsync(alice, "Stor bane", data, preview, origin: "https://aos.stjaerspillet.dk");
+        var saved = await SaveAsync(alice, "Stor bane", data, preview, origin: "aos");
         var id = saved.GetProperty("id").GetGuid();
 
-        var res = await alice.SendAsync(Request(HttpMethod.Get, $"/api/v1/indhold/{id}", origin: "https://aos.stjaerspillet.dk"), Ct);
+        var res = await alice.SendAsync(Request(HttpMethod.Get, $"/api/v1/indhold/{id}", origin: "aos"), Ct);
         var full = await res.Content.ReadFromJsonAsync<JsonElement>(Ct);
         // Samme JSON-værdi (tegn som æøå må gerne komme tilbage uden \u-escape).
         using var sent = JsonDocument.Parse(json);
@@ -287,7 +297,7 @@ public partial class ContentApiTests(PortalFactory factory) : IClassFixture<Port
         {
             Content = new StringContent("{\"type\":\"bane\",\"title\":\"a\\ud800\",\"data\":1}", Encoding.UTF8, "application/json"),
         };
-        req.Headers.Add("Origin", Game);
+        AsGame(req, Game);
         Assert.Equal(HttpStatusCode.BadRequest, (await alice.SendAsync(req, Ct)).StatusCode);
     }
 

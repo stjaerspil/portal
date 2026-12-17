@@ -121,5 +121,6 @@ Se `docs/portal-api-for-spil.md` for felter, grænser og eksempler.
 ## 5. Afprøv
 
 Åbn et af spillene, fx `https://stjaerspillet.dk/spil/kirken/`: topbjælken viser, hvem der spiller, og har "Log ind" eller "Skift spiller".
-`https://test.stjaerspillet.dk` (kilden i `games/test`) er testspillet fra før flytningen til ét domæne. Det ligger stadig på et
-subdomæne og bruges af `tests/Stjaerspil.Portal.BrowserTests/GameLoginTests.cs` til at afprøve den gamle vej (CORS og delt cookie).
+Testspillet (kilden i `games/test`) ligger på `/spil/test/` og bruges af `tests/Stjaerspil.Portal.BrowserTests/GameLoginTests.cs`
+til at afprøve login, skift spiller og indholdslageret. Subdomæner (`<navn>.stjaerspillet.dk`) er ikke længere understøttet (17/12-2026):
+portalen har ingen CORS, og "tilbage" efter login er altid en sti.

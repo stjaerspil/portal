@@ -8,10 +8,10 @@ using Stjaerspil.Portal.Infrastructure.Persistence;
 
 namespace Stjaerspil.Portal.IntegrationTests;
 
-/// <summary>Spil-API'et (/api/v1/mig), CORS for *.stjaerspillet.dk og "tilbage til spillet" efter login.</summary>
+/// <summary>Spil-API'et (/api/v1/mig), ingen CORS og "tilbage til spillet" (en sti på portalen) efter login.</summary>
 public partial class GameApiTests(PortalFactory factory) : IClassFixture<PortalFactory>
 {
-    private const string Game = "https://test.stjaerspillet.dk";
+    private const string Game = "/spil/test";
     private CancellationToken Ct => TestContext.Current.CancellationToken;
     private static int _next = 70000000;
     private static string NewPhone() => Interlocked.Increment(ref _next).ToString();
@@ -34,10 +34,10 @@ public partial class GameApiTests(PortalFactory factory) : IClassFixture<PortalF
             ["NameMayBeShown"] = showName ? "true" : "false",
         }, Ct);
 
-    private async Task<JsonElement> MeAsync(HttpClient client, string origin = Game)
+    private async Task<JsonElement> MeAsync(HttpClient client)
     {
+        // Spillet ligger på portalens eget domæne: en GET uden Origin.
         using var req = new HttpRequestMessage(HttpMethod.Get, "/api/v1/mig");
-        req.Headers.Add("Origin", origin);
         var res = await client.SendAsync(req, Ct);
         res.EnsureSuccessStatusCode();
         return await res.Content.ReadFromJsonAsync<JsonElement>(Ct);
@@ -52,40 +52,30 @@ public partial class GameApiTests(PortalFactory factory) : IClassFixture<PortalF
         Assert.Equal("https://stjaerspillet.dk/log-ind", me.GetProperty("links").GetProperty("login").GetString());
     }
 
-    [Fact]
-    public async Task Cors_allows_game_subdomain_with_credentials_and_never_caches()
-    {
-        using var req = new HttpRequestMessage(HttpMethod.Get, "/api/v1/mig");
-        req.Headers.Add("Origin", Game);
-        var res = await factory.CreateBrowser().SendAsync(req, Ct);
-
-        Assert.Equal(Game, res.Headers.GetValues("Access-Control-Allow-Origin").Single());
-        Assert.Equal("true", res.Headers.GetValues("Access-Control-Allow-Credentials").Single());
-        Assert.Contains("no-store", res.Headers.CacheControl?.ToString());
-    }
-
     [Theory]
+    [InlineData("https://test.stjaerspillet.dk")]
     [InlineData("https://evil.dk")]
-    [InlineData("http://test.stjaerspillet.dk")]
-    [InlineData("https://www.stjaerspillet.dk")]
-    public async Task Cors_ignores_other_origins(string origin)
+    public async Task Api_has_no_cors_and_is_never_cached(string origin)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, "/api/v1/mig");
         req.Headers.Add("Origin", origin);
         var res = await factory.CreateBrowser().SendAsync(req, Ct);
         Assert.False(res.Headers.Contains("Access-Control-Allow-Origin"));
+        Assert.Contains("no-store", res.Headers.CacheControl?.ToString());
     }
 
     [Fact]
-    public async Task Preflight_from_game_is_allowed()
+    public async Task Old_subdomain_cannot_change_anything()
     {
-        using var req = new HttpRequestMessage(HttpMethod.Options, "/api/v1/mig");
-        req.Headers.Add("Origin", Game);
-        req.Headers.Add("Access-Control-Request-Method", "GET");
-        req.Headers.Add("Access-Control-Request-Headers", "content-type");
-        var res = await factory.CreateBrowser().SendAsync(req, Ct);
-        Assert.True(res.IsSuccessStatusCode, res.StatusCode.ToString());
-        Assert.Equal(Game, res.Headers.GetValues("Access-Control-Allow-Origin").Single());
+        var (client, _) = await SignInAsync(NewPhone());
+        await CreateOwnAsync(client);
+        using var req = new HttpRequestMessage(HttpMethod.Post, "/api/v1/indhold")
+        {
+            Content = JsonContent.Create(new { type = "bane", title = "x", data = 1 }),
+        };
+        req.Headers.Add("Origin", "https://test.stjaerspillet.dk");
+        req.Headers.Add("X-Stjaer-Spil", "test");
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.SendAsync(req, Ct)).StatusCode);
     }
 
     [Fact]
@@ -182,7 +172,7 @@ public partial class GameApiTests(PortalFactory factory) : IClassFixture<PortalF
         var client = factory.CreateBrowser();
         await client.PostFormAsync("/log-ind?tilbage=" + Uri.EscapeDataString(Game + "/"), new Dictionary<string, string> { ["Phone"] = phone }, Ct);
         var html = await client.GetStringAsync("/log-ind/kode", Ct);
-        Assert.Contains("href=\"/log-ind?tilbage=https%3A%2F%2Ftest.stjaerspillet.dk%2F\"", html);
+        Assert.Contains("href=\"/log-ind?tilbage=%2Fspil%2Ftest%2F\"", html);
     }
 
     [Fact]
@@ -209,6 +199,7 @@ public partial class GameApiTests(PortalFactory factory) : IClassFixture<PortalF
     [Theory]
     [InlineData("https://evil.dk/")]
     [InlineData("//evil.dk")]
+    [InlineData("https://test.stjaerspillet.dk/")]
     public async Task Foreign_return_urls_are_ignored(string tilbage)
     {
         var phone = NewPhone();

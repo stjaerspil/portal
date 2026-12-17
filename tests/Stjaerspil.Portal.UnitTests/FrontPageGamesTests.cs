@@ -4,11 +4,10 @@ namespace Stjaerspil.Portal.UnitTests;
 
 public class FrontPageGamesTests
 {
-    // Står i stedet for GameOrigins.SafeReturnUrl: lokale stier og spil-subdomæner er sikre.
-    private static string? Safe(string? url) =>
-        url is not null && (url.StartsWith('/') || url.StartsWith("https://test.stjaerspillet.dk", StringComparison.Ordinal)) ? url : null;
+    // Står i stedet for GameOrigins.SafeReturnUrl: kun lokale stier er sikre.
+    private static string? Safe(string? url) => url is not null && url.StartsWith('/') && !url.StartsWith("//") ? url : null;
 
-    private static GameLink Game(string place, string name = "Testspil", string url = "https://test.stjaerspillet.dk/") =>
+    private static GameLink Game(string place, string name = "Testspil", string url = "/spil/test/") =>
         new() { Place = place, Name = name, Url = url };
 
     [Fact]
@@ -18,14 +17,15 @@ public class FrontPageGamesTests
 
         Assert.Empty(skipped);
         Assert.Collection(games,
-            g => { Assert.Equal("kirken", g.Place); Assert.Equal("Kirkespil", g.Name); Assert.Equal("https://test.stjaerspillet.dk/", g.Url); },
+            g => { Assert.Equal("kirken", g.Place); Assert.Equal("Kirkespil", g.Name); Assert.Equal("/spil/test/", g.Url); },
             g => { Assert.Equal("tavernaen", g.Place); Assert.Equal("/spil/x", g.Url); });
     }
 
     [Theory]
-    [InlineData("raadhuset", "Spil", "https://test.stjaerspillet.dk/")]   // ukendt sted
-    [InlineData("kirken", "", "https://test.stjaerspillet.dk/")]          // intet navn
+    [InlineData("raadhuset", "Spil", "/spil/test/")]   // ukendt sted
+    [InlineData("kirken", "", "/spil/test/")]          // intet navn
     [InlineData("kirken", "Spil", "https://evil.example/")]               // fremmed adresse
+    [InlineData("kirken", "Spil", "https://test.stjaerspillet.dk/")]      // gammelt subdomæne
     [InlineData("kirken", "Spil", "javascript:alert(1)")]
     [InlineData("kirken", "Spil", "")]
     public void Invalid_games_are_skipped(string place, string name, string url)
