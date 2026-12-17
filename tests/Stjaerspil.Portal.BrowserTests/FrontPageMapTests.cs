@@ -72,6 +72,9 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
         await Assertions.Expect(page.Locator(".bld[data-id=gamleskole]")).ToHaveAttributeAsync("aria-label", "Den gamle skole");
         await Assertions.Expect(page.Locator(".bld[data-id=spejderhytten]")).ToHaveAttributeAsync("aria-label", "Spejderhytten");
         await Assertions.Expect(page.Locator(".bld[data-id=hullet]")).ToHaveAttributeAsync("aria-label", "Hullet");
+        // Diskokuglen hænger ved Spejderhytten (DJ Stjær).
+        await Assertions.Expect(page.Locator(".bld[data-id=spejderhytten] .disko")).ToHaveCountAsync(1);
+        await Assertions.Expect(page.Locator(".bld[data-id=spejderhytten] .disko-lys")).ToHaveCountAsync(5);
         await Assertions.Expect(page.Locator("#kort .mark")).ToHaveCountAsync(1);
         // Kortet fylder skærmen, og siden kan ikke rulle.
         Assert.True(await page.EvaluateAsync<bool>("() => { const r = document.getElementById('kort').getBoundingClientRect(); return r.width === innerWidth && r.height === innerHeight && document.documentElement.scrollHeight <= innerHeight; }"));

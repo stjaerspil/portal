@@ -28,6 +28,11 @@ body.forside { background: #7fd3ee; overflow: hidden; -webkit-tap-highlight-colo
 @keyframes kort-drift { from { transform: translateX(-300px); } to { transform: translateX(300px); } }
 .tw { animation: kort-tw 3s ease-in-out infinite; }
 @keyframes kort-tw { 50% { opacity: .25; } }
+.disko-lys, .disko-glimt { animation-duration: 1.1s; }
+.disko-lys[data-k="1"], .disko-glimt[data-k="1"] { animation-delay: -.25s; }
+.disko-lys[data-k="2"], .disko-glimt[data-k="2"] { animation-delay: -.5s; }
+.disko-lys[data-k="3"], .disko-glimt[data-k="3"] { animation-delay: -.75s; }
+.disko-lys[data-k="4"] { animation-delay: -.95s; }
 .blink { animation: kort-blink 1.2s steps(1) infinite; }
 @keyframes kort-blink { 50% { opacity: .2; } }
 
