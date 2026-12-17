@@ -24,6 +24,9 @@ public static class GameCatalog
         new("/spil/hole/", "Hullet",
             "Styr et sort hul rundt i Stjær By, på Landet og på Pirat-øen. Slug ting, dyr og huse, voks dig stor og vind pokaler på 200 sekunder.",
             Billeder("hole", 3), IsNew: true),
+        new("/spil/dj/", "DJ Stjær",
+            "Leg DJ: otte store puder tænder og slukker trommer, bas, guitar og flere. Det lyder altid godt, og dyrene danser med.",
+            Billeder("dj", 3), IsNew: true),
         new("/spil/gaard/", "Bondegården",
             "Så og høst på din egen gård, pas dyrene og lav varer til ordrerne. Tjen mønter og lås nye marker, dyr og maskiner op.",
             Billeder("gaard", 3), IsNew: true),
@@ -95,6 +98,19 @@ public static class GameCatalog
             new("pirat-c.mp3", "Bane 3, Pirat-øen: pirat C", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
             new("pirat-e.mp3", "Bane 3, Pirat-øen: pirat E", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
             new("pokal.mp3", "Pokalen efter runden (cirkusfanfare)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+        ],
+        // DJ Stjær: de otte spor i temaet disco, først alle sammen og så ét ad gangen (hver løkke to gange).
+        ["dj"] =
+        [
+            new("disco-alle.mp3", "Disco: alle otte spor på én gang", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("disco-trommer.mp3", "Disco: trommer", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("disco-perc.mp3", "Disco: percussion (congas, tamburin og klap)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("disco-bas.mp3", "Disco: bas", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("disco-guitar.mp3", "Disco: guitar", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("disco-klaver.mp3", "Disco: el-klaver", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("disco-strygere.mp3", "Disco: strygere", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("disco-blaes.mp3", "Disco: blæsere", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("disco-synth.mp3", "Disco: synth", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
         ],
         ["tog"] =
         [

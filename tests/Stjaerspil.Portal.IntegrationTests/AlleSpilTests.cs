@@ -77,6 +77,37 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
         Assert.Equal("audio/mpeg", mp3.Content.Headers.ContentType?.MediaType);
     }
 
+    [Fact]
+    public async Task Dj_stjaer_has_a_page_with_every_track_of_the_disco_theme()
+    {
+        var app = factory.WithWebHostBuilder(b =>
+        {
+            b.UseSetting("FrontPage:Games:0:Place", "spejderhytten");
+            b.UseSetting("FrontPage:Games:0:Name", "DJ Stjær");
+            b.UseSetting("FrontPage:Games:0:Url", "/spil/dj/");
+            b.UseSetting("FrontPage:Games:1:Place", "bondegaarden");
+            b.UseSetting("FrontPage:Games:1:Name", "Gård");
+            b.UseSetting("FrontPage:Games:1:Url", "/spil/gaard/");
+        });
+        var client = app.CreateClient();
+
+        var oversigt = await client.GetStringAsync("/alle-spil", Ct);
+        Assert.Contains("href=\"/alle-spil/dj\"", oversigt);
+        Assert.Contains("src=\"/img/spil/dj-1.jpg\"", oversigt);
+        // Det nyeste spil står først.
+        Assert.True(oversigt.IndexOf("DJ Stjær", StringComparison.Ordinal) < oversigt.IndexOf("Bondegården", StringComparison.Ordinal));
+
+        var html = await client.GetStringAsync("/alle-spil/dj", Ct);
+        Assert.Contains("DJ Stjær</h1>", html);
+        Assert.Contains("<table>", html);
+        Assert.Contains("href=\"/spil/dj/\"", html);
+        Assert.Equal(9, System.Text.RegularExpressions.Regex.Matches(html, "<audio controls preload=\"none\" src=\"/musik/dj/disco-[a-z]+\\.mp3\"").Count);
+
+        var mp3 = await client.GetAsync("/musik/dj/disco-alle.mp3", HttpCompletionOption.ResponseHeadersRead, Ct);
+        Assert.Equal(HttpStatusCode.OK, mp3.StatusCode);
+        Assert.Equal("audio/mpeg", mp3.Content.Headers.ContentType?.MediaType);
+    }
+
     [Theory]
     [InlineData("/alle-spil/aos")]          // ikke på kortet her
     [InlineData("/alle-spil/findes-ikke")]
