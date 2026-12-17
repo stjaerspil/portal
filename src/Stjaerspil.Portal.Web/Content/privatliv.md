@@ -7,7 +7,7 @@ Alt er gratis, uden reklamer, og det bliver ved med at være sådan.
 
 ## Hvem står bag?
 
-Aarhus IT ApS, Vestebro 80 (CVR: 37978183). Skriv hvis du har spørgsmål.
+**Martin Fisker, Vesterbro 80.** Skriv hvis du har spørgsmål.
 
 ## Hvad gemmer vi?
 
