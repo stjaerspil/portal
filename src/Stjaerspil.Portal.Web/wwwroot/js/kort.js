@@ -349,6 +349,17 @@ function building(g,n){
     s+=pg([[i+2.2,j,h+.25],[i+3.3,j,h+.05],[i+3.3,j+d+.05,h+.05],[i+2.2,j+d+.05,h+.25]],shade(rf,.2))+pg([[i+2.2,j+d+.05,h+.25],[i+3.3,j+d+.05,h+.05],[i+3.3,j+d+.05,h-.02],[i+2.2,j+d+.05,h+.18]],'#fff');
     // bænkesæt foran hytten
     s+=box(i+.6,j+1.65,.6,.3,.18,'#6b5a45')+box(i+.55,j+1.55,.7,.05,.1,'#7d6a52')+box(i+.55,j+2,.7,.05,.1,'#7d6a52');
+    // diskokuglen (DJ Stjær bor her, Martin 17/12-2026): på en stang foran halvtaget, med farvede lyspletter omkring
+    const [kx,ky]=P(i+2.3,j+2,1.5),kr=16;
+    [[1.75,1.75,'#ff5fa2'],[2.75,1.7,'#ffd23f'],[2.0,2.3,'#3da9fc'],[2.75,2.2,'#9d8df1'],[1.5,2.15,'#5ad17a']].forEach(([u,v,c],k)=>{
+      const [lx,ly]=P(i+u,j+v);s+=`<ellipse class="tw disko-lys" data-k="${k}" cx="${f(lx)}" cy="${f(ly)}" rx="11" ry="5.5" fill="${c}" opacity=".85"/>`});
+    s+=ln([i+2.3,j+2,0],[i+2.3,j+2,1.5],'#6b6f75',3)+`<g class="disko" transform="translate(${f(kx)},${f(ky)})">`+
+      `<circle r="${kr}" fill="#c9d1da" stroke="#7d8792" stroke-width="1.5"/><path d="M-6 -14 A16 16 0 0 0 -14 6 L-8 8 A10 13 0 0 1 -2 -13Z" fill="#fff" opacity=".7"/>`;
+    [-8,0,8].forEach(y=>{const x=Math.sqrt(kr*kr-y*y);s+=`<line x1="${f(-x)}" y1="${y}" x2="${f(x)}" y2="${y}" stroke="#7d8792" stroke-width="1"/>`});
+    [6,12].forEach(rx=>s+=`<ellipse rx="${rx}" ry="${kr}" fill="none" stroke="#7d8792" stroke-width="1"/>`);
+    s+=`<line y1="${-kr}" y2="${kr}" stroke="#7d8792" stroke-width="1"/>`;
+    [[-9,-9,'#fff'],[8,-5,'#ffd23f'],[-3,8,'#ff5fa2'],[10,9,'#3da9fc']].forEach(([x,y,c],k)=>s+=`<path class="tw disko-glimt" data-k="${k}" transform="translate(${x},${y})" d="M0 -7 L1.8 -1.8 L7 0 L1.8 1.8 L0 7 L-1.8 1.8 L-7 0 L-1.8 -1.8Z" fill="${c}"/>`);
+    s+='</g>';
     top=P(i+w/2,j+d/2,2);h=1.4;
   }else if(g.kind==='firehut'){w=2.4;d=1.6;h=1.2;
     // Bålhytten nord for skolen: åben træhytte om et bål, og multibanen ved siden af.
