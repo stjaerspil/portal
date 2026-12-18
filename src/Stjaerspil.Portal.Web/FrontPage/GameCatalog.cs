@@ -103,6 +103,9 @@ public static class GameCatalog
         ["orm"] =
         [
             new("orm-c.mp3", "Runden (boblende synthpop)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("orm-f.mp3", "Runden (hurtig synthpop)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("orm-g.mp3", "Runden (tyggegummi-pop)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("orm-h.mp3", "Runden (nuttet synthpop med klap)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
         ],
         ["hole"] =
         [
