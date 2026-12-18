@@ -192,3 +192,14 @@ Fælles
 - [x] `/admin/runder`: runder, enheder, spillere, median, 90 %-grænse og pokaler pr. spil og bane de seneste 30 dage.
 - [x] SDK: `Stjaer.sendPoint(point, level)`, `Stjaer.hentRangliste(level)`, `Stjaer.sendRunde({ level, points, trophy })`.
 - [x] Privatlivsteksten nævner ranglister og spillede runder.
+
+## Figurbyggeren (18/12-2026)
+
+- [x] Barnets figur bygges af fem lag: dyr (20), farve (8), hovedpynt (12), ting (8) og baggrund (8): 122.880 figurer. Kun dyr og en robot.
+- [x] Delene tegnes af `tools/figur/figur.mjs` (kopieret fra DJ Stjær) og skrives til `Web/Figurer/figur-dele.json` med `node tools/figur/skriv.mjs`.
+- [x] Nøglen `<dyr>-<farve>-<hovedpynt>-<ting>-<baggrund>` (fx `fox-2-1-0-5`) gemmes på profilen. Gamle nøgler (`fox`) er stadig gyldige.
+- [x] `GET /figur/<nøgle>.svg` tegner figuren, caches et år; gamle nøgler sendes videre til den fulde nøgle, ukendte giver 404.
+- [x] Portalen tegner præcis som tegnekoden (enhedstest mod faste eksempler).
+- [x] /profil/barn, /profil/ny og Ret: stor figur, terning og fem rækker billedknapper (72 punkter), uden tekst for barnet; virker uden JavaScript.
+- [x] Figuren vises på profilvalg, Min side, menuen, slet-siden og i admin.
+- [x] `/api/v1/mig` og `creator` har `figur`; `avatar` er stadig dyrets nøgle, så ældre spil virker uændret.

@@ -130,7 +130,7 @@ public sealed record ContentDto(
 /// Hvem lavede det: figur, og navn kun hvis det må vises. Null hvis kontoen er slettet.
 /// Ingen profil-id, så spil ikke kan følge et barns ting på tværs af spil.
 /// </summary>
-public sealed record CreatorDto(string Avatar, string AvatarEmoji, string? Name)
+public sealed record CreatorDto(string Avatar, string AvatarEmoji, string? Name, string Figur)
 {
-    public static CreatorDto From(Creator c) => new(c.Avatar, Avatars.Get(c.Avatar).Emoji, c.Name);
+    public static CreatorDto From(Creator c) => new(Avatars.Get(c.Avatar).Key, Avatars.Get(c.Avatar).Emoji, c.Name, Avatars.Url(c.Avatar));
 }

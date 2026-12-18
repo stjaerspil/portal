@@ -30,7 +30,7 @@
                         <img class="admin-preview" src="/admin/vinduer?handler=Billede&amp;id=@item.Id&amp;v=@item.UpdatedAt.ToUnixTimeSeconds()" alt="Billede af vinduet" />
                     }
                     <div class="profile-info">
-                        <strong><span aria-hidden="true">@avatar.Emoji</span> @item.CreatorName@(item.CreatorIsAdult ? " (voksen)" : "")</strong>
+                        <strong><img class="figur-lille" src="@Avatars.Url(item.CreatorAvatar)" alt="" width="28" height="28" /> @item.CreatorName@(item.CreatorIsAdult ? " (voksen)" : "")</strong>
                         <span class="small">@item.Game · @AdminFormat.Time(item.UpdatedAt) · @((item.DataBytes + 1023) / 1024) kB</span>
                         @if (item.Hidden) { <span class="small link-danger" data-testid="hidden">Skjult af admin</span> }
                         @if (!item.AllowedByAdult) { <span class="small">Skjult af den voksne</span> }

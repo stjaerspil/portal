@@ -11,7 +11,7 @@
     <div class="profile-info">
         <strong>@Model.Title</strong>
         <span class="small">
-            @if (avatar is not null) { <span aria-hidden="true">@avatar.Emoji</span> }
+            @if (avatar is not null) { <img class="figur-lille" src="@Avatars.Url(Model.CreatorAvatar!)" alt="" width="28" height="28" /> }
             @Stjaerspil.Portal.Web.Pages.Admin.IndexModel.Who(Model) · @Model.Game / @Model.Type
         </span>
         <span class="small">@AdminFormat.Time(Model.UpdatedAt) · @((Model.DataBytes + 1023) / 1024) kB</span>

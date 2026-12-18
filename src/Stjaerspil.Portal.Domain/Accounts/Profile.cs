@@ -39,13 +39,13 @@ public sealed class Profile
         var name = (firstName ?? "").Trim();
         if (name.Length is 0 or > MaxNameLength)
             throw new ArgumentException($"Navnet skal være 1-{MaxNameLength} tegn.", nameof(firstName));
-        if (!Avatars.IsValid(avatar))
+        if (!Figur.TryParse(avatar, out var figur))
             throw new ArgumentException("Ukendt figur.", nameof(avatar));
         if (birthYear is { } y && (y < now.Year - 120 || y > now.Year))
             throw new ArgumentException("Ugyldigt fødselsår.", nameof(birthYear));
 
         FirstName = name;
-        Avatar = avatar;
+        Avatar = figur.Noegle; // altid den fulde nøgle, også når en gammel (fx "fox") sendes
         BirthYear = birthYear;
         NameMayBeShown = nameMayBeShown;
     }

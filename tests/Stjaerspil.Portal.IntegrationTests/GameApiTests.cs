@@ -124,6 +124,8 @@ public partial class GameApiTests(PortalFactory factory) : IClassFixture<PortalF
         var player = (await MeAsync(client)).GetProperty("player");
         Assert.Equal(idaId, player.GetProperty("id").GetGuid());
         Assert.Equal("unicorn", player.GetProperty("avatar").GetString());
+        Assert.Equal("🦄", player.GetProperty("avatarEmoji").GetString());
+        Assert.Equal("/figur/unicorn-0-0-0-0.svg", player.GetProperty("figur").GetString());
         Assert.Equal(JsonValueKind.Null, player.GetProperty("name").ValueKind);
         Assert.False(player.GetProperty("isAdult").GetBoolean());
     }

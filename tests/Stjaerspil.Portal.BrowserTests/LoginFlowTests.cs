@@ -19,7 +19,9 @@ public partial class LoginFlowTests(BrowserFixture fx) : IClassFixture<BrowserFi
         await using var context = await fx.Browser.NewContextAsync(fx.Playwright.Devices[device]);
         var page = await context.NewPageAsync();
         var errors = new List<string>();
-        page.Console += (_, m) => { if (m.Type == "error") errors.Add(m.Text); };
+        // ERR_NETWORK_CHANGED kommer fra CI-maskinen, når Docker ændrer netværket under testen (som i AlleSpilTests).
+        // Figurbyggeren henter mange små billeder, så den rammes oftere. Svar med fejlkode fanges stadig af Response nedenfor.
+        page.Console += (_, m) => { if (m.Type == "error" && !m.Text.Contains("ERR_NETWORK_CHANGED")) errors.Add(m.Text); };
         page.Response += (_, r) => { if (r.Status >= 400) errors.Add($"{r.Status} {r.Url}"); };
 
         await page.GotoAsync(fx.BaseUrl + "/");

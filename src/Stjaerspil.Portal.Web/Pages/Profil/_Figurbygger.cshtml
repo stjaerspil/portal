@@ -1,0 +1,62 @@
+@model Stjaerspil.Portal.Web.Pages.Profil.ProfileFormModel
+@{
+    var f = Model.Figur;
+    // Hvert valg vises som den nuværende figur med netop dét valg, så barnet kan se, hvad et tryk giver.
+    string Billede(Figur v) => Avatars.Url(v.Noegle);
+}
+<fieldset class="figurbygger" data-figurbygger>
+    <legend class="label">@Model.AvatarLabel</legend>
+    <div class="figur-top">
+        <img class="figur-stor" src="@Avatars.Url(f.Noegle)" alt="" width="180" height="180" data-figur-vis />
+        <button type="button" class="figur-terning" aria-label="Tilfældig figur" data-figur-terning hidden>
+            <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="12" /><circle cx="20" cy="20" r="5" /><circle cx="44" cy="20" r="5" /><circle cx="32" cy="32" r="5" /><circle cx="20" cy="44" r="5" /><circle cx="44" cy="44" r="5" /></svg>
+        </button>
+    </div>
+    <div class="figur-lag" role="radiogroup" aria-label="Dyr" data-testid="figur-dyr">
+        @for (var i = 0; i < Figur.AntalDyr; i++)
+        {
+            var a = Avatars.All[i];
+            <label class="figur-valg">
+                <input type="radio" name="FigurDyr" value="@a.Key" data-lag="0" data-nr="@i" checked="@(f.Dyr == i)" />
+                <img src="@Billede(f with { Dyr = i })" alt="@a.Name" width="72" height="72" loading="lazy" />
+            </label>
+        }
+    </div>
+    <div class="figur-lag" role="radiogroup" aria-label="Farve">
+        @for (var i = 0; i < Figur.AntalFarver; i++)
+        {
+            <label class="figur-valg">
+                <input type="radio" name="FigurFarve" value="@i" data-lag="1" data-nr="@i" checked="@(f.Farve == i)" />
+                <img src="@Billede(f with { Farve = i })" alt="@Figur.FarveNavne[i]" width="72" height="72" loading="lazy" />
+            </label>
+        }
+    </div>
+    <div class="figur-lag" role="radiogroup" aria-label="Hovedpynt">
+        @for (var i = 0; i < Figur.AntalHovedpynt; i++)
+        {
+            <label class="figur-valg">
+                <input type="radio" name="FigurPynt" value="@i" data-lag="2" data-nr="@i" checked="@(f.Hovedpynt == i)" />
+                <img src="@Billede(f with { Hovedpynt = i })" alt="@Figur.HovedpyntNavne[i]" width="72" height="72" loading="lazy" />
+            </label>
+        }
+    </div>
+    <div class="figur-lag" role="radiogroup" aria-label="Ting">
+        @for (var i = 0; i < Figur.AntalTing; i++)
+        {
+            <label class="figur-valg">
+                <input type="radio" name="FigurTing" value="@i" data-lag="3" data-nr="@i" checked="@(f.Ting == i)" />
+                <img src="@Billede(f with { Ting = i })" alt="@Figur.TingNavne[i]" width="72" height="72" loading="lazy" />
+            </label>
+        }
+    </div>
+    <div class="figur-lag" role="radiogroup" aria-label="Baggrund">
+        @for (var i = 0; i < Figur.AntalBaggrunde; i++)
+        {
+            <label class="figur-valg">
+                <input type="radio" name="FigurBund" value="@i" data-lag="4" data-nr="@i" checked="@(f.Baggrund == i)" />
+                <img src="@Billede(f with { Baggrund = i })" alt="@Figur.BaggrundNavne[i]" width="72" height="72" loading="lazy" />
+            </label>
+        }
+    </div>
+</fieldset>
+<script src="~/js/figurbygger.js" asp-append-version="true" defer></script>

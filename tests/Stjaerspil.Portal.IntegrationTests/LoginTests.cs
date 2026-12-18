@@ -89,7 +89,7 @@ public partial class LoginTests(PortalFactory factory) : IClassFixture<PortalFac
         var db = scope.ServiceProvider.GetRequiredService<PortalDbContext>();
         var account = await db.Accounts.Include(a => a.Profiles).SingleAsync(a => a.Phone == "+45" + phone, Ct);
         Assert.True(account.WantsUpdates);
-        Assert.Equal("unicorn", Assert.Single(account.Profiles).Avatar);
+        Assert.Equal("unicorn-0-0-0-0", Assert.Single(account.Profiles).Avatar);
     }
 
     [Fact]

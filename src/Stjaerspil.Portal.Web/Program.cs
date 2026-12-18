@@ -8,6 +8,7 @@ using Stjaerspil.Portal.Infrastructure;
 using Stjaerspil.Portal.Infrastructure.Sms;
 using Stjaerspil.Portal.Web.Api;
 using Stjaerspil.Portal.Web.Auth;
+using Stjaerspil.Portal.Web.Figurer;
 using Stjaerspil.Portal.Web.FrontPage;
 using Stjaerspil.Portal.Web.Hosting;
 
@@ -20,6 +21,7 @@ builder.Services.AddPortalAuth(builder.Configuration, builder.Environment);
 builder.Services.AddGameApi();
 builder.Services.Configure<FrontPageOptions>(builder.Configuration.GetSection(FrontPageOptions.SectionName));
 builder.Services.AddSingleton<FrontPageGames>();
+builder.Services.AddSingleton<FigurTegner>();
 builder.Services.AddRazorPages();
 // Skriv æ, ø og å direkte i HTML i stedet for &#xE6; osv.
 builder.Services.Configure<WebEncoderOptions>(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
@@ -78,6 +80,7 @@ app.UseRateLimiter();
 app.MapStaticAssets();
 app.MapRazorPages().WithStaticAssets();
 app.MapGameApi();
+app.MapFigur();
 app.MapSeo();
 
 // /health/live: processen kører. /health: også databasen svarer (bruges af Coolify).

@@ -4,7 +4,7 @@
     <summary class="menu-knap" aria-label="Menu" data-testid="menu">
         @if (Model.Profile is { } active)
         {
-            <span class="menu-avatar" aria-hidden="true">@Avatars.Get(active.Avatar).Emoji</span>
+            <img class="menu-avatar" src="@Avatars.Url(active.Avatar)" alt="" width="30" height="30" />
         }
         <svg class="menu-burger" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
     </summary>
@@ -16,7 +16,7 @@
             {
                 var avatar = Avatars.Get(profile.Avatar);
                 <div class="menu-hvem" data-testid="active-profile">
-                    <span class="avatar" role="img" aria-label="@avatar.Name">@avatar.Emoji</span>
+                    <img class="avatar" src="@Avatars.Url(profile.Avatar)" alt="@avatar.Name" width="52" height="52" />
                     <span class="who-name">@profile.FirstName</span>
                 </div>
             }

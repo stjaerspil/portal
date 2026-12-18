@@ -259,3 +259,26 @@ body {
 .menu-punkt:focus-visible { outline: 4px solid var(--ink); outline-offset: -4px; }
 .menu-ikon { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50%; background: #f1ead6; font-size: 1.6rem; line-height: 1; }
 .forside .menu { position: fixed; }
+
+/* Figurbyggeren (/profil/barn, /profil/ny, Ret). Rækkerne ruller sidelæns, så siden ikke bliver lang på iPad. */
+.figurbygger { border: 0; padding: 0; margin: 0; min-width: 0; width: 100%; }
+.figurbygger legend { margin-bottom: 0.5rem; }
+.figur-top { display: flex; align-items: center; justify-content: center; gap: 1.25rem; margin-bottom: 0.75rem; }
+.figur-stor { width: 180px; height: 180px; border-radius: 50%; box-shadow: 0 6px 0 rgba(29, 78, 137, .22); }
+.figur-terning { width: 72px; height: 72px; padding: 10px; border: 0; border-radius: 1.25rem; background: #ffe3d8; box-shadow: 0 5px 0 #e0b4a4; cursor: pointer; }
+.figur-terning[hidden] { display: none; }
+.figur-terning svg { width: 100%; height: 100%; }
+.figur-terning rect { fill: #fff; stroke: var(--ink); stroke-width: 4; }
+.figur-terning circle { fill: var(--ink); }
+.figur-terning:active { transform: translateY(3px); box-shadow: 0 2px 0 #e0b4a4; }
+.figur-terning.rul svg { animation: figur-rul .4s ease-out; }
+@keyframes figur-rul { from { transform: rotate(-200deg) scale(.7); } to { transform: none; } }
+.figur-lag { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.35rem 0.25rem 0.6rem; margin-bottom: 0.25rem; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+.figur-valg { position: relative; flex: none; scroll-snap-align: start; }
+.figur-valg input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.figur-valg img { display: block; width: 72px; height: 72px; border-radius: 50%; border: 4px solid transparent; }
+.figur-valg input:checked + img { border-color: var(--accent); transform: scale(1.06); }
+.figur-valg input:focus-visible + img { outline: 4px solid var(--ink); }
+img.avatar { padding: 0; background: none; border: 0; object-fit: cover; }
+.figur-lille { width: 28px; height: 28px; border-radius: 50%; vertical-align: middle; }
+img.menu-avatar { padding: 0; }

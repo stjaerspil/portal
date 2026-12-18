@@ -24,7 +24,7 @@ else
     <h1 class="title title-small">Slet @Model.Child.FirstName?</h1>
     <div class="card card-wide">
         <div class="who">
-            <span class="avatar avatar-big" role="img" aria-label="@avatar.Name">@avatar.Emoji</span>
+            <img class="avatar avatar-big" src="@Avatars.Url(Model.Child!.Avatar)" alt="@avatar.Name" width="110" height="110" />
             <span class="who-name">@Model.Child.FirstName</span>
         </div>
         <p data-testid="what">Profilen slettes med det samme. Det kan ikke fortrydes.</p>
