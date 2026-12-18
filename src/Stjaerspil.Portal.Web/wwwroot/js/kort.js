@@ -19,7 +19,7 @@ const PLACES=[
   {id:'bondegaarden', name:'Bondegården', kind:'nygaard', iso:[6.8,5.6], col:'#e0a526', icon:'star'},
   {id:'spejderhytten', name:'Spejderhytten', kind:'scout', iso:[-7.4,6.6], col:'#6f8f6a', icon:'heart'},
   {id:'baalhytten', name:'Bålhytten', kind:'firehut', iso:[4.8,-3.6], col:'#e8742a', icon:'ball'},
-  {id:'engsoeen', name:'Engsøen', kind:'meadowlake', iso:[12,-9.6], col:'#2f9fd0', icon:'star'},
+  {id:'engsoeen', name:'Regnvandssøen', kind:'meadowlake', iso:[12,-9.6], col:'#2f9fd0', icon:'star'},
   {id:'hullet', name:'Hullet', kind:'hole', iso:[1.5,-6.6], col:'#2b2d33', icon:'star'},
 ];
 const ROADS=[ // hovedveje som rektangler: [i0,j0,i1,j1]
@@ -389,6 +389,15 @@ function building(g,n){
     [[.3,.3],[.9,.3],[.3,.8],[.9,.8]].forEach(([u,v])=>s+=ln([i+3.2+u,j+v,0],[i+3.2+u,j+v,.4],'#6b4a2f',3));
     s+=box(i+3.4,j+.2,.9,.8,.55,'#8a6240',.4)+gable(i+3.4,j+.2,.9,.8,.95,.3,'#4a4f5a','#8a6240')+wL(i+3.4,j+.2,.8,.2,.65,.5,.12,'#2b2d33');
     [[1.3,.7],[2.1,1.1]].forEach(([u,v])=>{const [x,y]=P(i+u,j+v);s+=`<ellipse cx="${f(x)}" cy="${f(y-4)}" rx="9" ry="5" fill="#fff"/><circle cx="${f(x+8)}" cy="${f(y-10)}" r="4" fill="#fff"/><polygon points="${f(x+11)},${f(y-11)} ${f(x+16)},${f(y-10)} ${f(x+11)},${f(y-8)}" fill="#ffb703"/>`});
+    // Ormen bor her (Martin 18/12-2026): en regnbueorm, der bugter sig i vandkanten, med et par stykker slik foran sig.
+    const ormF=['#b47cff','#4dabf7','#6bdc6b','#ffd93d','#ff9f43','#ff5d5d'];
+    for(let k=0;k<13;k++){const [x,y]=P(i+.55+k*.13,j+1.25+Math.sin(k*.75)*.16);
+      s+=`<circle class="orm-led" cx="${f(x)}" cy="${f(y-5)}" r="${f(5.5+k*.28)}" fill="${ormF[Math.min(5,k>>1)]}" stroke="rgba(0,0,0,.25)" stroke-width="1"/>`}
+    {const [x,y]=P(i+.55+13*.13,j+1.25+Math.sin(13*.75)*.16);
+      s+=`<g class="orm-hoved"><circle cx="${f(x)}" cy="${f(y-6)}" r="10.5" fill="#ff5d5d" stroke="rgba(0,0,0,.25)" stroke-width="1"/>`+
+        `<circle cx="${f(x+1)}" cy="${f(y-10)}" r="3.6" fill="#fff"/><circle cx="${f(x+7)}" cy="${f(y-7)}" r="3.6" fill="#fff"/>`+
+        `<circle cx="${f(x+2)}" cy="${f(y-9.5)}" r="1.8" fill="#1b1b2f"/><circle cx="${f(x+8)}" cy="${f(y-6.5)}" r="1.8" fill="#1b1b2f"/></g>`}
+    [[2.75,1.5,'#ff5d8f'],[3.05,1.3,'#ffd43b'],[3.3,1.55,'#69db7c']].forEach(([u,v,c])=>{const [x,y]=P(i+u,j+v);s+=`<circle class="orm-slik" cx="${f(x)}" cy="${f(y-3)}" r="4" fill="${c}" stroke="#fff" stroke-width="1.5"/>`});
     top=P(i+w/2,j+d/2,1.6);
   }else if(g.kind==='pit'){w=2.6;d=2.4;h=1;
     s=flat(i,j,i+w,j+d,'#dcc9a0')+flat(i+.3,j+.3,i+w-.3,j+d-.3,'#c6ae80')+flat(i+.65,j+.65,i+w-.65,j+d-.65,'#b0986a')+

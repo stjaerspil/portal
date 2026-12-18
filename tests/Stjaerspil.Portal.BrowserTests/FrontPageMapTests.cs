@@ -29,7 +29,8 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
         var context = await fx.Browser.NewContextAsync(options);
         var page = await context.NewPageAsync();
         var errors = new List<string>();
-        page.Console += (_, m) => { if (m.Type == "error") errors.Add(m.Text); };
+        // ERR_NETWORK_CHANGED kommer fra CI-maskinen, når Docker ændrer netværket under testen (som i AlleSpilTests).
+        page.Console += (_, m) => { if (m.Type == "error" && !m.Text.Contains("ERR_NETWORK_CHANGED")) errors.Add(m.Text); };
         page.PageError += (_, e) => errors.Add(e);
         page.Response += (_, r) => { if (r.Status >= 400) errors.Add($"{r.Status} {r.Url}"); };
         await page.GotoAsync(fx.BaseUrl + "/");
@@ -72,6 +73,9 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
         await Assertions.Expect(page.Locator(".bld[data-id=gamleskole]")).ToHaveAttributeAsync("aria-label", "Den gamle skole");
         await Assertions.Expect(page.Locator(".bld[data-id=spejderhytten]")).ToHaveAttributeAsync("aria-label", "Spejderhytten");
         await Assertions.Expect(page.Locator(".bld[data-id=hullet]")).ToHaveAttributeAsync("aria-label", "Hullet");
+        // Ormen bugter sig i Regnvandssøen mod nordøst.
+        await Assertions.Expect(page.Locator(".bld[data-id=engsoeen]")).ToHaveAttributeAsync("aria-label", "Regnvandssøen");
+        await Assertions.Expect(page.Locator(".bld[data-id=engsoeen] .orm-hoved")).ToHaveCountAsync(1);
         // Diskokuglen hænger ved Spejderhytten (DJ Stjær).
         await Assertions.Expect(page.Locator(".bld[data-id=spejderhytten] .disko")).ToHaveCountAsync(1);
         await Assertions.Expect(page.Locator(".bld[data-id=spejderhytten] .disko-lys")).ToHaveCountAsync(5);
