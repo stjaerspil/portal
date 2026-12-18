@@ -8,6 +8,7 @@ barnet. Der er ingen tekst i spillet, kun billeder og tal.
 
 - Vælg en orm blandt tolv på startskærmen, og tryk på den grønne knap.
 - Sæt en finger på skærmen: ormen drejer hen mod fingeren og kører videre af sig selv. Musen virker også.
+- På startskærmen kan man i stedet vælge joystick: sæt fingeren et sted, og træk den i den retning, ormen skal køre.
 - Hold lyn-knappen nede for at sætte farten op. Det koster lidt af ormens længde, som bliver til slik bag halen.
 - Rammer ormens hoved en anden orms krop eller muren, er runden slut, og ormen bliver til slik. Reglerne er ens for
   alle orme, så de andre bliver også til slik, når de rammer nogen. Sin egen krop må ormen gerne krydse.
@@ -25,7 +26,7 @@ barnet. Der er ingen tekst i spillet, kun billeder og tal.
 
 ### Eliksirer
 
-Hver flaske virker i 15 sekunder, og en ring i venstre side viser, hvor længe der er tilbage.
+Hver flaske virker i 20 sekunder, og en ring i venstre side viser, hvor længe der er tilbage.
 
 | Flaske | Virkning |
 |---|---|
