@@ -22,7 +22,8 @@ public partial class GameLoginTests(TestspilFixture fx) : IClassFixture<Testspil
         await using var context = await fx.Browser.NewContextAsync(fx.Playwright.Devices[device]);
         var page = await context.NewPageAsync();
         var errors = new List<string>();
-        page.Console += (_, m) => { if (m.Type == "error") errors.Add(m.Text); };
+        // ERR_NETWORK_CHANGED kommer fra CI-maskinen, når Docker ændrer netværket under testen (som i AlleSpilTests).
+        page.Console += (_, m) => { if (m.Type == "error" && !m.Text.Contains("ERR_NETWORK_CHANGED")) errors.Add(m.Text); };
 
         // 1. Ikke logget ind: spillet viser "Log ind".
         await page.GotoAsync(fx.GameUrl);
@@ -121,7 +122,7 @@ public partial class GameLoginTests(TestspilFixture fx) : IClassFixture<Testspil
         await using var adminContext = await fx.Browser.NewContextAsync(fx.Playwright.Devices[device]);
         var admin = await adminContext.NewPageAsync();
         var errors = new List<string>();
-        admin.Console += (_, m) => { if (m.Type == "error") errors.Add(m.Text); };
+        admin.Console += (_, m) => { if (m.Type == "error" && !m.Text.Contains("ERR_NETWORK_CHANGED")) errors.Add(m.Text); };
         await admin.GotoAsync(fx.PortalUrl + "/log-ind?tilbage=%2Fadmin");
         await SignInAsync(admin, TestspilFixture.AdminPhone);
         await admin.WaitForURLAsync(new Regex("/admin$|/profil/ny"), new() { WaitUntil = WaitUntilState.Commit });
