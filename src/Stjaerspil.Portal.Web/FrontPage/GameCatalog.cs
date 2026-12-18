@@ -21,6 +21,9 @@ public static class GameCatalog
 {
     public static readonly IReadOnlyList<GameInfo> All =
     [
+        new("/spil/orm/", "Ormen",
+            "Styr din orm rundt på banen, spis slik og voks dig lang. Fire eliksirer giver fart, skarpe sving, magnet og dobbelt slik. Pas på muren og de andre orme.",
+            Billeder("orm", 3), IsNew: true),
         new("/spil/hole/", "Hullet",
             "Styr et sort hul gennem ni baner: Stjær By, Landet, Pirat-øen, Dino-dalen, Juleland, Under havet, Månen, Slikland og Tivoli. Slug ting, dyr og huse, voks dig stor og vind pokaler.",
             Billeder("hole", 9), IsNew: true),
@@ -96,6 +99,10 @@ public static class GameCatalog
             new("riget.mp3", "Riget (harpe, lut, fløjte og horn)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
             new("paa-opdagelse.mp3", "Medieval: Exploration", "RandomMind", "CC0", "https://opengameart.org/content/medieval-exploration"),
             new("haeren.mp3", "Hæren (march med trommer og horn)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+        ],
+        ["orm"] =
+        [
+            new("orm-c.mp3", "Runden (boblende synthpop)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
         ],
         ["hole"] =
         [
