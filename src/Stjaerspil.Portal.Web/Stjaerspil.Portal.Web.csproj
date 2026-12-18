@@ -6,6 +6,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Content\*.md" />
     <EmbeddedResource Include="Content\spil\*.md" />
+    <EmbeddedResource Include="Figurer\figur-dele.json" LogicalName="Stjaerspil.Portal.Web.Figurer.figur-dele.json" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Stjaerspil.Portal.IntegrationTests" />

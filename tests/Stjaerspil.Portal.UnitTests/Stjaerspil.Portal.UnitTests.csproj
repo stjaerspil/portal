@@ -13,6 +13,9 @@
     <ProjectReference Include="..\..\src\Stjaerspil.Portal.Infrastructure\Stjaerspil.Portal.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="figur-eksempler.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

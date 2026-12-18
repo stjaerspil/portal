@@ -240,7 +240,7 @@ export const BAGGRUNDE = [
 
 /* ------------------------------------------------------------ figuren */
 
-/** Læser en nøgle. Ugyldige nøgler giver null. Gamle nøgler (kun dyret) er gyldige. */
+/** Læser en nøgle. Ugyldige nøgler giver null. Gamle nøgler (kun dyret) er gyldige. Samme regler som Domain/Accounts/Figur.cs. */
 export function laesNoegle(noegle) {
   if (typeof noegle !== 'string') return null;
   const [dyr, ...tal] = noegle.split('-');
@@ -255,35 +255,66 @@ export function laesNoegle(noegle) {
 
 export const lavNoegle = (v) => `${DYR[v.dyr][0]}-${v.farve}-${v.hovedpynt}-${v.ting}-${v.baggrund}`;
 
-/** Tegner figuren som én SVG på 200 x 200. `id` gør klip og farveforløb unikke, når mange figurer står på samme side. */
+/* ------------------------------------------------------- delene til portalen */
+
+// Pladsholdere, som sættes ind, når figuren tegnes: {FARVE} er dyrets valgte farve, {ID} gør klip og farveforløb unikke.
+const PH_FARVE = '{FARVE}';
+const REGNBUE = `<linearGradient id="{ID}-r" x1="0" y1="0" x2="1" y2="1">${['#ff5d5d', '#ffb02e', '#ffe14d', '#6cd05a', '#5fa8f0', '#b08cf0']
+  .map((c, i) => `<stop offset="${n(i / 5)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+
+/** Dyret i sin egen farve (farvet = false) eller med pladsholderen {FARVE} (farvet = true). */
+function dyrIFarve(grund, farvet) {
+  if (!farvet) return grund;
+  const d = { ...grund, farve: PH_FARVE, skulder: grund.skulder && grund.skulder !== grund.farve ? grund.skulder : PH_FARVE };
+  if (grund.oereFarve === undefined) d.oereFarve = PH_FARVE;
+  return d;
+}
+const krop = (d) => ell(100, 204, 66, 56, d.skulder ?? d.farve) + (d.bryst ? ell(100, 210, 38, 50, d.bryst, 0) : '');
+
+/**
+ * Alle dele som tekst. Portalen (Web/Figurer/figur-dele.json) sætter dem sammen i samme rækkefølge som `figur` herunder:
+ * baggrund, ting bag, krop, ting ved halsen, og i hovedets mål: hoved, ting i ansigtet og hovedpynt.
+ */
+export function dele() {
+  return {
+    start: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><clipPath id="{ID}-c"><circle cx="100" cy="100" r="98"/></clipPath>',
+    regnbue: REGNBUE,
+    midt: '</defs><g clip-path="url(#{ID}-c)">',
+    hovedStart: '<g transform="translate(18 26) scale(0.82)">',
+    slut: '</g></g></svg>',
+    dyr: DYR.map(([id, navn, grund]) => {
+      const [bx, by] = grund.brille ?? [grund.oejneX ?? 24, grund.oejneY ?? 80];
+      return {
+        id, navn,
+        krop: krop(grund), kropFarvet: krop(dyrIFarve(grund, true)),
+        hoved: hoved(grund), hovedFarvet: hoved(dyrIFarve(grund, true)),
+        ansigt: TING.map(([, t]) => (t.ansigt ? t.ansigt(bx, by) : '')),
+      };
+    }),
+    farver: FARVER.map(([id, farve]) => ({ id, farve })),
+    hovedpynt: HOVEDPYNT.map(([id, svg]) => ({ id, svg })),
+    ting: TING.map(([id, t]) => ({ id, bag: t.bag ?? '', hals: t.hals ?? '' })),
+    baggrunde: BAGGRUNDE.map(([id, bund, moenster]) => ({ id, svg: `<circle cx="100" cy="100" r="100" fill="${bund}"/>` + moenster })),
+  };
+}
+
+/** Sætter delene sammen til én SVG på 200 x 200. Portalen gør præcis det samme i FigurTegner.cs. */
+export function saetSammen(D, v, id = 'f') {
+  const dyr = D.dyr[v.dyr], farve = D.farver[v.farve].farve, ting = D.ting[v.ting];
+  const fyld = farve === 'regnbue' ? `url(#{ID}-r)` : farve;
+  let s = D.start + (farve === 'regnbue' ? D.regnbue : '') + D.midt
+    + D.baggrunde[v.baggrund].svg + ting.bag + (farve ? dyr.kropFarvet : dyr.krop) + ting.hals
+    + D.hovedStart + (farve ? dyr.hovedFarvet : dyr.hoved) + dyr.ansigt[v.ting] + D.hovedpynt[v.hovedpynt].svg + D.slut;
+  if (farve) s = s.replaceAll(PH_FARVE, fyld);
+  return s.replaceAll('{ID}', id);
+}
+
+let D;
+/** Tegner figuren ud fra nøglen. `id` gør klip og farveforløb unikke, når mange figurer står på samme side. */
 export function figur(noegle, id = 'f') {
   const v = laesNoegle(noegle);
   if (!v) throw new Error(`Ukendt figur: ${noegle}`);
-  const [, , grund] = DYR[v.dyr];
-  const [, farve] = FARVER[v.farve];
-  const [, bund, moenster] = BAGGRUNDE[v.baggrund];
-  const ting = TING[v.ting][1];
-  let defs = `<clipPath id="${id}-c"><circle cx="100" cy="100" r="98"/></clipPath>`;
-  let d = grund;
-  if (farve) {
-    let f = farve;
-    if (farve === 'regnbue') {
-      defs += `<linearGradient id="${id}-r" x1="0" y1="0" x2="1" y2="1">${['#ff5d5d', '#ffb02e', '#ffe14d', '#6cd05a', '#5fa8f0', '#b08cf0']
-        .map((c, i) => `<stop offset="${i / 5}" stop-color="${c}"/>`).join('')}</linearGradient>`;
-      f = `url(#${id}-r)`;
-    }
-    d = { ...grund, farve: f, skulder: grund.skulder && grund.skulder !== grund.farve ? grund.skulder : f };
-    if (grund.oereFarve === undefined) d.oereFarve = f;
-  }
-  const skulder = d.skulder ?? d.farve;
-  const [bx, by] = d.brille ?? [d.oejneX ?? 24, d.oejneY ?? 80];
-  let s = `<circle cx="100" cy="100" r="100" fill="${bund}"/>` + moenster;
-  s += ting.bag ?? '';
-  s += ell(100, 204, 66, 56, skulder);
-  if (d.bryst) s += ell(100, 210, 38, 50, d.bryst, 0);
-  s += ting.hals ?? '';
-  s += `<g transform="translate(18 26) scale(0.82)">` + hoved(d) + (ting.ansigt ? ting.ansigt(bx, by) : '') + HOVEDPYNT[v.hovedpynt][1] + `</g>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs>${defs}</defs><g clip-path="url(#${id}-c)">${s}</g></svg>`;
+  return saetSammen((D ??= dele()), v, id);
 }
 
 export const antalFigurer = DYR.length * FARVER.length * HOVEDPYNT.length * TING.length * BAGGRUNDE.length;

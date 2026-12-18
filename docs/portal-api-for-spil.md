@@ -114,7 +114,8 @@ const mig = await Stjaer.mig();
     "avatarEmoji": "🦄",
     "avatarName": "Enhjørning",
     "name": null,
-    "isAdult": false
+    "isAdult": false,
+    "figur": "/figur/unicorn-7-1-7-6.svg"
   },
   "roles": [],
   "links": {
@@ -132,8 +133,11 @@ const mig = await Stjaer.mig();
 | Logget ind med aktiv profil | `true` | objekt |
 
 - `player.id`: profilens faste id. Brug det som nøgle, når spillet husker noget lokalt om spilleren.
-- `player.avatar`: en af `fox`, `bear`, `cat`, `dog`, `rabbit`, `frog`, `owl`, `lion`, `panda`, `unicorn`, `dragon`, `robot`.
-  `avatarEmoji` og `avatarName` (dansk) følger med, så spillet ikke behøver en tabel.
+- `player.figur`: barnets tegnede figur som SVG på samme oprindelse som spillene (`<img src="/figur/....svg">`). Vis den i stedet for emoji.
+  Adressen ændrer sig, når figuren ændres, og billedet må caches for altid. Figuren bygges af dyr, farve, hovedpynt, ting og baggrund
+  (tegnekoden ligger i `tools/figur/`).
+- `player.avatar`: figurens dyr, en af `fox`, `bear`, `cat`, `dog`, `rabbit`, `frog`, `owl`, `lion`, `panda`, `unicorn`, `dragon`, `robot`,
+  `cow`, `pig`, `horse`, `penguin`, `dino`, `squirrel`, `seal`, `tiger`. `avatarEmoji` og `avatarName` (dansk) følger med for ældre spil.
 - `player.name`: fornavnet, men kun hvis den voksne har tilladt, at navnet vises. Ellers `null`. Vis så figuren.
 - `player.isAdult`: `true` når det er den voksnes egen profil.
 - `roles`: `["admin"]` kun når en admin spiller som sin egen voksenprofil. Ellers tom.
@@ -164,7 +168,7 @@ Portalen forstår ikke indholdet. `data` er spillets egen JSON og kommer uændre
   "title": "Min første borg",
   "status": "pending",
   "mine": true,
-  "creator": { "avatar": "fox", "avatarEmoji": "🦊", "name": null },
+  "creator": { "avatar": "fox", "avatarEmoji": "🦊", "name": null, "figur": "/figur/fox-2-1-0-5.svg" },
   "createdAt": "2026-11-30T19:20:11.123+00:00",
   "updatedAt": "2026-11-30T19:20:11.123+00:00",
   "previewUrl": "https://stjaerspillet.dk/api/v1/indhold/0193f0d2-9a44-7b10-8c3e-52a1d0f7e6b9/billede",
@@ -328,7 +332,7 @@ Højst ét pr. profil pr. spil. Det er synligt for alle i spillet med det samme,
 type Vindue = {
   id: string;
   mine: boolean;
-  creator: { avatar: string; avatarEmoji: string; name: string | null };
+  creator: { avatar: string; avatarEmoji: string; name: string | null; figur: string };
   updatedAt: string;
   previewUrl: string | null;   // kan bruges direkte i <img src>; skifter når vinduet gemmes
   visible: boolean;            // kan andre se det? (kun interessant for ens eget)
@@ -406,7 +410,7 @@ kun den bedste runde, så en dårlig runde aldrig tager pladsen fra en god. Inge
 - Slettes sammen med profilen eller kontoen.
 
 ```ts
-type Plads = { rank: number; mine: boolean; creator: { avatar: string; avatarEmoji: string; name: string | null };
+type Plads = { rank: number; mine: boolean; creator: { avatar: string; avatarEmoji: string; name: string | null; figur: string };
                points: number; achievedAt: string };
 ```
 

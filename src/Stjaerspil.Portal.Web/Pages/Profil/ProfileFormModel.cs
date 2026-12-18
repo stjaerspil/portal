@@ -11,6 +11,18 @@ public abstract class ProfileFormModel : PortalPageModel
     [BindProperty] public int? BirthYear { get; set; }
     [BindProperty] public bool NameMayBeShown { get; set; }
 
+    // Figurbyggerens fem lag. Sendes de, bygges Avatar af dem; ellers bruges Avatar direkte (fx "fox").
+    [BindProperty] public string? FigurDyr { get; set; }
+    [BindProperty] public int? FigurFarve { get; set; }
+    [BindProperty] public int? FigurPynt { get; set; }
+    [BindProperty] public int? FigurTing { get; set; }
+    [BindProperty] public int? FigurBund { get; set; }
+
+    private Figur? _figur;
+
+    /// <summary>Figuren, byggeren viser. En ny profil får en tilfældig figur at starte fra.</summary>
+    public Figur Figur => _figur ??= Figur.TryParse(Avatar, out var f) ? f : Figur.Tilfaeldig(Random.Shared);
+
     /// <summary>Må det, profilen bygger i spillene (fx gården), ses af andre spillere? Slået til fra start.</summary>
     [BindProperty] public bool ShowcaseVisible { get; set; } = true;
     public string? Error { get; protected set; }
@@ -27,6 +39,8 @@ public abstract class ProfileFormModel : PortalPageModel
 
     protected bool Validate()
     {
+        if (FigurDyr is not null)
+            Avatar = $"{FigurDyr}-{FigurFarve ?? 0}-{FigurPynt ?? 0}-{FigurTing ?? 0}-{FigurBund ?? 0}";
         var name = FirstName?.Trim() ?? "";
         if (name.Length is 0 or > Profile.MaxNameLength) Error = IsChild ? "Skriv barnets navn." : "Skriv dit navn.";
         else if (!Avatars.IsValid(Avatar)) Error = "Vælg en figur.";

@@ -18,7 +18,7 @@
         {
             var avatar = Avatars.Get(p.Avatar);
             <li class="profile-row" data-testid="profile-row">
-                <span class="avatar" role="img" aria-label="@avatar.Name">@avatar.Emoji</span>
+                <img class="avatar" src="@Avatars.Url(p.Avatar)" alt="@avatar.Name" width="72" height="72" />
                 <span class="profile-info">
                     <strong>@p.FirstName</strong>
                     <span class="small">@(p.IsOwner ? "Dig (voksen)" : "Barn")@(p.BirthYear is { } y ? $", født {y}" : "")@(p.NameMayBeShown ? "" : ", navn skjult")@(p.ShowcaseVisible ? "" : ", byggeri skjult for andre")</span>
