@@ -5,7 +5,7 @@ namespace Stjaerspil.Portal.Web.FrontPage;
 /// <param name="Images">Stier under wwwroot, fx "/img/spil/gaard-1.jpg". Flere billeder giver en karrusel.</param>
 /// <param name="IsNew">Vises øverst med mærket "Nyhed".</param>
 /// <param name="Status">Styrer kortets knap: Spil, Prøv eller mærket "Kommer snart" uden link.</param>
-/// <param name="InspiredBy">Det originale spil og hvem der har lavet det. Krediteres på spillets side.</param>
+/// <param name="InspiredBy">Det originale spil og hvem der har lavet det. Krediteres på spillets side og på kortet, når spillet ikke har en side endnu.</param>
 public sealed record GameInfo(
     string Url, string Title, string Description, IReadOnlyList<string> Images, bool IsNew = false, GameStatus Status = GameStatus.Ready,
     string? InspiredBy = null)
@@ -55,7 +55,7 @@ public static class GameCatalog
             Billeder("tog", 3)),
         new("/spil/borg/", "Borgvogterne",
             "Det første store spil: saml træ og guld, byg din borg og forsvar den mod fjenderne.",
-            Billeder("borg", 2)),
+            Billeder("borg", 2), InspiredBy: "Age of Empires fra Ensemble Studios og Microsoft"),
         new("/spil/kirken/", "Klokkeringeren",
             "Klokkerne spiller et mønster, og barnet spiller det efter. Et lys tændes for hver runde.",
             Billeder("kirken", 1)),
@@ -87,13 +87,13 @@ public static class GameCatalog
     [
         new("/spil/expressen/", "Stjær Expressen",
             "Kør damptoget med bamsen. Kobl vogne på, fyld dem med havregryn og mælk, skift spor, og spræng stenene væk fra skinnerne.",
-            Billeder("expressen", 2), Status: GameStatus.CanTry),
+            Billeder("expressen", 2), Status: GameStatus.CanTry, InspiredBy: "Guldkorn Expressen fra SilverRock Productions"),
         new("/spil/factory/", "Stjærfabrikken",
             "Byg din egen legetøjsfabrik. Tegn samlebånd med fingeren, sæt maskiner på, og lav biler, tog, bamser og raketter.",
-            Billeder("factory", 2), Status: GameStatus.CanTry),
+            Billeder("factory", 2), Status: GameStatus.CanTry, InspiredBy: "Sandship fra Rockbite Games"),
         new("/spil/matador/", "Stjær Rundt",
             "Et brætspil om Stjær. Slå med terningerne, kør rundt på pladen, og køb byens veje og steder. Alene eller sammen på samme skærm.",
-            Billeder("rundt", 1), Status: GameStatus.ComingSoon),
+            Billeder("rundt", 1), Status: GameStatus.ComingSoon, InspiredBy: "brætspillet Matador"),
     ];
 
     /// <summary>Musikken i hvert spil (nøgle: <see cref="GameInfo.Slug"/>), i den rækkefølge spillet spiller den.</summary>

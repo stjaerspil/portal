@@ -46,6 +46,10 @@
         {
             <p class="spilkort-beskrivelse">@Model.Description</p>
         }
+        @if (!hasPage && Model.InspiredBy is { } original)
+        {
+            <p class="spilkort-inspireret" data-testid="inspireret">Inspireret af @original</p>
+        }
         <div class="spilkort-knapper">
             @if (canPlay)
             {
