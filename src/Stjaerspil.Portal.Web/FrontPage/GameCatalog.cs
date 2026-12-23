@@ -4,10 +4,22 @@ namespace Stjaerspil.Portal.Web.FrontPage;
 /// <param name="Url">Samme sti som spillets FrontPage__Games__N__Url, fx "/spil/gaard/".</param>
 /// <param name="Images">Stier under wwwroot, fx "/img/spil/gaard-1.jpg". Flere billeder giver en karrusel.</param>
 /// <param name="IsNew">Vises øverst med mærket "Nyhed".</param>
-public sealed record GameInfo(string Url, string Title, string Description, IReadOnlyList<string> Images, bool IsNew = false)
+/// <param name="Status">Styrer kortets knap: Spil, Prøv eller mærket "Kommer snart" uden link.</param>
+public sealed record GameInfo(
+    string Url, string Title, string Description, IReadOnlyList<string> Images, bool IsNew = false, GameStatus Status = GameStatus.Ready)
 {
     /// <summary>Spillets navn i adresser, fx "gaard" for "/spil/gaard/". Siden om spillet er /alle-spil/{Slug}.</summary>
     public string Slug => Url.TrimEnd('/').Split('/')[^1].ToLowerInvariant();
+}
+
+public enum GameStatus
+{
+    /// <summary>Færdigt og på kortet.</summary>
+    Ready,
+    /// <summary>Under arbejde, men kan prøves.</summary>
+    CanTry,
+    /// <summary>Kan ikke spilles endnu, så kortet linker ikke til spillet.</summary>
+    ComingSoon,
 }
 
 /// <summary>Et stykke musik fra spillet, som kan afspilles på spillets side. Filen ligger i wwwroot/musik/{spil}/.</summary>
@@ -66,6 +78,20 @@ public static class GameCatalog
         new("/spil/bakkegaarden/", "Pixelmaleren",
             "Mal felterne, så billedet ligner det på den store skærm.",
             Billeder("bakkegaarden", 1)),
+    ];
+
+    /// <summary>Spillene i sektionen "Undervejs" nederst på "Alle spil". De er ikke på kortet endnu.</summary>
+    public static readonly IReadOnlyList<GameInfo> Upcoming =
+    [
+        new("/spil/expressen/", "Stjær Expressen",
+            "Kør damptoget med bamsen. Kobl vogne på, fyld dem med havregryn og mælk, skift spor, og spræng stenene væk fra skinnerne.",
+            Billeder("expressen", 2), Status: GameStatus.CanTry),
+        new("/spil/factory/", "Stjærfabrikken",
+            "Byg din egen legetøjsfabrik. Tegn samlebånd med fingeren, sæt maskiner på, og lav biler, tog, bamser og raketter.",
+            Billeder("factory", 2), Status: GameStatus.CanTry),
+        new("/spil/matador/", "Stjær Rundt",
+            "Et brætspil om Stjær. Slå med terningerne, kør rundt på pladen, og køb byens veje og steder. Alene eller sammen på samme skærm.",
+            Billeder("rundt", 1), Status: GameStatus.ComingSoon),
     ];
 
     /// <summary>Musikken i hvert spil (nøgle: <see cref="GameInfo.Slug"/>), i den rækkefølge spillet spiller den.</summary>
@@ -193,6 +219,13 @@ public static class GameCatalog
             .Where(l => !catalog.Any(info => SameUrl(l.Url, info.Url)))
             .Select(l => new GameInfo(l.Url, l.Name, "", []));
         return [.. known, .. unknown];
+    }
+
+    /// <summary>Spillene til "Undervejs". Et spil, der er kommet på kortet, står kun i oversigten.</summary>
+    public static IReadOnlyList<GameInfo> ForUpcoming(IEnumerable<GameLink> onMap)
+    {
+        var links = onMap.ToList();
+        return [.. Upcoming.Where(info => !links.Any(l => SameUrl(l.Url, info.Url)))];
     }
 
     private static bool SameUrl(string a, string b) =>

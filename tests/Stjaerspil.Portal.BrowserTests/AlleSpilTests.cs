@@ -42,7 +42,7 @@ public class AlleSpilTests(AlleSpilFixture fx) : IClassFixture<AlleSpilFixture>
         await page.GetByTestId("alle-spil-link").TapAsync();
         await page.WaitForURLAsync("**/alle-spil");
 
-        var kort = page.GetByTestId("spilkort");
+        var kort = page.GetByTestId("alle-spil").GetByTestId("spilkort");
         await Assertions.Expect(kort).ToHaveCountAsync(3);
         await Assertions.Expect(kort.Nth(0)).ToHaveAttributeAsync("data-url", "/spil/gaard/");
         await Assertions.Expect(kort.Nth(0).GetByTestId("nyhed")).ToBeVisibleAsync();
@@ -56,6 +56,13 @@ public class AlleSpilTests(AlleSpilFixture fx) : IClassFixture<AlleSpilFixture>
         var knap = await kort.Nth(0).Locator(".spilkort-spil").BoundingBoxAsync();
         Assert.NotNull(knap);
         Assert.True(knap.Height >= 64, $"Knappen er {knap.Height} høj");
+        // Sektionen "Undervejs" ligger under spillene; Prøv-knapperne er lige så store, og det sidste spil har ingen links.
+        var undervejs = page.GetByTestId("undervejs").GetByTestId("spilkort");
+        await Assertions.Expect(undervejs).ToHaveCountAsync(3);
+        await Assertions.Expect(undervejs.Locator(".spilkort-spil")).ToHaveCountAsync(2);
+        Assert.True((await undervejs.Nth(0).Locator(".spilkort-spil").BoundingBoxAsync())!.Height >= 64);
+        await Assertions.Expect(undervejs.Nth(2).GetByTestId("kommer-snart")).ToBeVisibleAsync();
+        await Assertions.Expect(undervejs.Nth(2).Locator("a[href]")).ToHaveCountAsync(0);
         await Screenshot(page, device, "alle-spil");
 
         // Tryk på den anden prik: karrusellen skifter billede, og prikken bliver aktiv.
