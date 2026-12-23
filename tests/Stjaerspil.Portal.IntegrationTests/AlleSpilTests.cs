@@ -49,6 +49,22 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
     }
 
     [Fact]
+    public async Task Upcoming_games_have_their_own_section_below_the_games_and_only_link_to_games_that_can_be_tried()
+    {
+        var html = await factory.CreateClient().GetStringAsync("/alle-spil", Ct);
+
+        var start = html.IndexOf("data-testid=\"undervejs\"", StringComparison.Ordinal);
+        Assert.True(start > html.IndexOf("data-testid=\"alle-spil\"", StringComparison.Ordinal));
+        var section = html[start..];
+        Assert.Contains("Undervejs</h2>", section);
+        Assert.Contains("href=\"/spil/expressen/\" aria-label=\"Prøv Stjær Expressen\"", section);
+        Assert.Contains("href=\"/spil/factory/\" aria-label=\"Prøv Stjærfabrikken\"", section);
+        Assert.Contains("Stjær Rundt", section);
+        Assert.Contains("Kommer snart", section);
+        Assert.DoesNotContain("href=\"/spil/matador/\"", html);
+    }
+
+    [Fact]
     public async Task Each_game_has_a_page_with_title_image_details_and_music()
     {
         var app = factory.WithWebHostBuilder(b =>

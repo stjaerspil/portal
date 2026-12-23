@@ -7,4 +7,7 @@ namespace Stjaerspil.Portal.Web.Pages.AlleSpil;
 public sealed class IndexModel(FrontPageGames games) : PageModel
 {
     public IReadOnlyList<GameInfo> Games { get; } = GameCatalog.ForOverview(games.Get());
+
+    /// <summary>Spil, vi stadig arbejder på (sektionen "Undervejs").</summary>
+    public IReadOnlyList<GameInfo> Upcoming { get; } = GameCatalog.ForUpcoming(games.Get());
 }

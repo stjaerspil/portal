@@ -34,16 +34,25 @@ public class GameCatalogTests
     public void Every_image_in_the_catalog_exists()
     {
         var wwwroot = Path.Combine(FindRepoRoot(), "src", "Stjaerspil.Portal.Web", "wwwroot");
-        foreach (var image in GameCatalog.All.SelectMany(g => g.Images))
+        foreach (var image in GameCatalog.All.Concat(GameCatalog.Upcoming).SelectMany(g => g.Images))
             Assert.True(File.Exists(Path.Combine(wwwroot, image.TrimStart('/'))), $"Billedet mangler: {image}");
     }
 
     [Fact]
     public void Urls_are_unique_and_titles_short()
     {
-        Assert.Equal(GameCatalog.All.Count, GameCatalog.All.Select(g => g.Url).Distinct().Count());
-        Assert.All(GameCatalog.All, g => Assert.InRange(g.Title.Length, 1, FrontPageGames.MaxNameLength));
-        Assert.All(GameCatalog.All, g => Assert.InRange(g.Description.Length, 1, 200));
+        var all = GameCatalog.All.Concat(GameCatalog.Upcoming).ToList();
+        Assert.Equal(all.Count, all.Select(g => g.Url).Distinct().Count());
+        Assert.All(all, g => Assert.InRange(g.Title.Length, 1, FrontPageGames.MaxNameLength));
+        Assert.All(all, g => Assert.InRange(g.Description.Length, 1, 200));
+    }
+
+    [Fact]
+    public void Upcoming_games_leave_the_section_when_they_are_on_the_map()
+    {
+        Assert.Equal(["Stjær Expressen", "Stjærfabrikken", "Stjær Rundt"], GameCatalog.ForUpcoming([]).Select(g => g.Title));
+        Assert.Equal(["Stjærfabrikken", "Stjær Rundt"], GameCatalog.ForUpcoming([Link("/spil/expressen")]).Select(g => g.Title));
+        Assert.All(GameCatalog.Upcoming, g => Assert.NotEqual(GameStatus.Ready, g.Status));
     }
 
     private static string FindRepoRoot()

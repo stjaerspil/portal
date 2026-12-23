@@ -1,0 +1,64 @@
+@using Stjaerspil.Portal.Web.FrontPage
+@model GameInfo
+@{
+    var hasPage = SpilModel.HasPage(Model.Slug);
+    var canPlay = Model.Status != GameStatus.ComingSoon;
+    // Kortene i "Undervejs" ligger under sektionens egen overskrift.
+    var level = Model.Status == GameStatus.Ready ? 2 : 3;
+    var play = Model.Status == GameStatus.CanTry ? "Prøv" : "Spil";
+}
+<li class="spilkort@(Model.IsNew ? " spilkort-ny" : "")" data-testid="spilkort" data-url="@Model.Url">
+    @if (Model.Images.Count > 0)
+    {
+        @* Billederne kan skubbes til siden med fingeren (scroll-snap); prikkerne styres af alle-spil.js. *@
+        <a class="spilkort-billeder" href="@(canPlay ? Model.Url : null)" tabindex="-1" aria-hidden="true" data-karrusel>
+            @for (var i = 0; i < Model.Images.Count; i++)
+            {
+                <img src="@Model.Images[i]" alt="" width="800" height="600" loading="@(i == 0 ? "eager" : "lazy")" decoding="async" />
+            }
+        </a>
+        @if (Model.Images.Count > 1)
+        {
+            <div class="spilkort-prikker" aria-hidden="true" data-prikker>
+                @for (var i = 0; i < Model.Images.Count; i++)
+                {
+                    <button type="button" class="spilkort-prik@(i == 0 ? " aktiv" : "")" tabindex="-1" data-prik="@i"></button>
+                }
+            </div>
+        }
+    }
+    <div class="spilkort-tekst">
+        <h2 class="spilkort-titel" aria-level="@level">
+            @if (Model.IsNew)
+            {
+                <span class="spilkort-nyhed" data-testid="nyhed">Nyhed</span>
+            }
+            @if (hasPage)
+            {
+                <a class="spilkort-titel-link" href="/alle-spil/@Model.Slug">@Model.Title</a>
+            }
+            else
+            {
+                @Model.Title
+            }
+        </h2>
+        @if (Model.Description.Length > 0)
+        {
+            <p class="spilkort-beskrivelse">@Model.Description</p>
+        }
+        <div class="spilkort-knapper">
+            @if (canPlay)
+            {
+                <a class="button spilkort-spil" href="@Model.Url" aria-label="@play @Model.Title">▶ @play</a>
+            }
+            else
+            {
+                <span class="spilkort-snart" data-testid="kommer-snart">Kommer snart</span>
+            }
+            @if (hasPage)
+            {
+                <a class="button button-quiet spilkort-mere" href="/alle-spil/@Model.Slug" data-testid="laes-mere" aria-label="Læs mere om @Model.Title">Læs mere</a>
+            }
+        </div>
+    </div>
+</li>
