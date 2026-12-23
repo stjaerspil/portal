@@ -61,6 +61,8 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
         Assert.Contains("href=\"/spil/factory/\" aria-label=\"Prøv Stjærfabrikken\"", section);
         Assert.Contains("Stjær Rundt", section);
         Assert.Contains("Kommer snart", section);
+        // Spil uden egen side krediterer det originale spil på kortet.
+        Assert.Contains("Inspireret af Guldkorn Expressen fra SilverRock Productions</p>", section);
         Assert.DoesNotContain("href=\"/spil/matador/\"", html);
     }
 
