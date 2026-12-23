@@ -26,7 +26,7 @@ public partial class GameLoginTests(TestspilFixture fx) : IClassFixture<Testspil
         page.Console += (_, m) => { if (m.Type == "error" && !m.Text.Contains("ERR_NETWORK_CHANGED")) errors.Add(m.Text); };
 
         // 1. Ikke logget ind: spillet viser "Log ind".
-        await page.GotoAsync(fx.GameUrl);
+        await OpenGameAsync(page);
         await Assertions.Expect(page.Locator("#status")).ToHaveTextAsync("Du er ikke logget ind.", new() { Timeout = 15_000 });
         await page.GetByRole(AriaRole.Button, new() { Name = "Log ind" }).ClickAsync();
 
@@ -112,7 +112,7 @@ public partial class GameLoginTests(TestspilFixture fx) : IClassFixture<Testspil
         await game.WaitForURLAsync("**/profil/vaelg", new() { WaitUntil = WaitUntilState.Commit });
         await game.GetByRole(AriaRole.Button, new() { Name = "Bo, Ræv" }).ClickAsync();
         await game.WaitForURLAsync(fx.PortalUrl + "/", new() { WaitUntil = WaitUntilState.Commit });
-        await game.GotoAsync(fx.GameUrl);
+        await OpenGameAsync(game);
         await game.GetByRole(AriaRole.Button, new() { Name = "Gem stjernen" }).ClickAsync();
         var pending = game.GetByTestId("star").Filter(new() { HasText = "Venter" });
         await Assertions.Expect(pending).ToHaveCountAsync(1);
@@ -156,6 +156,38 @@ public partial class GameLoginTests(TestspilFixture fx) : IClassFixture<Testspil
         await game.ReloadAsync();
         await Assertions.Expect(game.GetByTestId("star").Filter(new() { HasText = "Godkendt" })).ToHaveCountAsync(approvedBefore + 1);
         await Assertions.Expect(pending).ToHaveCountAsync(0);
+    }
+
+    /// <summary>
+    /// Åbner spillet. Starter en anden testklasse en container imens, skifter CI-maskinens netværk, og Chromium afbryder
+    /// hentningen med ERR_NETWORK_CHANGED. Så mangler spillets script, og siden bliver stående på "Henter…". Kun i det
+    /// tilfælde hentes siden igen (højst tre gange); alle andre fejl får testen til at fejle som før.
+    /// </summary>
+    private async Task OpenGameAsync(IPage page)
+    {
+        var interrupted = false;
+        void OnFailed(object? _, IRequest r) => interrupted |= r.Failure?.Contains("ERR_NETWORK_CHANGED") == true;
+        page.RequestFailed += OnFailed;
+        try
+        {
+            for (var attempt = 1; ; attempt++)
+            {
+                interrupted = false;
+                try
+                {
+                    await page.GotoAsync(fx.GameUrl);
+                }
+                catch (PlaywrightException e) when (attempt < 3 && e.Message.Contains("ERR_NETWORK_CHANGED"))
+                {
+                    continue;
+                }
+                if (!interrupted || attempt == 3) return;
+            }
+        }
+        finally
+        {
+            page.RequestFailed -= OnFailed;
+        }
     }
 
     private async Task SignInAsync(IPage page, string phone)
