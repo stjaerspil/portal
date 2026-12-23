@@ -5,7 +5,7 @@ Gården vokser langsomt fra tre marker og lidt hvede til en stor gård med køer
 en vejbod og en landevejskro. Senere kommer ridebane, dyrskue, sjældne dyr, en havn med skovlhjulsdamper, en
 landsby, der vokser, og stuehuset kan bygges om fra skur til slot. Alt foregår med fingeren, og der er ingen tekst i spillet: kun billeder, tal og tale.
 
-Spillet er inspireret af gårdspil som Hay Day, men uden alt det, der skal få børn til at bruge penge:
+Spillet er uden alt det, der i mange andre gårdspil skal få børn til at bruge penge:
 
 - **Ingen diamanter**, ingen premium-valuta, ingen reklamer, ingen køb og intet lykkehjul.
 - **Tid kan ikke købes.** Afgrøder og varer tager den tid, de tager, og gården gror videre, mens spillet er lukket.

@@ -137,6 +137,7 @@
     display: block;
 }
 .spilside-spil { margin: 0; }
+.spilside-inspireret { margin: 0; font-size: 1.05rem; line-height: 1.45; }
 .spilside-tekst { max-width: none; }
 .spilside-tekst h2 { margin: 1.75rem 0 .5rem; font-family: var(--rounded); font-size: 1.6rem; }
 .spilside-tekst h3 { margin: 1.25rem 0 .4rem; font-size: 1.2rem; }
