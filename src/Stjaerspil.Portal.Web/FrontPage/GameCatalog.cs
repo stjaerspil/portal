@@ -5,8 +5,10 @@ namespace Stjaerspil.Portal.Web.FrontPage;
 /// <param name="Images">Stier under wwwroot, fx "/img/spil/gaard-1.jpg". Flere billeder giver en karrusel.</param>
 /// <param name="IsNew">Vises øverst med mærket "Nyhed".</param>
 /// <param name="Status">Styrer kortets knap: Spil, Prøv eller mærket "Kommer snart" uden link.</param>
+/// <param name="InspiredBy">Det originale spil og hvem der har lavet det. Krediteres på spillets side.</param>
 public sealed record GameInfo(
-    string Url, string Title, string Description, IReadOnlyList<string> Images, bool IsNew = false, GameStatus Status = GameStatus.Ready)
+    string Url, string Title, string Description, IReadOnlyList<string> Images, bool IsNew = false, GameStatus Status = GameStatus.Ready,
+    string? InspiredBy = null)
 {
     /// <summary>Spillets navn i adresser, fx "gaard" for "/spil/gaard/". Siden om spillet er /alle-spil/{Slug}.</summary>
     public string Slug => Url.TrimEnd('/').Split('/')[^1].ToLowerInvariant();
@@ -35,19 +37,19 @@ public static class GameCatalog
     [
         new("/spil/orm/", "Ormen",
             "Styr din orm rundt på banen, spis slik og voks dig lang. Fire eliksirer giver fart, skarpe sving, magnet og dobbelt slik. Pas på muren og de andre orme.",
-            Billeder("orm", 3), IsNew: true),
+            Billeder("orm", 3), IsNew: true, InspiredBy: "Wormate.io af Oleksandr Godoba"),
         new("/spil/hole/", "Hullet",
             "Styr et sort hul gennem ni baner: Stjær By, Landet, Pirat-øen, Dino-dalen, Juleland, Under havet, Månen, Slikland og Tivoli. Slug ting, dyr og huse, voks dig stor og vind pokaler.",
-            Billeder("hole", 9), IsNew: true),
+            Billeder("hole", 9), IsNew: true, InspiredBy: "Hole.io fra Voodoo"),
         new("/spil/dj/", "DJ Stjær",
             "Leg DJ: otte store puder tænder og slukker trommer, bas, guitar og flere. Det lyder altid godt, og dyrene danser med. Nu med disco, jungle og rock.",
             Billeder("dj", 4), IsNew: true),
         new("/spil/gaard/", "Bondegården",
             "Så og høst på din egen gård, pas dyrene og lav varer til ordrerne. Tjen mønter og lås nye marker, dyr og maskiner op, og byg landsbyen større.",
-            Billeder("gaard", 4), IsNew: true),
+            Billeder("gaard", 4), IsNew: true, InspiredBy: "Hay Day fra Supercell og FarmVille fra Zynga"),
         new("/spil/aos/", "Age of Stjær",
             "Byg en by med arbejdere, huse og borge, og forsvar den mod trolde og drager. Børnene kan også tegne deres egne baner og dele dem.",
-            Billeder("aos", 3)),
+            Billeder("aos", 3), InspiredBy: "Age of Empires fra Ensemble Studios og Microsoft"),
         new("/spil/tog/", "Tog",
             "Læg skinner og veje, byg stationer og byer, og se togene køre gennem landskabet med dyr og både. En sandkasse uden mål.",
             Billeder("tog", 3)),

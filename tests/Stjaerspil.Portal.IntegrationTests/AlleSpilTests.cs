@@ -83,6 +83,7 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
         Assert.Contains("src=\"/img/spil/gaard-1.jpg\"", html);
         Assert.Contains("<table>", html);
         Assert.Contains("Lirekassemanden", html);
+        Assert.Contains("Inspireret af <strong>Hay Day fra Supercell og FarmVille fra Zynga</strong>", html);
         Assert.Contains("<audio controls preload=\"none\" src=\"/musik/gaard/gaarden.mp3\"", html);
         Assert.Contains("href=\"/spil/gaard/\"", html);
         Assert.DoesNotContain("<script>", html);
@@ -115,6 +116,7 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
 
         var html = await client.GetStringAsync("/alle-spil/dj", Ct);
         Assert.Contains("DJ Stjær</h1>", html);
+        Assert.DoesNotContain("data-testid=\"inspireret\"", html);
         Assert.Contains("<table>", html);
         Assert.Contains("href=\"/spil/dj/\"", html);
         Assert.Equal(9, System.Text.RegularExpressions.Regex.Matches(html, "<audio controls preload=\"none\" src=\"/musik/dj/disco-[a-z]+\\.mp3\"").Count);
