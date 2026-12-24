@@ -50,9 +50,25 @@ public class GameCatalogTests
     [Fact]
     public void Upcoming_games_leave_the_section_when_they_are_on_the_map()
     {
-        Assert.Equal(["Stjær Expressen", "Stjærfabrikken", "Stjær Rundt"], GameCatalog.ForUpcoming([]).Select(g => g.Title));
-        Assert.Equal(["Stjærfabrikken", "Stjær Rundt"], GameCatalog.ForUpcoming([Link("/spil/expressen")]).Select(g => g.Title));
+        Assert.Equal(["Stjær Expressen", "Stjærfabrikken", "Stjær Mine", "Stjær Grand Prix", "Stjær Rundt"], GameCatalog.ForUpcoming([]).Select(g => g.Title));
+        Assert.Equal(["Stjærfabrikken", "Stjær Mine", "Stjær Grand Prix", "Stjær Rundt"], GameCatalog.ForUpcoming([Link("/spil/expressen")]).Select(g => g.Title));
         Assert.All(GameCatalog.Upcoming, g => Assert.NotEqual(GameStatus.Ready, g.Status));
+    }
+
+    [Fact]
+    public void An_upcoming_game_on_the_map_moves_to_the_overview_with_its_text_and_credit()
+    {
+        var games = GameCatalog.ForOverview([Link("/spil/kirken/"), Link("/spil/grandprix/"), Link("/spil/mine")]);
+
+        Assert.Equal(["Stjær Mine", "Stjær Grand Prix", "Klokkeringeren"], games.Select(g => g.Title));
+        Assert.All(games.Take(2), g =>
+        {
+            Assert.True(g.IsNew);
+            Assert.Equal(GameStatus.Ready, g.Status);
+            Assert.NotEmpty(g.Images);
+            Assert.NotEmpty(g.Description);
+            Assert.NotNull(g.InspiredBy);
+        });
     }
 
     private static string FindRepoRoot()
