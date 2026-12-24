@@ -43,7 +43,7 @@ dotnet run tools/license-check.cs   # efter restore; afviser pakker der ikke er 
 | `Portal__CanonicalHost` | Kanonisk værtsnavn (standard `stjaerspillet.dk`) |
 | `Portal__RedirectHosts__0..n` | Værter der omdirigeres dertil (standard www.stjaerspillet.dk, stjaerspil.dk, www.stjaerspil.dk) |
 | `Portal__CookieDomain` | Cookie-domæne for login (standard `.stjaerspillet.dk`) |
-| `FrontPage__Games__0..n__Place` / `__Name` / `__Url` | Spil på forsidens kort. `Place` er et af: `skolen`, `boernehaven`, `hallen`, `tavernaen`, `soeen`, `kirken`, `brugsen`, `bakkegaarden`, `legepladsen`, `borgen`. `Url` er `https://<navn>.stjaerspillet.dk/…` eller en lokal sti |
+| `FrontPage__Games__0..n__Place` / `__Name` / `__Url` | Spil på forsidens kort. `Place` er et sted på kortet (`id` i `wwwroot/js/verden.js`, fx `kirken`, `stationen`, `minen`, `racerbanen`; hele listen står i `FrontPage/FrontPageGames.cs`). `Url` er `https://<navn>.stjaerspillet.dk/…` eller en lokal sti |
 | `Content__AdminNoticeInterval` | Højst én admin-SMS om ventende indhold pr. interval (standard `01:00:00`) |
 | `Content__MaxNewPerProfilePerDay` | Højst så mange nye ting pr. spiller pr. døgn (standard 30) |
 | `Play__MaxGreetingsPerShowcasePerDay` | Højst så mange hilsner fra én spiller til ét vindue pr. døgn (standard 1) |
@@ -61,7 +61,7 @@ Lokalt (`Development`) bruges en falsk SMS-gateway. De "sendte" SMS'er kan ses p
 
 ## Endpoints
 
-- `/` forside med kort over Stjær (`wwwroot/js/kort.js`, `wwwroot/css/kort.css`)
+- `/` forside med kort over Stjær (`wwwroot/js/verden.js`, `kort.js`, `kort-data.js`, `wwwroot/kort/`, `wwwroot/css/kort.css`; tegnes af `tools/kort`, se `tools/kort/README.md`)
 - `/health` sundhed inkl. database (Coolify healthcheck)
 - `/health/live` processen kører
 - `/api/v1/mig` hvem spiller (til spillene, CORS for `https://*.stjaerspillet.dk`)

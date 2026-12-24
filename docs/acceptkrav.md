@@ -203,3 +203,23 @@ Fælles
 - [x] /profil/barn, /profil/ny og Ret: stor figur, terning og fem rækker billedknapper (72 punkter), uden tekst for barnet; virker uden JavaScript.
 - [x] Figuren vises på profilvalg, Min side, menuen, slet-siden og i admin.
 - [x] `/api/v1/mig` og `creator` har `figur`; `avatar` er stadig dyrets nøgle, så ældre spil virker uændret.
+
+## Nyt kort over Stjær med egne og zoom (24/12-2026)
+
+Afløser kortet fra PR 11 (SVG tegnet i browseren). Martins ønsker og afgørelser 24/12-2026: plads til mange flere spil, de nuværende
+bygninger plus fantasisteder, levende, hurtigt at vise, mange små detaljer; et tryk zoomer ind på en egn (uden egn-ikoner).
+
+- [x] Øen har byen i midten og fem egne udenom: Bjergene, Tivoli, Havnen, Stationen og Landet. 39 steder (før 16); alle de gamle er med.
+- [x] Først ses hele øen. Et tryk zoomer ind på egnen og starter ikke et spil. Inde på egnen åbner et tryk på et sted spillet.
+      Knappen nederst til venstre (84 punkter) zoomer ud. Kortet kan trækkes med fingeren.
+- [x] Kommer man tilbage fra et spil med browserens tilbage, ses den egn, man kom fra. En almindelig indlæsning viser hele øen.
+- [x] Alle 39 steder kan rammes med en finger på telefon og iPad (browsertest trykker på et udvalg; `tools/kort` er prøvet på alle).
+- [x] Stederne er rigtige links og knapper i en skjult liste (`#kort-steder`), så tastatur og skærmlæser kan bruge kortet.
+- [x] Levende: skyer med skygge, biler og traktorer på de to veje, damptog, racerbiler, rutsjebanevogne, sejlbåd, fly, luftballon,
+      røg, flag, pariserhjul, mølle, dyr, hval og meget mere. Med «reducer bevægelse» står alt stille.
+- [x] Tingene er tegnet på forhånd af `tools/kort` til billedark i tre størrelser (`wwwroot/kort/`); de små hentes først (ca. 230 KB).
+      Grunden tegnes med det samme, så øen ses, før billederne er hentet. Arkene har fingeraftryk i adressen og gemmes for altid.
+- [x] Det, der står stille, tegnes én gang i et lag for sig; kun det levende tegnes i hvert billede. På en langsom maskine 30 billeder i sekundet.
+- [x] Ingen inline scripts eller styles (CSP), intet hentes udefra, ingen nye pakker i portalen. Uden JavaScript er spillene almindelige links.
+- [x] `FrontPageGames.Places` passer med `STEDER` i `verden.js` (enhedstest). De gamle steders id er uændrede, så opsætningen virker videre.
+- [ ] Prøvet på en rigtig iPad og telefon (kun prøvet i efterlignet iPad og telefon; farten er ikke målt på en rigtig enhed).
