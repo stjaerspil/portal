@@ -82,7 +82,10 @@ public static class GameCatalog
             Billeder("bakkegaarden", 1)),
     ];
 
-    /// <summary>Spillene i sektionen "Undervejs" nederst på "Alle spil". De er ikke på kortet endnu.</summary>
+    /// <summary>
+    /// Spillene i sektionen "Undervejs" nederst på "Alle spil". Når et af dem kommer på kortet, flytter det selv op i
+    /// oversigten som nyhed med samme tekst, billeder og kreditering.
+    /// </summary>
     public static readonly IReadOnlyList<GameInfo> Upcoming =
     [
         new("/spil/expressen/", "Stjær Expressen",
@@ -91,6 +94,12 @@ public static class GameCatalog
         new("/spil/factory/", "Stjærfabrikken",
             "Byg din egen legetøjsfabrik. Tegn samlebånd med fingeren, sæt maskiner på, og lav biler, tog, bamser og raketter.",
             Billeder("factory", 2), Status: GameStatus.CanTry, InspiredBy: "Sandship fra Rockbite Games"),
+        new("/spil/mine/", "Stjær Mine",
+            "Grav gange gennem jorden med din gravemaskine, saml ædelsten, og skub guldsække ned over grumlingerne, før de fanger dig.",
+            Billeder("mine", 2), Status: GameStatus.CanTry, InspiredBy: "Digger fra Windmill Software"),
+        new("/spil/grandprix/", "Stjær Grand Prix",
+            "Kør ræs på seks baner gennem Stjær. Skub bilen med fingeren, saml kasser, tag ramperne, og vind pokaler. Tegn også din egen bane.",
+            Billeder("grandprix", 2), Status: GameStatus.CanTry, InspiredBy: "Mario Kart fra Nintendo og Micro Machines fra Codemasters"),
         new("/spil/matador/", "Stjær Rundt",
             "Et brætspil om Stjær. Slå med terningerne, kør rundt på pladen, og køb byens veje og steder. Alene eller sammen på samme skærm.",
             Billeder("rundt", 1), Status: GameStatus.ComingSoon, InspiredBy: "brætspillet Matador"),
@@ -209,7 +218,7 @@ public static class GameCatalog
     /// </summary>
     public static IReadOnlyList<GameInfo> ForOverview(IEnumerable<GameLink> onMap, IReadOnlyList<GameInfo>? catalog = null)
     {
-        catalog ??= All;
+        catalog ??= [.. All, .. Upcoming.Select(info => info with { Status = GameStatus.Ready, IsNew = true })];
         var links = onMap.ToList();
         var known = catalog
             .Select((info, index) => (info, index, link: links.FirstOrDefault(l => SameUrl(l.Url, info.Url))))
