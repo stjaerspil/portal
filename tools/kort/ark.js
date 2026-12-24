@@ -15,7 +15,7 @@ function bygArk(){
     return r};
   function maalTing(svg){
     maal.innerHTML=`<g>${svg}</g>`;const rod=maal.firstChild,liv=[];let nr=0;
-    rod.querySelectorAll('.roeg,.spin,.blink,.tw,.vaj').forEach(el=>{
+    rod.querySelectorAll('.roeg,.spin,.blink,.tw,.vaj,.hop,.vip').forEach(el=>{
       if(!el.isConnected)return;
       const m=el.getCTM(),k=hjoerner(el),xs=k.map(p=>p[0]),ys=k.map(p=>p[1]);
       const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
@@ -25,7 +25,7 @@ function bygArk(){
         const b=el.getBBox(),sk=Math.hypot(m.a,m.b),r=Math.ceil(Math.max(Math.hypot(b.x,b.y),Math.hypot(b.x+b.width,b.y),Math.hypot(b.x,b.y+b.height),Math.hypot(b.x+b.width,b.y+b.height))*sk)+KANT_LUFT;
         const n=billede(`<g transform="matrix(${+m.a.toFixed(3)} ${+m.b.toFixed(3)} ${+m.c.toFixed(3)} ${+m.d.toFixed(3)} 0 0)">${el.outerHTML}</g>`,-r,-r,r,r);
         liv.push({t:'spin',b:n,x:+m.e.toFixed(1),y:+m.f.toFixed(1),sek:el.classList.contains('langsom')?26:7})}
-      else{const t=el.classList.contains('vaj')?'vaj':el.classList.contains('blink')?'blink':'tw';
+      else{const t=['vaj','blink','hop','vip'].find(c=>el.classList.contains(c))||'tw';
         const n=billede(`<g transform="${mat(m)}">${el.outerHTML}</g>`,x0-3,y0-3,x1+3,y1+3);
         liv.push({t,b:n,x:billeder[n].x,y:billeder[n].y,k:nr++})}
       el.remove()});

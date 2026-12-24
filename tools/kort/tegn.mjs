@@ -18,7 +18,7 @@ const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath
 const side = await browser.newPage();
 side.on('pageerror', e => { console.error('Fejl i tegningen:', e.message); process.exitCode = 1; });
 await side.setContent('<!doctype html><meta charset="utf-8"><body></body>');
-for (const fil of [join(web, 'js', 'verden.js'), join(her, 'motor.js'), join(her, 'byen.js'), join(her, 'egne.js'), join(her, 'ting.js'), join(her, 'ark.js')])
+for (const fil of [join(web, 'js', 'verden.js'), ...['motor.js', 'former.js', 'byen.js', 'bjerge.js', 'tivoli.js', 'egne.js'].map(f => join(her, f)), join(her, 'ting.js'), join(her, 'ark.js')])
   await side.addScriptTag({ path: fil });
 const { sider, data } = await side.evaluate(() => bygArk());
 

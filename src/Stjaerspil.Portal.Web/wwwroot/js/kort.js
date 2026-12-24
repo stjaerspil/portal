@@ -192,6 +192,12 @@ function tegnLiv(liv, t, ox = 0, oy = 0) {
       ctx.globalAlpha = (t + l.k * .37) % 1.2 < .6 ? 1 : .2; billede(l.b, x, y); ctx.globalAlpha = 1;
     } else if (l.t === 'tw') {
       ctx.globalAlpha = .625 + .375 * Math.cos((t + l.k * .25) / 3 * 2 * Math.PI); billede(l.b, x, y); ctx.globalAlpha = 1;
+    } else if (l.t === 'hop') {
+      const f = (t * 1.3 + l.k * .37) % 3;      // to små hop, så en pause
+      billede(l.b, x, y - (f < 1 ? Math.abs(Math.sin(f * 2 * Math.PI)) * 7 : 0));
+    } else if (l.t === 'vip') {
+      const b = D.billeder[l.b];
+      ctx.save(); ctx.translate(x + b[3] / 2, y + b[4]); ctx.rotate(Math.sin((t + l.k) / 2.4 * 2 * Math.PI) * .09); billede(l.b, -b[3] / 2, -b[4]); ctx.restore();
     } else if (l.t === 'vaj') {
       const s = .9 + .1 * Math.cos((t + l.k * .3) / 1.6 * 2 * Math.PI);
       ctx.save(); ctx.translate(x, y); ctx.scale(s, 1); billede(l.b, 0, 0); ctx.restore();

@@ -31,7 +31,7 @@ const egn = (i, j) => {
 // midt og radius (i fliser) for det udsnit, kortet zoomer ind på
 const EGNE = [
   { id: 'by',      navn: 'Byen',      midt: [5, 3.5],    r: 17 },
-  { id: 'bjerg',   navn: 'Bjergene',  midt: [-9, -12],   r: 13.5 },
+  { id: 'bjerg',   navn: 'Bjergene',  midt: [-10.5, -8.5], r: 14 },
   { id: 'tivoli',  navn: 'Tivoli',    midt: [17.5, -9],  r: 13.5 },
   { id: 'havn',    navn: 'Havnen',    midt: [24, 16],    r: 13 },
   { id: 'station', navn: 'Stationen', midt: [1, 21],     r: 10.5 },
@@ -71,8 +71,8 @@ const STEDER = [
   { id: 'engsoeen',      navn: 'Regnvandssøen',   slags: 'meadowlake', iso: [12, -9.6],    farve: '#2f9fd0', ikon: 'star' },
   { id: 'brandstationen', navn: 'Brandstationen', slags: 'fire',       iso: [13.4, -5.8],  farve: '#e63b2e', ikon: 'car' },
   // bjergene
-  { id: 'borgen',        navn: 'Borgen',          slags: 'castle',     iso: [-13, -2.6],   farve: '#7d6bd6', ikon: 'tower' },
-  { id: 'ridderlejren',  navn: 'Ridderlejren',    slags: 'lejr',       iso: [-11, -6.2],   farve: '#7d6bd6', ikon: 'tower' },
+  { id: 'borgen',        navn: 'Borgen',          slags: 'borg',       iso: [-13.2, -5.4],  farve: '#7d6bd6', ikon: 'tower' },
+  { id: 'ridderlejren',  navn: 'Ridderlejren',    slags: 'lejr',       iso: [-12.4, .1],    farve: '#7d6bd6', ikon: 'tower' },
   { id: 'minen',         navn: 'Minen',           slags: 'mine',       iso: [-15, -11.5],  farve: '#8a5a3c', ikon: 'hakke' },
   { id: 'hullet',        navn: 'Hullet',          slags: 'hole',       iso: [-5.5, -15],   farve: '#2b2d33', ikon: 'star' },
   { id: 'vulkanen',      navn: 'Vulkanen',        slags: 'vulkan',     iso: [-1.5, -19.5], farve: '#e8742a', ikon: 'star' },

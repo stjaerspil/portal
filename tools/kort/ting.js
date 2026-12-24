@@ -67,7 +67,7 @@ function alleTing(){
     else{const g=st.slags==='pizza'?{kind:'bakery',iso:st.iso,wall:'#fff3d6',roof:'#2e9e4f'}:{kind:st.slags,iso:st.iso};
       const r=building(g);o={i,j,dybde:r.depth,svg:r.svg,top:r.top}}
     o.sted=st.id;ting.push(o);steder.push({id:st.id,top:o.top})});
-  {const [i,j]=[11.2,-17.2],r=EGNE_TEGNER.karrusel(i,j);ting.push({i,j,dybde:i+j+.6,svg:r.s})}
+  PYNT.forEach(([slags,i,j,...mere])=>ting.push({i,j,dybde:i+j+.6,svg:PYNT_TEGNER[slags](i,j,...mere)}));
   HUSE.forEach(([i,j],k)=>fig('hus'+k%4,i,j,1,i+j+1.1));
   TRAEER.forEach(([i,j])=>{if(V.paaLand(i,j))fig('trae',i,j)});
   // skoven i nordvest: mange træer, ikke oven i bækken

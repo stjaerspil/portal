@@ -10,18 +10,7 @@ Object.assign(ICON,{
   node:'<path d="M-6 12 V-14 L12 -18 V8" stroke="#fff" stroke-width="4" fill="none"/><circle cx="-10" cy="12" r="6" fill="#fff"/><circle cx="8" cy="8" r="6" fill="#fff"/>',
   hakke:'<path d="M-12 16 L8 -8" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M-6 -14 Q10 -16 16 2" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>',
 });
-// røg: kun et mærke; kortet tegner selv røgen, der stiger op herfra
-const puff=(x,y,sc=1,c='#ffffff')=>`<circle class="roeg" cx="${f(x)}" cy="${f(y)}" r="${f(9*sc)}" fill="${c}"/>`;
-const vimpel=(i,j,z,c,h=.9)=>{const [x,y]=P(i,j,z);return `<line x1="${f(x)}" y1="${f(y)}" x2="${f(x)}" y2="${f(y-h*T)}" stroke="#5a3a24" stroke-width="3"/><polygon class="vaj" points="${f(x)},${f(y-h*T)} ${f(x+20)},${f(y-h*T+6)} ${f(x)},${f(y-h*T+13)}" fill="${c}"/>`};
-const spk=a=>a.map(p=>P(p[0],p[1],p[2]||0).map(f).join(' '));
-const sti=a=>'M'+spk(a).join('L');
-function bjerg(i,j,w,h,c='#9a958c',sne=true){const a=[i+w/2,j+w/2,h],L=(p,t)=>p.map((v,k)=>v+(a[k]-v)*t);
-  const A=[i,j+w,0],B=[i+w,j+w,0],D=[i+w,j,0];let s=pg([A,B,a],c)+pg([B,D,a],shade(c,-.25));
-  if(sne){const t=.6;s+=pg([L(A,t),L(B,t),a],'#fff')+pg([L(B,t),L(D,t),a],'#dbe6f2')}
-  return s}
-const telt=(i,j,c)=>pg([[i,j+1,0],[i+1,j+1,0],[i+.5,j+.5,.9]],c)+pg([[i+1,j,0],[i+1,j+1,0],[i+.5,j+.5,.9]],shade(c,-.25))+pg([[i+.35,j+1,0],[i+.65,j+1,0],[i+.5,j+.8,.5]],'#3a2a20');
-
-const EGNE_TEGNER={
+Object.assign(EGNE_TEGNER,{
   bad(i,j){const [px,py]=P(i+2.6,j+1.6);let s=`<ellipse cx="${f(px)}" cy="${f(py)}" rx="92" ry="46" fill="#e8f6fb"/><ellipse cx="${f(px)}" cy="${f(py)}" rx="80" ry="38" fill="#4fbfe9"/>`;
     s+=box(i,j,.9,.9,2.6,'#fff')+box(i-.1,j-.1,1.1,1.1,.14,'#ffb703',2.6)+pyr(i-.1,j-.1,1.1,1.1,3.3,.6,'#e63b2e')+box(i+.05,j+.05,.1,.1,.6,'#fff',2.7)+box(i+.75,j+.75,.1,.1,.6,'#fff',2.7);
     const a=P(i+.9,j+.5,2.6),b=P(i+2.2,j+1.4,0);
@@ -34,59 +23,6 @@ const EGNE_TEGNER={
     // lille fly på banen
     const [fx,fy]=P(i+5.6,j+.5,.25);s+=`<g transform="translate(${f(fx)},${f(fy)})"><ellipse cx="0" cy="12" rx="30" ry="9" fill="#000" opacity=".14"/><path d="M-34 0 L-6 -24 L2 -22 L-10 0Z M-34 0 L-2 14 L6 10 L-10 0Z" fill="#e63b2e"/><path d="M-32 -4 Q0 -14 32 4 Q0 12 -32 -4Z" fill="#fff" stroke="#3a3f55" stroke-width="2"/><path d="M-30 -5 l-8 -14 l10 2 l6 10z" fill="#e63b2e"/><circle cx="18" cy="0" r="4" fill="#3da9fc"/></g>`;
     return {s,w:L,d:1,h:.6,i0:i,j0:j-1.7,w0:L,d0:2.7,top:P(i+1.4,j-1,2.6),dybde:i+j+2}},
-  mine(i,j){const w=6,d=6,h=4.6;let s=bjerg(i,j,w,h,'#8f8a80');
-    const e=i+2.3,n=j+w-.55;
-    s+=box(e,n,1.5,.6,1.15,'#6b4a2f')+wL(e,n,.6,.25,0,1,.9,'#17121c')+box(e-.1,n-.05,1.7,.7,.14,'#8a5a3c',1.15);
-    s+=flat(e+.45,n+.6,e+1.05,n+3.2,'#b7a58a');for(let k=0;k<6;k++)s+=flat(e+.4,n+.75+k*.42,e+1.1,n+.85+k*.42,'#6b4a2f');
-    s+=ln([e+.55,n+.6],[e+.55,n+3.2],'#555',3)+ln([e+.95,n+.6],[e+.95,n+3.2],'#555',3);
-    s+=box(e+.45,n+1.9,.6,.8,.4,'#7b7f8c',.12);const [gx,gy]=P(e+.75,n+2.3,.55);
-    s+=`<circle cx="${f(gx-6)}" cy="${f(gy)}" r="7" fill="#ffd23f"/><circle cx="${f(gx+5)}" cy="${f(gy-3)}" r="7" fill="#ffb703"/><circle cx="${f(gx)}" cy="${f(gy-8)}" r="6" fill="#ffe680"/>`;
-    const [lx,ly]=P(e-.1,n+.65,1);s+=`<circle class="blink" cx="${f(lx)}" cy="${f(ly)}" r="6" fill="#ffd23f"/>`;
-    return {s,w,d:d+3,h:2.2,top:P(e+.75,n+.3,2.6),dybde:i+j+w+2}},
-  vulkan(i,j){const w=4.6,h=3.4,a=[i+w/2,j+w/2,h],L=(p,t)=>p.map((v,k)=>v+(a[k]-v)*t),A=[i,j+w,0],B=[i+w,j+w,0],D=[i+w,j,0],t=.78;
-    let s=pg([A,B,L(B,t),L(A,t)],'#7b5b4f')+pg([B,D,L(D,t),L(B,t)],shade('#7b5b4f',-.25))+pg([L(A,t),L(B,t),L(D,t),L([i,j,0],t)],'#ff6b1a');
-    const [lx,ly]=P(i+w*.62,j+w,0),[tx,ty]=P(...L(B,t));
-    s+=`<path d="M${f(tx-8)} ${f(ty)} Q${f(tx-22)} ${f((ty+ly)/2)} ${f(lx-30)} ${f(ly-30)}" stroke="#ff6b1a" stroke-width="9" fill="none" stroke-linecap="round"/>`;
-    const [px,py]=P(...a);s+=puff(px,py+18,1.5,'#d9d4cf');
-    return {s,w,d:w,h:2.6,top:P(i+w/2,j+w/2,h+.9)}},
-  lejr(i,j){let s=telt(i,j,'#e63b2e')+telt(i+1.4,j+.5,'#3d7fd9')+telt(i+.4,j+1.5,'#ffd23f')+vimpel(i+1.9,j+1,.9,'#e63b2e',.7);
-    const [bx,by]=P(i+1.6,j+2.1);s+=`<ellipse cx="${f(bx)}" cy="${f(by)}" rx="11" ry="6" fill="#5a3a24"/><path class="blink" d="M${f(bx-6)} ${f(by)} Q${f(bx)} ${f(by-26)} ${f(bx+6)} ${f(by)}Z" fill="#ff8c1a"/>`;
-    return {s,w:2.6,d:2.6,h:1,top:P(i+1.2,j+1.2,1.9)}},
-  tivoli(i,j){const {L,frem,hjem,rundt}=StjaerVerden.RUTSJEBANE;let s='';
-    frem.forEach((p,k)=>{if(k%3===0)s+=ln(p,[p[0],p[1],0],'#ffffff',3)});
-    const d=sti(rundt)+'Z';
-    s+=`<path d="${d}" fill="none" stroke="#8c1f2b" stroke-width="10" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#e63b2e" stroke-width="6" stroke-linejoin="round"/>`;
-    hjem.forEach((p,k)=>{if(k%3===0)s+=ln(p,[p[0],p[1],0],'#ffffff',3)});
-    return {s,w:L,d:1.7,h:2.4,top:P(i+1.8,j,4.2),dybde:i+j+L/2+1}},
-  karrusel(i,j){const [cx,cy]=P(i,j);let s='';
-    s+=`<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="52" ry="30" fill="#c9a36a"/><ellipse cx="${f(cx)}" cy="${f(cy-8)}" rx="50" ry="28" fill="#ffe9a8"/>`;
-    for(let k=0;k<6;k++){const a=k/6*6.283,x=cx+40*Math.cos(a),y=cy-8+22*Math.sin(a);s+=`<line x1="${f(x)}" y1="${f(y)}" x2="${f(x)}" y2="${f(y-58)}" stroke="#fff" stroke-width="3"/><circle cx="${f(x)}" cy="${f(y-20)}" r="7" fill="${['#ff8fab','#6ec1e4','#ffd23f'][k%3]}"/>`}
-    s+=`<path d="M${f(cx-56)} ${f(cy-62)} L${f(cx)} ${f(cy-118)} L${f(cx+56)} ${f(cy-62)} Q${f(cx)} ${f(cy-40)} ${f(cx-56)} ${f(cy-62)}Z" fill="#e63b2e"/><path d="M${f(cx-20)} ${f(cy-52)} L${f(cx)} ${f(cy-118)} L${f(cx+20)} ${f(cy-52)}Z" fill="#fff"/>`+vimpel(i,j,2.95,'#ffd23f',.5);
-    return {s,w:2.6,d:1.6,h:2.6,i0:i-1.3,j0:j-.8,top:P(i,j,3.6)}},
-  hjul(i,j){const [cx,cy]=P(i,j,3.6),[ax,ay]=P(i-1.1,j+.3),[bx,by]=P(i+1.1,j+.3),R=118;let s='';
-    s+=`<path d="M${f(ax)} ${f(ay)} L${f(cx)} ${f(cy)} L${f(bx)} ${f(by)}" stroke="#3a3f55" stroke-width="9" fill="none" stroke-linecap="round"/>`;
-    let hj=`<circle r="${R}" fill="none" stroke="#ff5fa2" stroke-width="8"/><circle r="${R-22}" fill="none" stroke="#ffd23f" stroke-width="4"/>`;
-    for(let k=0;k<8;k++){const a=k/8*6.283,x=R*Math.cos(a),y=R*Math.sin(a);hj+=`<line x2="${f(x)}" y2="${f(y)}" stroke="#fff" stroke-width="4"/><circle cx="${f(x)}" cy="${f(y)}" r="15" fill="${['#e63b2e','#3da9fc','#ffd23f','#7bd389'][k%4]}" stroke="#fff" stroke-width="3"/>`}
-    s+=`<g transform="translate(${f(cx)},${f(cy)})"><g class="spin langsom">${hj}</g><circle r="12" fill="#3a3f55"/></g>`;
-    return {s,w:2.4,d:1.2,h:6,i0:i-1.2,j0:j-.4,top:P(i,j,7)}},
-  cirkus(i,j){const w=3,r='#e63b2e';let s=box(i,j,w,w,.8,'#fff');for(let k=0;k<3;k++)s+=wL(i,j,w,.15+k*1.05,0,.5,.8,r)+wR(i,j,w,.15+k*1.05,0,.5,.8,shade(r,-.2));
-    s+=pyr(i-.15,j-.15,w+.3,w+.3,.8,1.9,r)+pg([[i+1.1,j+w+.15,.8],[i+1.9,j+w+.15,.8],[i+w/2,j+w/2,2.7]],'#fff')+pg([[i+w+.15,j+1.1,.8],[i+w+.15,j+1.9,.8],[i+w/2,j+w/2,2.7]],'#e8e8e8');
-    s+=wL(i,j,w,1.2,0,.6,.65,'#3a2a20')+vimpel(i+w/2,j+w/2,2.7,'#ffd23f',.6);
-    return {s,w,d:w,h:2.4,top:P(i+w/2,j+w/2,3.8)}},
-  scene(i,j){const w=3.4,d=2;let s=box(i,j,w,d,.45,'#5a4a78')+box(i,j,w,.3,2.2,'#2b2440',.45)+box(i,j+.3,.5,.6,1.1,'#222',.45)+box(i+w-.5,j+.3,.5,.6,1.1,'#222',.45);
-    s+=box(i-.1,j-.1,w+.2,d*.7,.16,'#9d4edd',2.65)+box(i+1.2,j+1,1,.5,.5,'#444',.45);
-    const bc=['#ff5fa2','#ffd23f','#3da9fc','#7bd389','#ff8c1a'];for(let k=0;k<5;k++){const [x,y]=P(i+.4+k*.65,j+d*.7,2.6);s+=`<circle class="blink" cx="${f(x)}" cy="${f(y)}" r="7" fill="${bc[k]}"/>`}
-    const [sx,sy]=P(i+.25,j+.95,1.15),[tx,ty]=P(i+w-.25,j+.95,1.15);s+=`<circle cx="${f(sx)}" cy="${f(sy)}" r="8" fill="#666"/><circle cx="${f(tx)}" cy="${f(ty)}" r="8" fill="#666"/>`;
-    const [nx,ny]=P(i+w/2,j+1,2.2);s+=`<g class="tw" transform="translate(${f(nx)},${f(ny)})">${ICON.node.replace(/#fff/g,'#ffd23f')}</g>`;
-    return {s,w,d,h:2.8,top:P(i+w/2,j+d/2,3.9)}},
-  race(i,j){const {w,d}=StjaerVerden.RACERBANE,mj=j+d/2-1;let s='';
-    s+=box(i+w-1.6,mj+.1,.16,.16,1.5,'#3a3f55')+box(i+w-.05,mj+.1,.16,.16,1.5,'#3a3f55');
-    for(let a=0;a<6;a++)s+=pg([[i+w-1.6+a*.28,mj+.26,1.2],[i+w-1.32+a*.28,mj+.26,1.2],[i+w-1.32+a*.28,mj+.26,1.6],[i+w-1.6+a*.28,mj+.26,1.6]],a%2?'#ffffff':'#222222');
-    const ti=i+w+.3,tj=j+2.6;for(let k=0;k<3;k++)s+=box(ti+k*.4,tj,.4,3.4,.35+k*.35,['#3d7fd9','#3270c4','#2a62ad'][k]);
-    s+=box(ti-.1,tj-.1,1.5,3.6,.12,'#e63b2e',1.9)+box(ti+1.1,tj,.12,.12,1.9,'#ffffff')+box(ti+1.1,tj+3.28,.12,.12,1.9,'#ffffff');
-    const pc=['#ffd23f','#ff8fab','#fff','#7bd389'];for(let k=0;k<9;k++){const [x,y]=P(ti+.2+(k%3)*.4,tj+.4+k*.33,.5+(k%3)*.35);s+=`<circle cx="${f(x)}" cy="${f(y-4)}" r="5" fill="${pc[k%4]}"/>`}
-    s+=vimpel(i+w-.8,mj+.2,1.6,'#e63b2e',.5);
-    return {s,w:3,d:3.6,h:2,i0:i+w-1.6,j0:tj,top:P(i+w-.8,mj,2.9),dybde:i+j+w+d/2}},
   station(i,j){const w=4.6,d=1.5,h=1.5,r='#c8553d';let s=box(i,j,w,d,h,r)+gable(i,j,w,d,h,.8,'#4a4f66',r);
     s+=box(i+1.9,j+.2,.9,1.3,2.7,shade(r,-.08))+pyr(i+1.8,j+.1,1.1,1.5,2.7,.8,'#4a4f66');
     const [ux,uy]=P(i+2.35,j+1.5,2.2);s+=`<circle cx="${f(ux)}" cy="${f(uy)}" r="11" fill="#fff" stroke="#333" stroke-width="3"/><path d="M${f(ux)} ${f(uy-7)} V${f(uy)} H${f(ux+5)}" stroke="#333" stroke-width="2.5" fill="none"/>`;
@@ -149,5 +85,4 @@ const EGNE_TEGNER={
     s+=`<line x1="${f(mx)}" y1="${f(my)}" x2="${f(mx)}" y2="${f(my-120)}" stroke="#3a2a20" stroke-width="5"/><path class="vaj" d="M${f(mx-36)} ${f(my-104)} Q${f(mx)} ${f(my-94)} ${f(mx+36)} ${f(my-104)} L${f(mx+40)} ${f(my-44)} Q${f(mx)} ${f(my-30)} ${f(mx-40)} ${f(my-44)}Z" fill="#fff"/>`;
     s+=`<line x1="${f(nx)}" y1="${f(ny)}" x2="${f(nx)}" y2="${f(ny-84)}" stroke="#3a2a20" stroke-width="4"/><path d="M${f(nx-24)} ${f(ny-74)} Q${f(nx)} ${f(ny-66)} ${f(nx+24)} ${f(ny-74)} L${f(nx+27)} ${f(ny-34)} Q${f(nx)} ${f(ny-24)} ${f(nx-27)} ${f(ny-34)}Z" fill="#fff"/><polygon points="${f(mx)},${f(my-120)} ${f(mx+22)},${f(my-113)} ${f(mx)},${f(my-106)}" fill="#222"/>`;
     return {s,vug:true,w:3.7,d:1,h:2.6,top:P(i+1.8,j+.5,4.4)}},
-};
-
+});
