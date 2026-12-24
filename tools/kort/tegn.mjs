@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const her = dirname(fileURLToPath(import.meta.url));
 const web = join(her, '..', '..', 'src', 'Stjaerspil.Portal.Web', 'wwwroot');
 const STOERRELSER = [['lille', .5], ['mellem', 1], ['stor', 2]];   // pixels pr. enhed på kortet
-const KVALITET = .92;
+const KVALITET = { lille: .8, mellem: .86, stor: .9 };   // de små ark skal hentes hurtigt; de store ses tæt på
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
@@ -38,7 +38,7 @@ for (const [n, { svg, h }] of sider.entries()) {
       const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
       const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
       return c.toDataURL('image/webp', q).split(',')[1];
-    }, [png.toString('base64'), KVALITET]);
+    }, [png.toString('base64'), KVALITET[navn]]);
     await tegner.close();
     const buf = Buffer.from(webp, 'base64');
     writeFileSync(join(ud, `ark-${n}-${navn}.webp`), buf);

@@ -6,7 +6,8 @@
 'use strict';
 const V = window.StjaerVerden, D = window.StjaerKortData, canvas = document.getElementById('kort');
 if (!V || !D || !canvas || !canvas.getContext) return;
-const ctx = canvas.getContext('2d');
+const skaerm = canvas.getContext('2d');
+let ctx = skaerm;   // det, der tegnes på lige nu: skærmen eller lageret
 const { P, T } = V;
 document.documentElement.classList.add('har-kort');
 
@@ -20,6 +21,9 @@ const roligt = matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- Billedark i tre størrelser: det mindste, der er skarpt nok, hentes først ---------- */
 const NIVEAUER = [['lille', .5], ['mellem', 1], ['stor', 2]];
 const ark = NIVEAUER.map(() => ({ billeder: [], klar: false, bedt: false }));
+// Siden nævner arkenes adresser (med fingeraftryk, så de kan gemmes for altid), og de små ark hentes allerede, mens siden læses.
+const ARK_URL = {};
+document.querySelectorAll('link[data-kort-ark]').forEach(l => { (ARK_URL[l.dataset.kortArk] = ARK_URL[l.dataset.kortArk] || [])[+l.dataset.n] = l.href; });
 function hent(n) {
   const a = ark[n];
   if (a.bedt) return;
@@ -28,7 +32,8 @@ function hent(n) {
   for (let k = 0; k < D.ark; k++) {
     const img = new Image();
     img.onload = () => { if (--mangler === 0) { a.klar = true; skift(); } };
-    img.src = `/kort/ark-${k}-${NIVEAUER[n][0]}.webp?v=${D.v}`;
+    img.onerror = () => { a.bedt = false; };
+    img.src = (ARK_URL[NIVEAUER[n][0]] || [])[k] || `/kort/ark-${k}-${NIVEAUER[n][0]}.webp?v=${D.v}`;
     a.billeder.push(img);
   }
 }
@@ -36,7 +41,9 @@ function hent(n) {
 function niveau(px) {
   let oenske = NIVEAUER.findIndex(([, s]) => s >= px * .8);
   if (oenske < 0) oenske = NIVEAUER.length - 1;
-  hent(oenske);
+  // det mindste ark hentes først, så kortet ses hurtigt; det skarpe hentes bagefter
+  hent(0);
+  if (ark[0].klar) hent(oenske);
   for (let n = oenske; n < ark.length; n++) if (ark[n].klar) return n;
   for (let n = oenske - 1; n >= 0; n--) if (ark[n].klar) return n;
   return -1;
@@ -78,25 +85,35 @@ let froe = 7;
 const tilf = () => (froe = froe * 16807 % 2147483647) / 2147483647;
 const BOELGER = [...Array(90)].map(() => [tilf() * 4000 - 2000, tilf() * 2600 - 1000]);
 const kyst = (a, b, n) => { for (let x = -n; x <= n; x++) for (let y = -n; y <= n; y++) if (!V.land(a + x, b + y)) return true; return false; };
-// fliserne samles til én figur pr. farve, så grunden kan tegnes med få kald
+// Fliserne samles til rækker pr. farve i flisemål (i, j), så grunden kan tegnes med få, enkle firkanter under en skæv transform.
 const FLISER = (() => {
-  const farver = new Map(), tern = new Path2D(), klintOest = new Path2D(), klintSyd = new Path2D();
+  const farver = new Map(), land = new Path2D(), klintOest = new Path2D(), klintSyd = new Path2D();
   const firkant = (p, a) => { p.moveTo(...P(a[0][0], a[0][1], a[0][2])); for (let n = 1; n < a.length; n++) p.lineTo(...P(a[n][0], a[n][1], a[n][2])); p.closePath(); };
-  for (let a = V.KANT.i0; a <= V.KANT.i1; a++) for (let b = V.KANT.j0; b <= V.KANT.j1; b++) {
-    if (!V.land(a, b)) continue;
+  const farve = (a, b) => {
     const e = V.egn(a + .5, b + .5);
-    let c = EGNSFARVE[e];
-    if ((e === 'havn' || (e === 'station' && a > 4) || (e === 'land' && b > 17)) && b > 8 && kyst(a, b, 2)) c = '#f4e1a1';
-    else if (e === 'bjerg' && kyst(a, b, 1)) c = '#a9c27a';
-    if (!farver.has(c)) farver.set(c, new Path2D());
-    // en anelse overlap, så der ikke ses sprækker mellem fliserne
-    firkant(farver.get(c), [[a - .02, b - .02, 0], [a + 1.02, b - .02, 0], [a + 1.02, b + 1.02, 0], [a - .02, b + 1.02, 0]]);
-    if ((a + b + 200) % 2) firkant(tern, [[a, b, 0], [a + 1, b, 0], [a + 1, b + 1, 0], [a, b + 1, 0]]);
-    if (!V.land(a + 1, b)) firkant(klintOest, [[a + 1, b, 0], [a + 1, b + 1, 0], [a + 1, b + 1, -.6], [a + 1, b, -.6]]);
-    if (!V.land(a, b + 1)) firkant(klintSyd, [[a, b + 1, 0], [a + 1, b + 1, 0], [a + 1, b + 1, -.6], [a, b + 1, -.6]]);
+    if ((e === 'havn' || (e === 'station' && a > 4) || (e === 'land' && b > 17)) && b > 8 && kyst(a, b, 2)) return '#f4e1a1';
+    return e === 'bjerg' && kyst(a, b, 1) ? '#a9c27a' : EGNSFARVE[e];
+  };
+  for (let b = V.KANT.j0; b <= V.KANT.j1; b++) {
+    let fra = 0, nu = null;
+    for (let a = V.KANT.i0; a <= V.KANT.i1 + 1; a++) {
+      const c = a <= V.KANT.i1 && V.land(a, b) ? farve(a, b) : null;
+      if (c !== nu) {
+        // en anelse overlap, så der ikke ses sprækker mellem rækkerne
+        if (nu) { if (!farver.has(nu)) farver.set(nu, new Path2D()); farver.get(nu).rect(fra - .02, b - .02, a - fra + .04, 1.04); land.rect(fra, b, a - fra, 1); }
+        fra = a; nu = c;
+      }
+      if (!c) continue;
+      if (!V.land(a + 1, b)) firkant(klintOest, [[a + 1, b, 0], [a + 1, b + 1, 0], [a + 1, b + 1, -.6], [a + 1, b, -.6]]);
+      if (!V.land(a, b + 1)) firkant(klintSyd, [[a, b + 1, 0], [a + 1, b + 1, 0], [a + 1, b + 1, -.6], [a, b + 1, -.6]]);
+    }
   }
-  return { farver, tern, klintOest, klintSyd };
+  // skaktern: et mønster på 2 x 2 fliser
+  const m = document.createElement('canvas'); m.width = m.height = 2;
+  const mc = m.getContext('2d'); mc.fillStyle = 'rgba(0,0,0,.05)'; mc.fillRect(1, 0, 1, 1); mc.fillRect(0, 1, 1, 1);
+  return { farver, land, tern: m, klintOest, klintSyd };
 })();
+const ISO = [V.C * T, .5 * T, -V.C * T, .5 * T, -2 * V.C * T, T];   // fra flisemål (i, j) til kortets enheder, som P(i, j)
 function tegnGrund(c) {
   const sti = (a, luk = true) => { c.beginPath(); c.moveTo(...P(a[0][0], a[0][1], a[0][2] || 0)); for (let n = 1; n < a.length; n++) c.lineTo(...P(a[n][0], a[n][1], a[n][2] || 0)); if (luk) c.closePath(); };
   const flade = (i0, j0, i1, j1, farve) => { sti([[i0, j0], [i1, j0], [i1, j1], [i0, j1]]); c.fillStyle = farve; c.fill(); };
@@ -108,8 +125,10 @@ function tegnGrund(c) {
   c.stroke();
   // øen med klint mod syd og øst
   c.fillStyle = '#9b6b43'; c.fill(FLISER.klintOest); c.fillStyle = '#b8824f'; c.fill(FLISER.klintSyd);
+  c.save(); c.transform(...ISO);
   FLISER.farver.forEach((p, farve) => { c.fillStyle = farve; c.fill(p); });
-  c.fillStyle = 'rgba(0,0,0,.05)'; c.fill(FLISER.tern);
+  c.imageSmoothingEnabled = false; c.fillStyle = c.createPattern(FLISER.tern, 'repeat'); c.fill(FLISER.land);
+  c.restore();
   // byens skovbund, bækken og boldbanen
   flade(-8, -10, -1.5, -3.6, '#6fb64f'); flade(-8, -3.6, -5.2, 1.6, '#6fb64f');
   streg(V.BAEK, '#4fbfe9', 9);
@@ -150,20 +169,36 @@ function tegnGrund(c) {
   flade(fi, fj, fi + 7, fj + 1, '#7b7f8c'); for (let n = .4; n < 6.4; n += 1.3) flade(fi + n, fj + .45, fi + n + .7, fj + .55, '#fff');
 }
 // grunden gemmes: en grov udgave af hele øen til når kortet flytter sig, og en skarp af det udsnit, der ses, når det står stille
-const grov = document.createElement('canvas'), skarp = { c: document.createElement('canvas'), vb: [], gyldig: false };
+// Lageret er sit eget canvas lige under kortets, så browseren lægger de to sammen, og kun det levende skal tegnes i hvert billede.
+const grov = document.createElement('canvas'), skarp = { c: document.createElement('canvas'), vb: [], gyldig: false, niv: -1 };
+skarp.c.className = 'kort kort-lager'; skarp.c.setAttribute('aria-hidden', 'true');
+canvas.parentNode.insertBefore(skarp.c, canvas);
+let grovKlar = false;
+const bund = { c: document.createElement('canvas'), vb: [] };   // grunden i det udsnit, der ses: tegnes kun om, når udsnittet skifter
 const GROV_PX = .5;
 function tegnGrov() {
   grov.width = HELE[2] * GROV_PX; grov.height = HELE[3] * GROV_PX;
   const c = grov.getContext('2d');
   c.setTransform(GROV_PX, 0, 0, GROV_PX, -HELE[0] * GROV_PX, -HELE[1] * GROV_PX);
   tegnGrund(c);
+  grovKlar = true;
 }
 function tegnSkarp() {
   skarp.c.width = canvas.width; skarp.c.height = canvas.height;
-  const c = skarp.c.getContext('2d');
+  if (bund.c.width !== canvas.width || bund.c.height !== canvas.height || bund.vb.some((v, n) => Math.abs(v - vb[n]) >= .01) || !bund.vb.length) {
+    bund.c.width = canvas.width; bund.c.height = canvas.height;
+    const b = bund.c.getContext('2d', { alpha: false });
+    b.fillStyle = VAND; b.fillRect(0, 0, bund.c.width, bund.c.height);
+    b.setTransform(k, 0, 0, k, -vb[0] * k, -vb[1] * k);
+    tegnGrund(b);
+    bund.vb = vb.slice();
+  }
+  const c = skarp.c.getContext('2d', { alpha: false });
+  c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(bund.c, 0, 0);
   c.setTransform(k, 0, 0, k, -vb[0] * k, -vb[1] * k);
-  tegnGrund(c);
-  skarp.vb = vb.slice(); skarp.gyldig = true;
+  // alle faste billeder tegnes med i lageret, undtagen de løse ting
+  if (niv >= 0) { ctx = c; LAG.forEach(lag => lag.forEach(o => { if (!o.loes && !hopper(o)) tegnTing(o, 0, 1); })); ctx = skaerm; }
+  skarp.vb = vb.slice(); skarp.gyldig = true; skarp.niv = niv; skarp.hop = hopNu;
 }
 
 /* ---------- Ting og figurer fra billedarkene ---------- */
@@ -185,6 +220,8 @@ function tegnLiv(liv, t, ox = 0, oy = 0) {
         ctx.beginPath(); ctx.arc(x + 22 * f, y - 85 * f, 9 * l.s * (.4 + 1.4 * f), 0, 7); ctx.fill();
       }
       ctx.globalAlpha = 1;
+    } else if (D.billeder[l.b][3] * k < 5 && D.billeder[l.b][4] * k < 5) {
+      // for småt til at ses, når hele øen er på skærmen
     } else if (l.t === 'spin') {
       const r = D.billeder[l.b][3] / 2;
       ctx.save(); ctx.translate(x, y); ctx.rotate(t / l.sek * 2 * Math.PI); billede(l.b, -r, -r); ctx.restore();
@@ -204,19 +241,22 @@ function tegnLiv(liv, t, ox = 0, oy = 0) {
     }
   }
 }
-function figur(navn, x, y, t, s = 1, drej = 0) {
+// del: 0 = det hele, 1 = kun det faste billede (til lageret), 2 = kun det levende oven på lageret
+function figur(navn, x, y, t, s = 1, drej = 0, del = 0) {
   const f = D.figurer[navn], b = D.billeder[f.b];
+  if (del === 2 && !f.liv) return;
   if (!ses(x + (f.x - 40) * s, y + (f.y - 90) * s, (b[3] + 80) * s, (b[4] + 110) * s)) return;
   if (drej || s !== 1) {
-    ctx.save(); ctx.translate(x, y); ctx.rotate(drej); ctx.scale(s, s); billede(f.b, f.x, f.y); if (f.liv) tegnLiv(f.liv, t); ctx.restore();
-  } else { billede(f.b, x + f.x, y + f.y); if (f.liv) tegnLiv(f.liv, t, x, y); }
+    ctx.save(); ctx.translate(x, y); ctx.rotate(drej); ctx.scale(s, s); if (del !== 2) billede(f.b, f.x, f.y); if (f.liv && del !== 1) tegnLiv(f.liv, t); ctx.restore();
+  } else { if (del !== 2) billede(f.b, x + f.x, y + f.y); if (f.liv && del !== 1) tegnLiv(f.liv, t, x, y); }
 }
 const LAG = [[], [], [], [], []];
 D.ting.forEach((o, n) => { o.n = n; LAG[o.l].push(o); });
 const TING = {};   // sted -> ting
 D.ting.forEach(o => { if (o.id) TING[o.id] = o; });
 const hop = {};    // sted -> tidspunkt for trykket (til hoppet)
-// stederne med spil vugger lidt, og et sted hopper, når man trykker på det
+const hopper = o => o.id && hop[o.id] !== undefined && tid - hop[o.id] < .75;
+// et sted hopper, når man trykker på det, og skibet vugger
 function vugOgHop(o, t) {
   const b = D.billeder[o.b], cx = o.x + b[3] / 2, by = o.y + b[4];
   let drej = 0, sx = 1, sy = 1, ty = 0;
@@ -227,22 +267,20 @@ function vugOgHop(o, t) {
     const a = trin[n - 1], z = trin[n], u = (f - a[0]) / (z[0] - a[0]);
     sx = a[1] + (z[1] - a[1]) * u; sy = a[2] + (z[2] - a[2]) * u; ty = (a[3] + (z[3] - a[3]) * u) * b[4];
   } else if (o.vug) drej = Math.sin(t / 4 * 2 * Math.PI) * .035;
-  else if (SPIL[o.id] && !roligt) {
-    const f = (t + o.n * .7) / 2.8 * 2 * Math.PI;
-    drej = -Math.sin(f) * .021; sx = 1 + .01 * Math.cos(2 * f); sy = 1 - .0175 * Math.cos(2 * f) + .0075;
-  } else return false;
+  else return false;
   ctx.save(); ctx.translate(cx, by + ty); ctx.rotate(drej); ctx.scale(sx, sy); ctx.translate(-cx, -by);
   return true;
 }
-function tegnTing(o, t) {
-  if (o.f) { figur(o.f, o.x, o.y, t, o.s || 1); return; }
+function tegnTing(o, t, del = 0) {
+  if (o.f) { figur(o.f, o.x, o.y, t, o.s || 1, 0, del); return; }
+  if (del === 2 && !o.liv && o.id !== 'tivoli') return;
   const b = D.billeder[o.b];
   if (!ses(o.x - 160, o.y - 160, b[3] + 320, b[4] + 320)) return;
-  const flyttet = o.id || o.vug ? vugOgHop(o, t) : false;
-  billede(o.b, o.x, o.y);
-  if (o.liv) tegnLiv(o.liv, t);
+  const flyttet = del === 0 && (o.id || o.vug) ? vugOgHop(o, t) : false;
+  if (del !== 2) billede(o.b, o.x, o.y);
+  if (o.liv && del !== 1) tegnLiv(o.liv, t);
   if (flyttet) ctx.restore();
-  if (o.id === 'tivoli') RUTSJ.forEach((r, n) => langs(RUTSJ_STI, 'rutsj' + n, t / 11 + n * .032, t));
+  if (o.id === 'tivoli' && del !== 1) RUTSJ.forEach((r, n) => langs(RUTSJ_STI, 'rutsj' + n, t / 11 + n * .032, t));
 }
 
 /* ---------- Det, der kører, sejler og flyver ---------- */
@@ -275,6 +313,43 @@ function langs(r, navn, omgang, t, medDrej = true) {
 }
 const RACER_STI = rute(V.racerbane(.75, 2.85)), RUTSJ_STI = rute(V.RUTSJEBANE.rundt), SEJL_STI = rute(V.SEJLRUTE), FLY_STI = rute(V.FLYRUTE.map(([i, j]) => [i, j, 6]));
 const RACERE = [0, 1, 2, 3], RUTSJ = [0, 1, 2];
+
+/* ---------- Lageret: det meste står stille og gemmes i ét billede ----------
+   Grunden og alle faste billeder tegnes én gang i lageret (tegnSkarp), når kortet står stille. I hvert billede tegnes så kun
+   lageret, det levende oven på (røg, flag, hjul, dyr, der hopper) og det, der kører. Ting, der står foran en vej, en bane eller
+   en rute i et senere lag, kan ikke ligge i lageret, for vognene skal køre bag dem: de er «løse» og tegnes hver gang, og det
+   samme gør ting, der står foran en løs ting. Skibet, der vugger, og et sted, der hopper, er også løse. */
+{
+  const fig = navn => { const f = D.figurer[navn], b = D.billeder[f.b]; return [f.x, f.y, b[3], b[4]]; };
+  const kasse = o => { if (!o.f) { const b = D.billeder[o.b]; return [o.x, o.y, b[3], b[4]]; } const [x, y, w, h] = fig(o.f), s = o.s || 1; return [o.x + x * s, o.y + y * s, w * s, h * s]; };
+  const samlet = (a, b) => { const x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]); return [x, y, Math.max(a[0] + a[2], b[0] + b[2]) - x, Math.max(a[1] + a[3], b[1] + b[3]) - y]; };
+  const rammer = (a, b) => a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
+  // hvor der kører noget: [første lag, der tegnes efter det, kasse]
+  const spor = [];
+  const langsSpor = (lag, punkter, [fx, fy, fw, fh], drejer) => {
+    const r = drejer ? Math.hypot(fw, fh) / 2 + 4 : 0;
+    for (let n = 1; n < punkter.length; n++) {
+      const a = punkter[n - 1], b = punkter[n], trin = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 30));
+      for (let q = 0; q <= trin; q++) { const x = a[0] + (b[0] - a[0]) * q / trin, y = a[1] + (b[1] - a[1]) * q / trin; spor.push([lag, drejer ? [x - r, y - r, 2 * r, 2 * r] : [x + fx - 4, y + fy - 4, fw + 8, fh + 8]]); }
+    }
+  };
+  const vognKasse = retning => VOGNE.map((o, n) => o.r === retning ? n : -1).filter(n => n >= 0)
+    .flatMap(n => ['f', 'b'].map(d => fig(`vogn${n}${retning === 'ov' ? 'i' : 'j'}${d}`))).reduce(samlet);
+  langsSpor(0, RACER_STI.p, fig('racer0'), true);
+  langsSpor(0, SEJL_STI.p, fig('sejlbaad'), false);
+  { const o = VOGNE.find(q => q.r === 'ns'), k = vognKasse('ns'); [10.45, 10.95].forEach(i => langsSpor(2, [P(i, o.a0), P(i, o.a0 + o.len)], k, false)); }
+  { const o = VOGNE.find(q => q.r === 'ov'), k = vognKasse('ov'); [12.45, 11.95].forEach(j => langsSpor(3, [P(o.a0, j), P(o.a0 + o.len, j)], k, false)); }
+  { const bn = V.BANEN; langsSpor(4, [P(bn.i[0], bn.j0 + .35), P(bn.i[1], bn.j0 + .35)], fig('tog'), false); }
+  const foran = [];   // kasserne om de løse ting, der allerede er tegnet
+  LAG.forEach((lag, l) => lag.forEach(o => {
+    const k = kasse(o);
+    o.loes = !!o.vug || spor.some(([fra, q]) => l >= fra && rammer(q, k)) || foran.some(q => rammer(q, k));
+    if (o.loes) foran.push(o.vug ? [k[0] - 30, k[1] - 30, k[2] + 60, k[3] + 60] : k);
+  }));
+}
+// det, der skal tegnes i hvert billede oven på lageret: løse ting, steder (de kan hoppe) og ting med liv
+const LEV = LAG.map(lag => lag.filter(o => o.loes || o.id || o.liv || (o.f && D.figurer[o.f].liv)));
+let hopNu = '';   // de steder, der hopper lige nu og derfor ikke er med i lageret
 const SKYER = [[-900, -420, 1.6, 0], [300, -560, 1.3, 0], [900, 60, 1.5, 0], [-300, 340, 1.4, 1], [-1250, 180, 1.2, 1], [1200, -330, 1.1, 1]];
 const blidt = f => f < .5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2;
 const frem_tilbage = (t, sek) => { const f = t / sek % 2; return f < 1 ? f : 2 - f; };
@@ -311,8 +386,16 @@ function maerker(t) {
 /* ---------- Et billede af det hele ---------- */
 let tid = 0, sidst = 0, venter = false, fokus = null;
 function skift() { if (!venter) { venter = true; requestAnimationFrame(tegn); } }
+// På en langsom maskine tegnes hvert andet billede, når kortet står stille: 30 i sekundet er nok til røg, flag og biler.
+// Det afgøres af, hvor længe de første billeder er om at blive tegnet og vist (fra billedet begynder, til browseren er færdig med det).
+let maalt = 0, tungt = 0, halv = false, springOver = false;
 function tegn(nu) {
   venter = false;
+  if (halv && !flyvning && !(traek && traek.flyttet) && (springOver = !springOver)) { skift(); return; }
+  if (!halv && maalt < 60 && document.documentElement.dataset.kort === 'klar') {
+    const t0 = performance.now();
+    setTimeout(() => { maalt++; tungt += performance.now() - t0; if (maalt === 60 && tungt / 60 > 9) halv = true; }, 0);
+  }
   if (!roligt) { tid += Math.min(.1, (nu - (sidst || nu)) / 1000); sidst = nu; }
   let stille = true;
   if (flyvning) {
@@ -324,31 +407,38 @@ function tegn(nu) {
   if (traek && traek.flyttet) stille = false;
   k = canvas.width / vb[2];
   niv = niveau(k);
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = VAND; ctx.fillRect(0, 0, canvas.width, canvas.height);
-  const sammeUdsnit = skarp.gyldig && skarp.vb.every((v, n) => Math.abs(v - vb[n]) < .01);
+  hopNu = Object.keys(hop).filter(id => tid - hop[id] < .75).join();
+  const sammeUdsnit = skarp.gyldig && skarp.niv === niv && skarp.hop === hopNu && skarp.vb.every((v, n) => Math.abs(v - vb[n]) < .01);
   if (stille && !sammeUdsnit) tegnSkarp();
-  if (stille || sammeUdsnit) ctx.drawImage(skarp.c, 0, 0);
+  const lagret = stille || sammeUdsnit, ting = lagret ? LEV : LAG;   // med lager tegnes kun det løse og det levende
+  const en = lagret ? (o, t) => tegnTing(o, t, o.loes || hopper(o) ? 0 : 2) : tegnTing;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (lagret) ctx.clearRect(0, 0, canvas.width, canvas.height);   // lageret ses igennem
+  else { ctx.fillStyle = VAND; ctx.fillRect(0, 0, canvas.width, canvas.height); }
   ctx.setTransform(k, 0, 0, k, -vb[0] * k, -vb[1] * k);
-  if (!(stille || sammeUdsnit)) ctx.drawImage(grov, HELE[0], HELE[1], HELE[2], HELE[3]);
+  if (!lagret) { if (!grovKlar) tegnGrov(); ctx.drawImage(grov, HELE[0], HELE[1], HELE[2], HELE[3]); }
   if (niv >= 0) {
     const t = tid;
     langs(SEJL_STI, 'sejlbaad', t / 70, t, false);
     RACERE.forEach(n => langs(RACER_STI, 'racer' + n, t / (9 + n * 1.3) + n * .23, t));
-    LAG[0].forEach(o => tegnTing(o, t)); LAG[1].forEach(o => tegnTing(o, t));
+    ting[0].forEach(o => en(o, t)); ting[1].forEach(o => en(o, t));
     vogne('ns', t);
-    LAG[2].forEach(o => tegnTing(o, t));
+    ting[2].forEach(o => en(o, t));
     vogne('ov', t);
-    LAG[3].forEach(o => tegnTing(o, t));
+    ting[3].forEach(o => en(o, t));
     tog(t);
-    LAG[4].forEach(o => tegnTing(o, t));
+    ting[4].forEach(o => en(o, t));
     maerker(t);
     himmel(t);
     if (fokus && D.steder[fokus]) {
       const o = TING[fokus], b = D.billeder[o.b];
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 4 / k * dpr; ctx.setLineDash([8, 6]); ctx.strokeRect(o.x, o.y, b[3], b[4]); ctx.setLineDash([]);
     }
-    document.documentElement.dataset.kort = 'klar';
+    if (document.documentElement.dataset.kort !== 'klar') {
+      document.documentElement.dataset.kort = 'klar';
+      // den grove grund til når kortet flytter sig laves, når der er ro
+      (window.requestIdleCallback || (f => setTimeout(f, 600)))(() => { if (!grovKlar) tegnGrov(); });
+    }
   }
   if (!roligt || flyvning || bobler.length || Object.keys(hop).some(id => tid - hop[id] < .75)) skift();
   if (roligt && (bobler.length || flyvning)) tid += 1 / 60;
@@ -401,6 +491,12 @@ function tryk(id) {
   const spil = SPIL[id];
   if (spil) setTimeout(() => location.assign(spil.url), 450);
 }
+// zoom ind på stedets egn, og flyt udsnittet, så stedet er midt på skærmen (tastatur, skærmlæser og tests)
+function seSted(id) {
+  const s = STED[id], o = TING[id], b = D.billeder[o.b];
+  vis(V.EGNE.find(q => q.id === V.egn(...s.iso)) || egnVed(...P(...s.iso)) || V.EGNE[0], true);
+  vb[0] = o.x + b[3] / 2 - vb[2] / 2; vb[1] = o.y + b[4] / 2 - vb[3] / 2; klem(); skift();
+}
 let traek = null;
 canvas.addEventListener('pointerdown', e => { traek = { x: e.clientX, y: e.clientY, vx: vb[0], vy: vb[1], flyttet: false }; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', e => {
@@ -431,7 +527,7 @@ if (liste) {
     const spil = SPIL[s.id], el = document.createElement(spil ? 'a' : 'button');
     if (spil) el.href = spil.url; else el.type = 'button';
     el.dataset.id = s.id; el.textContent = spil ? spil.navn : s.navn;
-    el.addEventListener('focus', () => { fokus = s.id; const e = V.EGNE.find(q => q.id === V.egn(...s.iso)) || egnVed(...P(...s.iso)); if (e && e !== egnNu) vis(e); else skift(); });
+    el.addEventListener('focus', () => { fokus = s.id; seSted(s.id); });
     el.addEventListener('blur', () => { fokus = null; skift(); });
     el.addEventListener('click', e => { e.preventDefault(); tryk(s.id); });
     const li = document.createElement('li'); li.appendChild(el); liste.appendChild(li);
@@ -440,7 +536,6 @@ if (liste) {
 
 /* ---------- Start ---------- */
 addEventListener('resize', passSkaerm);
-tegnGrov();
 let start = null;
 try { const nav = performance.getEntriesByType('navigation')[0]; if (nav && nav.type === 'back_forward') start = V.EGNE.find(e => e.id === sessionStorage.getItem('stjaer:kort-egn')) || null; } catch { /* uden lager */ }
 egnNu = start;
@@ -455,6 +550,9 @@ window.stjaerKort = {
   vis: (id, straks = true) => vis(V.EGNE.find(e => e.id === id) || null, straks),
   vogne: () => VOGNE.map(o => `${Math.round(o.x)},${Math.round(o.y)}`).join('|'),
   flyver: () => !!flyvning,
+  halv: () => halv,
+  lager: () => ({ ting: D.ting.length, loese: D.ting.filter(o => o.loes).length, levende: LEV.reduce((a, l) => a + l.length, 0) }),
+  seSted,
   tid: s => { tid = s; skift(); },
 };
 })();

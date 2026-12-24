@@ -7,6 +7,13 @@
 }
 @section Head {
     <link rel="stylesheet" href="~/css/kort.css" asp-append-version="true" />
+    @* Kortets billedark. De små hentes med det samme; kortet henter selv de større, når der zoomes ind. *@
+    @for (var n = 0; n < Model.MapSheets; n++)
+    {
+        <link rel="preload" as="image" type="image/webp" href="~/kort/ark-@(n)-lille.webp" asp-append-version="true" data-kort-ark="lille" data-n="@n" />
+        <link rel="kort-ark" href="~/kort/ark-@(n)-mellem.webp" asp-append-version="true" data-kort-ark="mellem" data-n="@n" />
+        <link rel="kort-ark" href="~/kort/ark-@(n)-stor.webp" asp-append-version="true" data-kort-ark="stor" data-n="@n" />
+    }
 }
 <h1 class="kort-titel"><svg viewBox="0 0 700 200" aria-hidden="true" focusable="false"><defs><path id="titel-bue" d="M30,185 Q350,10 670,185" /></defs><text><textPath href="#titel-bue" startOffset="50%">Stjær Spillet</textPath></text></svg>Stjær Spillet</h1>
 

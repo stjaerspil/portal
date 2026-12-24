@@ -56,10 +56,10 @@ public class FrontPageGamesTests
     [Fact]
     public void Places_match_the_map_script()
     {
-        var script = File.ReadAllText(Path.Combine(FindRepoRoot(), "src", "Stjaerspil.Portal.Web", "wwwroot", "js", "kort.js"));
+        var script = File.ReadAllText(Path.Combine(FindRepoRoot(), "src", "Stjaerspil.Portal.Web", "wwwroot", "js", "verden.js"));
         foreach (var place in FrontPageGames.Places)
-            Assert.Contains($"{{id:'{place}',", script);
-        Assert.Equal(FrontPageGames.Places.Count, System.Text.RegularExpressions.Regex.Matches(script, @"\{id:'[a-z]+',\s+name:").Count);
+            Assert.Contains($"{{ id: '{place}',", script);
+        Assert.Equal(FrontPageGames.Places.Count, System.Text.RegularExpressions.Regex.Matches(script, @"\{ id: '[a-z]+',\s+navn: '[^']+',\s+slags:").Count);
     }
 
     private static string FindRepoRoot()

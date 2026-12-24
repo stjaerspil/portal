@@ -73,7 +73,7 @@ const STEDER = [
   // bjergene
   { id: 'borgen',        navn: 'Borgen',          slags: 'borg',       iso: [-13.2, -5.4],  farve: '#7d6bd6', ikon: 'tower' },
   { id: 'ridderlejren',  navn: 'Ridderlejren',    slags: 'lejr',       iso: [-12.4, .1],    farve: '#7d6bd6', ikon: 'tower' },
-  { id: 'minen',         navn: 'Minen',           slags: 'mine',       iso: [-15, -11.5],  farve: '#8a5a3c', ikon: 'hakke' },
+  { id: 'minen',         navn: 'Minen',           slags: 'mine',       iso: [-20, -9.5],  farve: '#8a5a3c', ikon: 'hakke' },
   { id: 'hullet',        navn: 'Hullet',          slags: 'hole',       iso: [-5.5, -15],   farve: '#2b2d33', ikon: 'star' },
   { id: 'vulkanen',      navn: 'Vulkanen',        slags: 'vulkan',     iso: [-1.5, -19.5], farve: '#e8742a', ikon: 'star' },
   // tivoli
