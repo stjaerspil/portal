@@ -12,7 +12,9 @@ public class FrontPageTests(PortalFactory factory) : IClassFixture<PortalFactory
     {
         var html = await factory.CreateClient().GetStringAsync("/", Ct);
 
-        Assert.Contains("<svg id=\"kort\"", html);
+        Assert.Contains("<canvas id=\"kort\"", html);
+        Assert.Contains("/js/verden.", html);
+        Assert.Contains("/js/kort-data.", html);
         Assert.Contains("Stjær Spillet</h1>", html);
         Assert.Contains("/js/kort.", html);
         Assert.Contains("/css/kort.", html);
@@ -30,10 +32,21 @@ public class FrontPageTests(PortalFactory factory) : IClassFixture<PortalFactory
 
         var script = await client.GetAsync("/js/kort.js", Ct);
         var styles = await client.GetAsync("/css/kort.css", Ct);
+        var world = await client.GetAsync("/js/verden.js", Ct);
+        var data = await client.GetStringAsync("/js/kort-data.js", Ct);
 
         Assert.Equal(HttpStatusCode.OK, script.StatusCode);
         Assert.Contains("javascript", script.Content.Headers.ContentType?.MediaType);
         Assert.Equal(HttpStatusCode.OK, styles.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, world.StatusCode);
+        // Billedarkene, som tegneværktøjet (tools/kort) har lavet, findes i alle tre størrelser.
+        foreach (var size in new[] { "lille", "mellem", "stor" })
+        {
+            var sheet = await client.GetAsync($"/kort/ark-0-{size}.webp", Ct);
+            Assert.Equal(HttpStatusCode.OK, sheet.StatusCode);
+            Assert.Equal("image/webp", sheet.Content.Headers.ContentType?.MediaType);
+        }
+        Assert.Contains("StjaerKortData", data);
     }
 
     [Fact]

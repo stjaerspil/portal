@@ -37,11 +37,20 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
         return (context, page, errors);
     }
 
+    private static Task KlarAsync(IPage page) => Assertions.Expect(page.Locator("html")).ToHaveAttributeAsync("data-kort", "klar");
+
+    private static async Task<(float X, float Y)> PunktAsync(IPage page, string js)
+    {
+        var p = await page.EvaluateAsync<float[]>($"() => {{ const p = {js}; return [p.x, p.y]; }}");
+        return (p[0], p[1]);
+    }
+
+    /// <summary>Flytter kortet, så stedet er midt på skærmen, og trykker på det med en finger.</summary>
     private static async Task TapAsync(IPage page, string place)
     {
-        var box = await page.Locator($".bld[data-id={place}] .wob").BoundingBoxAsync();
-        Assert.NotNull(box);
-        await page.Touchscreen.TapAsync(box.X + box.Width / 2, box.Y + box.Height * 0.6f);
+        await page.EvaluateAsync("id => stjaerKort.seSted(id)", place);
+        var (x, y) = await PunktAsync(page, $"stjaerKort.punkt('{place}')");
+        await page.Touchscreen.TapAsync(x, y);
     }
 
     [Theory]
@@ -50,9 +59,12 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
     {
         var (context, page, errors) = await OpenAsync(device, reducedMotion: true);
         await using var _ = context;
+        var html = page.Locator("html");
+        var steder = page.Locator("#kort-steder");
 
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Stjær Spillet" })).ToBeVisibleAsync();
-        await Assertions.Expect(page.Locator("#kort .bld")).ToHaveCountAsync(16);
+        await KlarAsync(page);
+        await Assertions.Expect(steder.Locator("[data-id]")).ToHaveCountAsync(39);
         // Menuen øverst til højre: åbner ved tryk, og lukker igen ved tryk udenfor uden at ramme kortet.
         var om = page.GetByRole(AriaRole.Link, new() { Name = "Om.." });
         await Assertions.Expect(om).ToBeHiddenAsync();
@@ -64,33 +76,47 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
         var size = page.ViewportSize!;
         await page.Touchscreen.TapAsync(size.Width / 2f, size.Height * 0.75f);
         await Assertions.Expect(om).ToBeHiddenAsync();
-        await Assertions.Expect(page.Locator("#kort .bub")).ToHaveCountAsync(0);
-        // Spillet fra konfigurationen er et link på kortet; de andre steder er knapper.
-        await Assertions.Expect(page.Locator(".bld[data-id=hallen]")).ToHaveAttributeAsync("role", "link");
-        await Assertions.Expect(page.Locator(".bld[data-id=hallen]")).ToHaveAttributeAsync("aria-label", "Testspil");
-        await Assertions.Expect(page.Locator(".bld[data-id=kirken]")).ToHaveAttributeAsync("role", "button");
-        await Assertions.Expect(page.Locator(".bld[data-id=borgen]")).ToHaveAttributeAsync("aria-label", "Borgen");
-        await Assertions.Expect(page.Locator(".bld[data-id=gamleskole]")).ToHaveAttributeAsync("aria-label", "Den gamle skole");
-        await Assertions.Expect(page.Locator(".bld[data-id=spejderhytten]")).ToHaveAttributeAsync("aria-label", "Spejderhytten");
-        await Assertions.Expect(page.Locator(".bld[data-id=hullet]")).ToHaveAttributeAsync("aria-label", "Hullet");
-        // Ormen bugter sig i Regnvandssøen mod nordøst.
-        await Assertions.Expect(page.Locator(".bld[data-id=engsoeen]")).ToHaveAttributeAsync("aria-label", "Regnvandssøen");
-        await Assertions.Expect(page.Locator(".bld[data-id=engsoeen] .orm-hoved")).ToHaveCountAsync(1);
-        // Diskokuglen hænger ved Spejderhytten (DJ Stjær).
-        await Assertions.Expect(page.Locator(".bld[data-id=spejderhytten] .disko")).ToHaveCountAsync(1);
-        await Assertions.Expect(page.Locator(".bld[data-id=spejderhytten] .disko-lys")).ToHaveCountAsync(5);
-        await Assertions.Expect(page.Locator("#kort .mark")).ToHaveCountAsync(1);
-        // Kortet fylder skærmen, og siden kan ikke rulle.
+        Assert.Null(await page.EvaluateAsync<string?>("() => stjaerKort.egn()"));
+        // Spillet fra konfigurationen er et link; de andre steder er knapper. Både gamle og nye steder er med.
+        await Assertions.Expect(steder.Locator("a[data-id=hallen]")).ToHaveTextAsync("Testspil");
+        await Assertions.Expect(steder.Locator("a[data-id=hallen]")).ToHaveAttributeAsync("href", new System.Text.RegularExpressions.Regex("/privatliv$"));
+        await Assertions.Expect(steder.Locator("button[data-id=kirken]")).ToHaveTextAsync("Kirken");
+        await Assertions.Expect(steder.Locator("button[data-id=borgen]")).ToHaveTextAsync("Borgen");
+        await Assertions.Expect(steder.Locator("button[data-id=gamleskole]")).ToHaveTextAsync("Den gamle skole");
+        await Assertions.Expect(steder.Locator("button[data-id=racerbanen]")).ToHaveTextAsync("Racerbanen");
+        await Assertions.Expect(steder.Locator("button[data-id=tivoli]")).ToHaveTextAsync("Tivoli");
+        await Assertions.Expect(steder.Locator("button[data-id=skibet]")).ToHaveTextAsync("Sørøverskibet");
+        // Kortet fylder skærmen, og siden kan ikke rulle. På oversigten er der ingen knap til at zoome ud.
         Assert.True(await page.EvaluateAsync<bool>("() => { const r = document.getElementById('kort').getBoundingClientRect(); return r.width === innerWidth && r.height === innerHeight && document.documentElement.scrollHeight <= innerHeight; }"));
+        var ud = page.GetByTestId("kort-ud");
+        await Assertions.Expect(ud).ToBeHiddenAsync();
 
-        // Et sted uden spil hopper bare.
-        await TapAsync(page, "kirken");
-        await Assertions.Expect(page.Locator("#kort .bub")).ToHaveCountAsync(1);
+        // Et tryk på oversigten zoomer ind på egnen og starter ikke et spil. Knappen zoomer ud igen.
+        foreach (var (egn, sted) in new[] { ("tivoli", "pariserhjulet"), ("bjerg", "minen"), ("havn", "badeland"), ("station", "stationen"), ("land", "moellen"), ("by", "kirken") })
+        {
+            var (ex, ey) = await PunktAsync(page, $"stjaerKort.punkt('{sted}')");
+            await page.Touchscreen.TapAsync(ex, ey);
+            Assert.Equal(egn, await page.EvaluateAsync<string?>("() => stjaerKort.egn()"));
+            await Assertions.Expect(html).ToHaveClassAsync(new System.Text.RegularExpressions.Regex("kort-zoomet"));
+            await Assertions.Expect(html).Not.ToHaveAttributeAsync("data-kort-boble", new System.Text.RegularExpressions.Regex(".+"));
+            await Assertions.Expect(ud).ToBeVisibleAsync();
+            var knap = await ud.BoundingBoxAsync();
+            Assert.True(knap!.Width >= 64 && knap.Height >= 64);
+            await ud.TapAsync();
+            Assert.Null(await page.EvaluateAsync<string?>("() => stjaerKort.egn()"));
+        }
         Assert.EndsWith("/", page.Url);
-        // Bondegården ved Stjærvej kan også rammes (den står tæt på Kirken og Hallen).
-        await Assertions.Expect(page.Locator("#kort .bub")).ToHaveCountAsync(0);
-        await TapAsync(page, "bondegaarden");
-        await Assertions.Expect(page.Locator("#kort .bub")).ToHaveCountAsync(1);
+
+        // Inde på egnen: et sted uden spil hopper bare og viser sin boble.
+        await TapAsync(page, "kirken");
+        await Assertions.Expect(html).ToHaveAttributeAsync("data-kort-boble", "kirken");
+        Assert.EndsWith("/", page.Url);
+        // Bondegården ved Stjærvej kan også rammes (den står tæt på Kirken og Hallen), og det kan de nye steder.
+        foreach (var sted in new[] { "bondegaarden", "racerbanen", "minen", "fyrtaarnet", "fabrikken", "haven", "skibet" })
+        {
+            await TapAsync(page, sted);
+            await Assertions.Expect(html).ToHaveAttributeAsync("data-kort-boble", sted);
+        }
         Assert.EndsWith("/", page.Url);
 
         // Et sted med spil åbner spillet.
@@ -106,12 +132,50 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
         var (context, page, errors) = await OpenAsync("iPad (gen 7) landscape", reducedMotion: false);
         await using var _ = context;
 
-        await Assertions.Expect(page.Locator("#vEW > g, #vNS > g")).ToHaveCountAsync(10);
-        const string positions = "() => [...document.querySelectorAll('#vEW > g, #vNS > g')].map(g => g.getAttribute('transform') + g.style.display).join('|')";
-        var before = await page.EvaluateAsync<string>(positions);
-        await page.WaitForFunctionAsync($"before => ({positions})() !== before", before);
+        await KlarAsync(page);
+        var before = await page.EvaluateAsync<string>("() => stjaerKort.vogne()");
+        Assert.True(before.Split('|').Length >= 8);
+        await page.WaitForFunctionAsync("before => stjaerKort.vogne() !== before", before);
 
         Assert.Empty(errors);
+    }
+
+    [Fact]
+    public async Task Zoomed_region_is_remembered_when_coming_back_from_a_game()
+    {
+        var (context, page, errors) = await OpenAsync("iPad (gen 7) landscape", reducedMotion: true);
+        await using var _ = context;
+
+        await KlarAsync(page);
+        await TapAsync(page, "hallen");
+        await page.WaitForURLAsync("**/privatliv");
+        await page.GoBackAsync();
+        await KlarAsync(page);
+        Assert.Equal("by", await page.EvaluateAsync<string?>("() => stjaerKort.egn()"));
+        // En almindelig indlæsning starter på oversigten.
+        await page.GotoAsync(fx.BaseUrl + "/");
+        await KlarAsync(page);
+        Assert.Null(await page.EvaluateAsync<string?>("() => stjaerKort.egn()"));
+
+        Assert.Empty(errors);
+    }
+
+    [Fact]
+    public async Task Places_can_be_reached_with_the_keyboard()
+    {
+        var options = new BrowserNewContextOptions { ViewportSize = new() { Width = 1280, Height = 800 } };
+        await using var context = await fx.Browser.NewContextAsync(options);
+        var page = await context.NewPageAsync();
+        await page.GotoAsync(fx.BaseUrl + "/");
+        await KlarAsync(page);
+
+        await page.Locator("#kort-steder [data-id=racerbanen]").FocusAsync();
+        Assert.Equal("tivoli", await page.EvaluateAsync<string?>("() => stjaerKort.egn()"));
+        await page.Keyboard.PressAsync("Enter");
+        await Assertions.Expect(page.Locator("html")).ToHaveAttributeAsync("data-kort-boble", "racerbanen");
+        await page.Locator("#kort-steder [data-id=hallen]").FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await page.WaitForURLAsync("**/privatliv");
     }
 
     [Theory]

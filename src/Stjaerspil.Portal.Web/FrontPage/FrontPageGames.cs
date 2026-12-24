@@ -6,10 +6,12 @@ namespace Stjaerspil.Portal.Web.FrontPage;
 /// <summary>De spil fra konfigurationen, som forsiden må vise: kendt sted, navn og en adresse vi stoler på.</summary>
 public sealed class FrontPageGames(IOptionsMonitor<FrontPageOptions> options, GameOrigins origins, ILogger<FrontPageGames> logger)
 {
-    /// <summary>Stederne på kortet. Skal passe med PLACES i wwwroot/js/kort.js.</summary>
+    /// <summary>Stederne på kortet. Skal passe med STEDER i wwwroot/js/verden.js.</summary>
     public static readonly IReadOnlyList<string> Places =
-        ["skolen", "boernehaven", "hallen", "tavernaen", "soeen", "kirken", "brugsen", "bakkegaarden", "legepladsen", "borgen", "gamleskole",
-         "bondegaarden", "spejderhytten", "baalhytten", "engsoeen", "hullet"];
+        ["skolen", "boernehaven", "hallen", "tavernaen", "soeen", "kirken", "brugsen", "bakkegaarden", "legepladsen", "gamleskole", "bondegaarden",
+         "spejderhytten", "baalhytten", "engsoeen", "brandstationen", "borgen", "ridderlejren", "minen", "hullet", "vulkanen", "tivoli",
+         "pariserhjulet", "cirkus", "scenen", "racerbanen", "stationen", "remisen", "fabrikken", "moellen", "haven", "gaasedammen", "havnen",
+         "fyrtaarnet", "stranden", "oeen", "skibet", "pizzeriaet", "badeland", "flyvepladsen"];
 
     public const int MaxNameLength = 60;
 
