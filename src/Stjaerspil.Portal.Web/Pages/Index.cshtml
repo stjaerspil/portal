@@ -10,7 +10,9 @@
 }
 <h1 class="kort-titel"><svg viewBox="0 0 700 200" aria-hidden="true" focusable="false"><defs><path id="titel-bue" d="M30,185 Q350,10 670,185" /></defs><text><textPath href="#titel-bue" startOffset="50%">Stjær Spillet</textPath></text></svg>Stjær Spillet</h1>
 
-<svg id="kort" class="kort" role="group" aria-label="Kort over Stjær" data-testid="kort"></svg>
+<canvas id="kort" class="kort" role="img" aria-label="Kort over Stjær" data-testid="kort"></canvas>
+<ul id="kort-steder" class="kort-steder" aria-label="Steder på kortet"></ul>
+<button id="kort-ud" class="kort-ud" type="button" aria-label="Se hele kortet" data-testid="kort-ud"><svg viewBox="-28 -28 56 56" aria-hidden="true" focusable="false"><circle cx="-3" cy="-3" r="17" stroke-width="5" /><path d="M-11 -3 H5" stroke-width="6" /><path d="M10 10 L21 21" stroke-width="7" /></svg></button>
 
 @* Spillene fra konfigurationen. Kortet læser dem herfra; uden JavaScript vises de som knapper. *@
 <nav id="spil" class="spil-liste" aria-label="Spil">
@@ -31,6 +33,8 @@
 }
 
 @section Scripts {
+    <script src="~/js/verden.js" asp-append-version="true" defer></script>
+    <script src="~/js/kort-data.js" asp-append-version="true" defer></script>
     <script src="~/js/kort.js" asp-append-version="true" defer></script>
     <script src="~/js/lyd.js" asp-append-version="true" defer></script>
 }
