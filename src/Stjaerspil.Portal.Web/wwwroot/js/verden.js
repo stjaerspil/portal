@@ -33,7 +33,7 @@ const EGNE = [
   { id: 'by',      navn: 'Byen',      midt: [5, 3.5],    r: 17 },
   { id: 'bjerg',   navn: 'Bjergene',  midt: [-10.5, -8.5], r: 14 },
   { id: 'tivoli',  navn: 'Tivoli',    midt: [17.5, -9],  r: 13.5 },
-  { id: 'havn',    navn: 'Havnen',    midt: [24, 16],    r: 13 },
+  { id: 'havn',    navn: 'Havnen',    midt: [22, 20],    r: 14 },
   { id: 'station', navn: 'Stationen', midt: [1, 21],     r: 10.5 },
   { id: 'land',    navn: 'Landet',    midt: [-15, 10],   r: 11 },
 ];

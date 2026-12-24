@@ -291,7 +291,7 @@ function himmel(t) {
 /* ---------- Mærker over steder med spil, og boblen ved tryk ---------- */
 const bobler = [];
 function maerker(t) {
-  const s = Math.max(1, 15 / (20 * k / dpr));    // mindst 30 punkter på skærmen, også når hele øen ses
+  const s = Math.max(1, (egnNu ? 15 : 7) / (20 * k / dpr));    // mindst 30 punkter på skærmen inde på en egn; små på oversigten, hvor et tryk zoomer ind
   for (const id in SPIL) {
     const o = D.steder[id]; if (!o) continue;
     figur('spil', o.top[0], o.top[1] + 30 + (roligt ? 0 : -5 + 5 * Math.cos(t / 1.1 * 2 * Math.PI)) * s, t, s);
