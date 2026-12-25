@@ -86,6 +86,34 @@ public partial class GameLoginTests(TestspilFixture fx) : IClassFixture<Testspil
         Assert.Empty(errors);
     }
 
+    [Theory]
+    [InlineData("/spil/ormen/", "<meta name=\"stjaer-spil\" content=\"orm\">", "orm")]
+    [InlineData("/spil/mini/fiskeren/", "<meta name=\"stjaer-spil\" content=\"soeen\">", "soeen")]
+    [InlineData("/spil/orm/", "", "orm")]
+    [InlineData("/spil/orm/", "<meta name=\"stjaer-spil\" content=\"Ugyldigt navn\">", "orm")]
+    public async Task Game_keeps_its_name_when_the_url_changes(string path, string meta, string expected)
+    {
+        await using var context = await fx.Browser.NewContextAsync();
+        var page = await context.NewPageAsync();
+        await page.RouteAsync("**" + path, r => r.FulfillAsync(new()
+        {
+            ContentType = "text/html; charset=utf-8",
+            Body = $"<!doctype html><head>{meta}<script src=\"/sdk/stjaer.js\"></script></head>",
+        }));
+        string? header = null;
+        await page.RouteAsync("**/api/v1/mig", async r =>
+        {
+            header = r.Request.Headers.GetValueOrDefault("x-stjaer-spil");
+            await r.FulfillAsync(new() { ContentType = "application/json", Body = "{}" });
+        });
+
+        await page.GotoAsync(fx.PortalUrl + path);
+
+        Assert.Equal(expected, await page.EvaluateAsync<string>("() => Stjaer.spil"));
+        await page.EvaluateAsync("() => Stjaer.mig()");
+        Assert.Equal(expected, header);
+    }
+
     public static TheoryData<string, string> AdminDevices => new()
     {
         { "iPhone 13", "42000011" },

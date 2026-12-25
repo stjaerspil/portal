@@ -84,7 +84,7 @@ public class GamePageTests
 {
     [Fact]
     public void Every_game_in_the_catalog_has_a_page() =>
-        Assert.All(GameCatalog.All, g => Assert.True(Stjaerspil.Portal.Web.Pages.AlleSpil.SpilModel.HasPage(g.Slug), $"Siden mangler: {g.Slug}"));
+        Assert.All(GameCatalog.All, g => Assert.True(Stjaerspil.Portal.Web.Pages.AlleSpil.SpilModel.HasPage(g), $"Siden mangler: {g.Id}"));
 
     [Fact]
     public void Music_files_exist_and_belong_to_a_game()
@@ -92,16 +92,32 @@ public class GamePageTests
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Stjaerspil.Portal.slnx"))) dir = dir.Parent;
         var musik = Path.Combine(dir!.FullName, "src", "Stjaerspil.Portal.Web", "wwwroot", "musik");
-        foreach (var (slug, tracks) in GameCatalog.Music)
+        foreach (var (id, tracks) in GameCatalog.Music)
         {
-            Assert.Contains(GameCatalog.All, g => g.Slug == slug);
-            foreach (var t in tracks) Assert.True(File.Exists(Path.Combine(musik, slug, t.File)), $"Musikken mangler: {slug}/{t.File}");
+            Assert.Contains(GameCatalog.All, g => g.Id == id);
+            foreach (var t in tracks) Assert.True(File.Exists(Path.Combine(musik, id, t.File)), $"Musikken mangler: {id}/{t.File}");
         }
     }
 
     [Theory]
     [InlineData("/spil/gaard/", "gaard")]
     [InlineData("/spil/tog", "tog")]
-    public void Slug_is_the_last_part_of_the_url(string url, string slug) =>
+    [InlineData("/spil/mini/fiskeren/", "mini/fiskeren")]
+    public void Slug_is_the_url_after_spil(string url, string slug) =>
         Assert.Equal(slug, new GameInfo(url, "x", "y", []).Slug);
+
+    [Theory]
+    [InlineData("/spil/gaard/", null, "gaard")]
+    [InlineData("/spil/ormen/", "orm", "orm")]
+    [InlineData("/spil/mini/fiskeren/", "soeen", "soeen")]
+    public void Id_stays_the_same_when_the_url_changes(string url, string? id, string expected)
+    {
+        var game = new GameInfo(url, "x", "y", []);
+        if (id is not null) game = game with { Id = id };
+        Assert.Equal(expected, game.Id);
+    }
+
+    [Fact]
+    public void Ids_are_unique() =>
+        Assert.Distinct(GameCatalog.All.Concat(GameCatalog.Upcoming).Select(g => g.Id));
 }

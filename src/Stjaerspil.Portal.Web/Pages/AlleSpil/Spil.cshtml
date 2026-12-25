@@ -1,4 +1,4 @@
-@page "/alle-spil/{navn}"
+@page "/alle-spil/{**navn}"
 @model Stjaerspil.Portal.Web.Pages.AlleSpil.SpilModel
 @{
     ViewData["Title"] = Model.Game.Title;
@@ -10,7 +10,7 @@
     ViewData["Tilbage"] = "/alle-spil";
     ViewData["TilbageTekst"] = "Til alle spil";
 }
-<article class="spilside-indhold" data-testid="spilside" data-spil="@Model.Game.Slug">
+<article class="spilside-indhold" data-testid="spilside" data-spil="@Model.Game.Id">
     <h1 class="title title-small">@Model.Game.Title</h1>
     @if (Model.Game.Images.Count > 0)
     {
@@ -39,7 +39,7 @@
                                 <text> · </text><a href="@source" rel="noopener">kilde</a>
                             }
                         </span>
-                        <audio controls preload="none" src="/musik/@Model.Game.Slug/@track.File"></audio>
+                        <audio controls preload="none" src="/musik/@Model.Game.Id/@track.File"></audio>
                     </li>
                 }
             </ul>

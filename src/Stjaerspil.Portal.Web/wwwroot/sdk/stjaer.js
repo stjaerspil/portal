@@ -15,7 +15,7 @@
 //   const { best, newBest, rank } = await Stjaer.sendPoint(1234, 2);  // en runde til spillets rangliste for bane 2 (kræver login)
 //   const { items, mine } = await Stjaer.hentRangliste(2);  // top 100 og ens egen plads (bane 2; udeladt: hele spillet)
 //   await Stjaer.sendRunde({ level: 2, points: 1234, trophy: "bronze" });  // statistik over spillede runder, også uden login
-//   Stjaer.spil                       // spillets navn ud fra stien, fx "kirken" på /spil/kirken/
+//   Stjaer.spil                       // spillets faste navn: <meta name="stjaer-spil" content="orm">, ellers ud fra stien
 (function (global) {
   "use strict";
   var script = document.currentScript;
@@ -23,7 +23,10 @@
   var sameOrigin = portal === global.location.origin;
   // Spillet ligger på portalens domæne under /spil/<spil>/. Navnet sendes med, så portalen ved, hvis indhold det er.
   var match = sameOrigin ? /^\/spil\/([a-z0-9](?:[a-z0-9-]*[a-z0-9])?)(?:\/|$)/.exec(global.location.pathname) : null;
-  var spil = match ? match[1] : null;
+  // Et spil, hvis adresse ikke er dets navn, skriver navnet i <meta name="stjaer-spil"> før dette script. Gemte data hører til navnet.
+  var meta = match ? document.querySelector('meta[name="stjaer-spil"]') : null;
+  var fast = meta && /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(meta.content) ? meta.content : null;
+  var spil = fast || (match ? match[1] : null);
 
   function api(path, options) {
     var init = Object.assign({ credentials: "include" }, options || {});

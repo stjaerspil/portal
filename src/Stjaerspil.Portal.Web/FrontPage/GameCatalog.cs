@@ -10,8 +10,21 @@ public sealed record GameInfo(
     string Url, string Title, string Description, IReadOnlyList<string> Images, bool IsNew = false, GameStatus Status = GameStatus.Ready,
     string? InspiredBy = null)
 {
-    /// <summary>Spillets navn i adresser, fx "gaard" for "/spil/gaard/". Siden om spillet er /alle-spil/{Slug}.</summary>
-    public string Slug => Url.TrimEnd('/').Split('/')[^1].ToLowerInvariant();
+    /// <summary>Spillets navn i adresser, fx "tog" for "/spil/tog/" og "mini/fiskeren" for "/spil/mini/fiskeren/". Siden om spillet er /alle-spil/{Slug}.</summary>
+    public string Slug
+    {
+        get
+        {
+            var path = Url.Trim('/').ToLowerInvariant();
+            return path.StartsWith("spil/", StringComparison.Ordinal) ? path["spil/".Length..] : path.Split('/')[^1];
+        }
+    }
+
+    /// <summary>
+    /// Spillets faste navn, som gemte data, teksten i Content/spil og musikken hører til. Det ændres aldrig, heller ikke når
+    /// spillet får en ny adresse (så sættes det her, fx "orm" for "/spil/ormen/"). Udeladt: sidste del af adressen.
+    /// </summary>
+    public string Id { get => field ?? Slug.Split('/')[^1]; init; }
 }
 
 public enum GameStatus
@@ -105,7 +118,7 @@ public static class GameCatalog
             Billeder("rundt", 1), Status: GameStatus.ComingSoon, InspiredBy: "brætspillet Matador"),
     ];
 
-    /// <summary>Musikken i hvert spil (nøgle: <see cref="GameInfo.Slug"/>), i den rækkefølge spillet spiller den.</summary>
+    /// <summary>Musikken i hvert spil (nøgle: <see cref="GameInfo.Id"/>), i den rækkefølge spillet spiller den.</summary>
     public static readonly IReadOnlyDictionary<string, IReadOnlyList<MusicTrack>> Music = new Dictionary<string, IReadOnlyList<MusicTrack>>
     {
         ["gaard"] =
