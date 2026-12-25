@@ -19,6 +19,7 @@ medmindre det står under "Findes IKKE endnu".
 | Godkendelseskø (admin godkender før andre ser det) | Ja | Automatisk. Spillet kan ikke omgå den |
 | Rangliste: hver spillers bedste point i spillet eller pr. bane (top 100) | Ja | `/api/v1/leaderboard` / `Stjaer.sendPoint/hentRangliste` |
 | Statistik: hver spillet runde, også uden login | Ja | `POST /api/v1/rounds` / `Stjaer.sendRunde` |
+| Statistik: hvor mange der åbner spillet, og hvor længe | Ja | Sker af sig selv, når SDK'en er indlæst (`POST /api/v1/visits`) |
 | Point og trofæer på tværs af spil | **Nej** | Ikke implementeret. Se "Findes IKKE endnu" |
 | Privat gemt spiltilstand (savegame, fremskridt), som følger profilen til en anden enhed | Ja | `/api/v1/gemt` / `Stjaer.hentGemt/gemGemt/sletGemt/gemtListe` |
 | Offentligt "vindue" pr. profil (fx en gård, andre kan besøge), uden godkendelse | Ja | `/api/v1/vindue` / `Stjaer.gemVindue/hentVinduer/hentVindue/mitVindue/sletVindue` |
@@ -441,6 +442,17 @@ Hver færdig runde, også uden login, så vi kan se, hvor meget et spil bruges, 
 ```js
 await Stjaer.sendRunde({ level: 2, points: 1234, trophy: "bronze" });
 ```
+
+## Besøg: `POST /api/v1/visits`
+
+SDK'en kalder selv, når spillet åbnes, derefter ca. hvert minut, og når spillet lukkes eller lægges væk. **Spillet skal ikke
+gøre noget** ud over at indlæse SDK'en. Tallene står under `/admin/statistik`: spilletid, starter og enheder pr. spil og dag.
+
+- Body: `{ visit, device?, seconds }`. `visit` er et tilfældigt id pr. åbning, `device` er enhedens id (`stjaer:enhed`), og
+  `seconds` er tiden, spillet har været fremme på skærmen indtil nu (højst 43200). Tiden kan kun vokse.
+- Svar: 204. 400 ved ugyldige tal. 429 over 2000 meldinger fra samme IP på 10 minutter (tælles kun i hukommelsen).
+- Kontoen og profilen gemmes aldrig, kun om der var logget ind, da besøget begyndte. Ingen IP-adresse. Slettes efter 12 måneder.
+- Automatiske browsertests (`navigator.webdriver`) tælles ikke.
 
 ## Fejl og statuskoder
 

@@ -114,6 +114,50 @@ public partial class GameLoginTests(TestspilFixture fx) : IClassFixture<Testspil
         Assert.Equal(expected, header);
     }
 
+    [Fact]
+    public async Task Game_reports_its_visit_and_time_without_doing_anything()
+    {
+        await using var context = await fx.Browser.NewContextAsync();
+        var page = await context.NewPageAsync();
+        // Tests tælles ikke, så her ligner browseren en almindelig. Uret styres, så der ikke skal ventes.
+        await page.AddInitScriptAsync("Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false })");
+        await page.Clock.InstallAsync();
+        await page.RouteAsync("**/spil/ormen/", r => r.FulfillAsync(new()
+        {
+            ContentType = "text/html; charset=utf-8",
+            Body = "<!doctype html><head><meta name=\"stjaer-spil\" content=\"orm\"><script src=\"/sdk/stjaer.js\"></script></head>",
+        }));
+        var first = await page.RunAndWaitForResponseAsync(() => page.GotoAsync(fx.PortalUrl + "/spil/ormen/"), "**/api/v1/visits");
+        Assert.Equal(204, first.Status);
+        Assert.Equal("orm", first.Request.Headers["x-stjaer-spil"]);
+        var start = first.Request.PostDataJSON()!.Value;
+        Assert.Equal(0, start.GetProperty("seconds").GetInt32());
+
+        var next = await page.RunAndWaitForResponseAsync(() => page.Clock.RunForAsync(61_000), "**/api/v1/visits");
+        Assert.Equal(204, next.Status);
+        var later = next.Request.PostDataJSON()!.Value;
+        Assert.InRange(later.GetProperty("seconds").GetInt32(), 60, 65);
+        Assert.Equal(start.GetProperty("visit").GetString(), later.GetProperty("visit").GetString());
+        Assert.Equal(start.GetProperty("device").GetString(), later.GetProperty("device").GetString());
+    }
+
+    [Fact]
+    public async Task Automated_browsers_are_not_counted()
+    {
+        await using var context = await fx.Browser.NewContextAsync();
+        var page = await context.NewPageAsync();
+        await page.RouteAsync("**/spil/ormen/", r => r.FulfillAsync(new()
+        {
+            ContentType = "text/html; charset=utf-8",
+            Body = "<!doctype html><head><script src=\"/sdk/stjaer.js\"></script></head>",
+        }));
+        var calls = 0;
+        page.Request += (_, r) => { if (r.Url.EndsWith("/api/v1/visits", StringComparison.Ordinal)) calls++; };
+        await page.GotoAsync(fx.PortalUrl + "/spil/ormen/", new() { WaitUntil = WaitUntilState.NetworkIdle });
+        Assert.Equal("ormen", await page.EvaluateAsync<string>("() => Stjaer.spil"));
+        Assert.Equal(0, calls);
+    }
+
     public static TheoryData<string, string> AdminDevices => new()
     {
         { "iPhone 13", "42000011" },

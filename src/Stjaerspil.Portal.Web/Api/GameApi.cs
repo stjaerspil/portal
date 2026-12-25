@@ -46,6 +46,7 @@ public static class GameApi
         api.MapShowcaseApi();
         api.MapScoreApi();
         api.MapRoundApi();
+        api.MapVisitApi();
         return app;
     }
 

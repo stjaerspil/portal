@@ -20,6 +20,7 @@ Alt er gratis, uden reklamer, og det bliver ved med at være sådan.
 - **Hilsner mellem spillere** (fx et hjerte til en andens gård). En hilsen er et fast billede uden tekst og slettes efter 14 dage.
 - **Point på ranglister** (fx bedste runde i Hullet). Andre ser kun figuren og pointtallet, og navnet kun hvis I har sagt ja til det.
 - **Spillede runder.** Når en runde er slut, gemmer vi spillet, banen, pointtallet og en evt. pokal, så vi kan se, hvor meget spillene bruges, og om banerne er for svære. Det sker også uden login. Så følger et tilfældigt nummer for enheden med, som ikke kan føres tilbage til jer, og ingen IP-adresse. Runderne slettes efter 12 måneder.
+- **Besøg i spillene.** Når et spil åbnes, gemmer vi hvilket spil, hvornår, hvor længe det er fremme på skærmen, og om der er logget ind, men ikke hvem. Det sker også uden login. Det samme tilfældige nummer for enheden følger med, så vi kan se, hvor mange forskellige enheder der spiller. Ingen IP-adresse. Besøgene slettes efter 12 måneder.
 
 - **Teknisk log over login.** Når der sendes en kode, gemmer vi nummer, tidspunkt og IP-adresse for at forhindre misbrug. Koden slettes efter et døgn og loggen efter 90 dage.
 
@@ -27,7 +28,7 @@ Vi sælger og deler aldrig jeres oplysninger. mobilnummeret kan ikke ses af andr
 
 ## Cookies
 
-Vi bruger kun nødvendige cookies: én som holder jer logget ind i 6 måneder, og én som husker hvilken profil der spiller på enheden. Spillene gemmer også et tilfældigt nummer for enheden i browseren (ikke en cookie), så vi kan tælle spillede runder. Ingen reklame og ingen sporing.
+Vi bruger kun nødvendige cookies: én som holder jer logget ind i 6 måneder, og én som husker hvilken profil der spiller på enheden. Spillene gemmer også et tilfældigt nummer for enheden i browseren (ikke en cookie), så vi kan tælle spillede runder og hvor mange der spiller hvert spil. Nummeret bruges kun her på siden og deles ikke med nogen. Ingen reklame og ingen sporing på andre sider.
 
 ## Sletning
 

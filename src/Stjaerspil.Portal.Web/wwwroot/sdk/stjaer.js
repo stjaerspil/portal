@@ -15,6 +15,7 @@
 //   const { best, newBest, rank } = await Stjaer.sendPoint(1234, 2);  // en runde til spillets rangliste for bane 2 (kræver login)
 //   const { items, mine } = await Stjaer.hentRangliste(2);  // top 100 og ens egen plads (bane 2; udeladt: hele spillet)
 //   await Stjaer.sendRunde({ level: 2, points: 1234, trophy: "bronze" });  // statistik over spillede runder, også uden login
+//   Besøget i spillet (hvor længe det er fremme) tælles af sig selv, også uden login. Spillet skal ikke gøre noget.
 //   Stjaer.spil                       // spillets faste navn: <meta name="stjaer-spil" content="orm">, ellers ud fra stien
 (function (global) {
   "use strict";
@@ -49,7 +50,7 @@
     });
   }
 
-  // Et tilfældigt id for enheden (til statistik over spillede runder), lavet første gang og gemt i localStorage.
+  // Et tilfældigt id for enheden (til statistik over spillede runder og besøg), lavet første gang og gemt i localStorage.
   // Det kan ikke føres tilbage til en person og deles af alle spil på enheden.
   function enhed() {
     var key = "stjaer:enhed";
@@ -71,6 +72,36 @@
     b[8] = (b[8] & 0x3f) | 0x80;
     var h = Array.prototype.map.call(b, function (x) { return (x + 0x100).toString(16).slice(1); }).join("");
     return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+  }
+
+  // Besøget: meldes, når spillet åbnes, og derefter tiden, spillet har været fremme på skærmen. Fejl er uden betydning
+  // for spillet. Automatiske tests (navigator.webdriver) tæller ikke med.
+  function taelBesoeg() {
+    if (!spil || (global.navigator && global.navigator.webdriver)) return;
+    var besoeg, sekunder = 0, sendt = -1, fra = null;
+    try { besoeg = nytId(); } catch (e) { return; }
+    function synlig() { return document.visibilityState !== "hidden"; }
+    function maal() {
+      var nu = Date.now();
+      // Er der gået længe mellem to målinger, har enheden sovet, og så tæller tiden ikke.
+      if (fra !== null) sekunder += Math.max(0, Math.min(nu - fra, 30000)) / 1000;
+      fra = synlig() ? nu : null;
+    }
+    function meld() {
+      var s = Math.min(Math.floor(sekunder), 43200);
+      if (s === sendt) return;
+      sendt = s;
+      try {
+        api("/visits", { method: "POST", keepalive: true, body: { visit: besoeg, device: enhed(), seconds: s } }).catch(function () {});
+      } catch (e) { /* meget gammel browser */ }
+    }
+    function forlad() { maal(); meld(); }
+    maal();
+    meld();
+    global.setInterval(function () { maal(); if (fra !== null && sekunder - sendt >= 60) meld(); }, 15000);
+    document.addEventListener("visibilitychange", function () { if (synlig()) maal(); else forlad(); });
+    global.addEventListener("pagehide", function () { forlad(); fra = null; });
+    global.addEventListener("pageshow", function (e) { if (e.persisted) maal(); });
   }
 
   function go(path) {
@@ -135,4 +166,6 @@
       return api("/rounds", { method: "POST", body: { level: r.level || 0, points: r.points, trophy: r.trophy || null, device: enhed() } });
     },
   };
+
+  taelBesoeg();
 })(window);

@@ -1,0 +1,57 @@
+@page "/admin/statistik"
+@model Stjaerspil.Portal.Web.Pages.Admin.StatistikModel
+@{
+    ViewData["Title"] = "Statistik";
+    ViewData["AdminNav"] = "statistik";
+    var total = Model.Report.Total;
+}
+<h1 class="title title-small">Hvad bliver der spillet?</h1>
+<partial name="_AdminNav" />
+
+<nav class="admin-nav" aria-label="Periode">
+    @foreach (var (days, name) in StatistikModel.Periods)
+    {
+        <a class="link" href="/admin/statistik?dage=@days" aria-current="@(days == Model.Days ? "page" : null)">@name</a>
+    }
+</nav>
+
+<section class="card card-wide">
+    @if (total.Visits == 0)
+    {
+        <p class="small" data-testid="statistik-tom">Ingen har åbnet et spil i perioden.</p>
+    }
+    else
+    {
+        <p data-testid="statistik-total"><strong>@total.Devices enheder</strong> har åbnet et spil @total.Visits gange og spillet i @StatistikModel.Duration(total.Seconds) Af enhederne har @total.DevicesLoggedIn været logget ind, og @(total.Devices - total.DevicesLoggedIn) har ikke.</p>
+        <table class="admin-table">
+            <thead><tr><th scope="col">Spil</th><th scope="col">Spilletid</th><th scope="col">Starter</th><th scope="col">Enheder</th><th scope="col">Med login</th><th scope="col">Uden login</th></tr></thead>
+            <tbody>
+                @foreach (var s in Model.Report.Games)
+                {
+                    <tr data-testid="statistik-spil"><td data-label="Spil">@StatistikModel.GameName(s.Game)</td><td data-label="Spilletid">@StatistikModel.Duration(s.Seconds)</td><td data-label="Starter">@s.Visits</td><td data-label="Enheder">@s.Devices</td><td data-label="Med login">@s.DevicesLoggedIn</td><td data-label="Uden login">@(s.Devices - s.DevicesLoggedIn)</td></tr>
+                }
+            </tbody>
+        </table>
+    }
+    @if (Model.NotPlayed.Count > 0)
+    {
+        <p class="small" data-testid="statistik-ikke-spillet">Ikke åbnet: @string.Join(", ", Model.NotPlayed).</p>
+    }
+</section>
+
+@if (Model.Days > 1 && total.Visits > 0)
+{
+    <section class="card card-wide">
+        <h2 class="subtitle">Dag for dag</h2>
+        <table class="admin-table">
+            <thead><tr><th scope="col">Dag</th><th scope="col">Spilletid</th><th scope="col">Starter</th><th scope="col">Enheder</th><th scope="col">Mest spillet</th></tr></thead>
+            <tbody>
+                @foreach (var d in Model.Report.Days)
+                {
+                    <tr data-testid="statistik-dag"><td data-label="Dag">@AdminFormat.Day(d.Day)</td><td data-label="Spilletid">@StatistikModel.Duration(d.Seconds)</td><td data-label="Starter">@d.Visits</td><td data-label="Enheder">@d.Devices</td><td data-label="Mest spillet">@StatistikModel.GameName(d.TopGame)</td></tr>
+                }
+            </tbody>
+        </table>
+    </section>
+}
+<p class="small">En enhed er en browser på en telefon, iPad eller computer. Flere børn på samme iPad tæller som én, og rydder man browseren, tæller den som en ny. Tiden tæller kun, mens spillet er fremme på skærmen.</p>
