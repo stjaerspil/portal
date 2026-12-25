@@ -44,9 +44,11 @@ public sealed class VisitService(IPortalDbContext db, TimeProvider clock)
     private async Task<bool> RaiseAsync(string game, Guid visit, int seconds, CancellationToken ct)
     {
         var known = db.GameVisits.Where(v => v.Id == visit);
-        if (await known.Where(v => v.Game == game && v.Seconds < seconds)
-                .ExecuteUpdateAsync(s => s.SetProperty(v => v.Seconds, seconds), ct) > 0) return true;
-        return await known.AnyAsync(ct);
+        // Se efter først: ellers kan en samtidig melding gemme besøget mellem de to kald, så tiden her går tabt.
+        if (!await known.AnyAsync(ct)) return false;
+        await known.Where(v => v.Game == game && v.Seconds < seconds)
+            .ExecuteUpdateAsync(s => s.SetProperty(v => v.Seconds, seconds), ct);
+        return true;
     }
 
     /// <summary>De seneste <paramref name="days"/> danske døgn, i dag medregnet.</summary>
