@@ -50,8 +50,8 @@ public class GameCatalogTests
     [Fact]
     public void Upcoming_games_leave_the_section_when_they_are_on_the_map()
     {
-        Assert.Equal(["Stjær Expressen", "Stjærfabrikken", "Stjær Grand Prix", "Stjær Brætspil", "Stjær Rundt"], GameCatalog.ForUpcoming([]).Select(g => g.Title));
-        Assert.Equal(["Stjærfabrikken", "Stjær Grand Prix", "Stjær Brætspil", "Stjær Rundt"], GameCatalog.ForUpcoming([Link("/spil/expressen")]).Select(g => g.Title));
+        Assert.Equal(["Stjær Expressen", "Stjærfabrikken", "Stjær Grand Prix", "Stjær Brætspil", "Stjær Hovedbrud", "Stjær Rundt"], GameCatalog.ForUpcoming([]).Select(g => g.Title));
+        Assert.Equal(["Stjærfabrikken", "Stjær Grand Prix", "Stjær Brætspil", "Stjær Hovedbrud", "Stjær Rundt"], GameCatalog.ForUpcoming([Link("/spil/expressen")]).Select(g => g.Title));
         Assert.All(GameCatalog.Upcoming, g => Assert.NotEqual(GameStatus.Ready, g.Status));
     }
 
