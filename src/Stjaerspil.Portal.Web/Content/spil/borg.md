@@ -1,7 +1,7 @@
 ## Det første store spil
 
-Borgvogterne er det første strategispil på Stjær Spillet. Barnet bygger en by, laver riddere og bueskytter og
-vælter fjendens borge. Spillet kan spilles uden at læse og styres ens med finger og mus. Age of Stjær er version 2 af
+Age Of Stjær 1 er det første strategispil på Stjær Spillet. Barnet bygger en by, laver riddere og bueskytter og
+vælter fjendens borge. Spillet kan spilles uden at læse og styres ens med finger og mus. Spillet hed før
 Borgvogterne.
 
 ## Sådan spilles det
