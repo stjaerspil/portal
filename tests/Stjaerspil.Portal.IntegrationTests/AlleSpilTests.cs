@@ -37,7 +37,7 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
         Assert.Contains("href=\"/spil/gaard/\"", html);
         Assert.Contains("src=\"/img/spil/gaard-1.jpg\"", html);
         Assert.Contains("/js/alle-spil.", html);
-        Assert.DoesNotContain("Age of Stjær", html); // ikke på kortet her
+        Assert.DoesNotContain("Age Of Stjær", html); // ikke på kortet her
         // Menuen peger ikke på siden, man står på.
         Assert.DoesNotContain("href=\"/alle-spil\"", html);
         Assert.DoesNotContain("<script>", html);

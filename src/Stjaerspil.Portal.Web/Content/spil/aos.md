@@ -1,8 +1,8 @@
 ## Byg en by, og forsvar borgen
 
-Age of Stjær er et strategispil for børn. Barnet starter med en borg og
+Age Of Stjær 2 er et strategispil for børn. Barnet starter med en borg og
 nogle arbejdere, henter træ og guld, bygger en by med huse, mure og tårne og laver riddere, bueskytter, dinosaurer,
-drager og nuttede dyr til at forsvare borgen. Spillet er version 2 af Borgvogterne, lavet til iPad og fingre, med
+drager og nuttede dyr til at forsvare borgen. Spillet er efterfølgeren til Age Of Stjær 1, lavet til iPad og fingre, med
 skrå 3D-agtig grafik, store kort og en baneeditor, hvor børnene selv tegner baner og deler dem med andre.
 
 Der er ingen tekst i spillet: menuer er billeder, priser er tal med et ikon for træ eller guld, og en dansk stemme

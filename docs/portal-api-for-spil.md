@@ -2,7 +2,7 @@
 
 Denne fil beskriver præcist, hvad portalen `https://stjaerspillet.dk` tilbyder et spil i dag.
 Den er skrevet til en AI-agent, der bygger et spil. Alle spil ligger på portalens eget domæne under hver sin sti,
-fx Borgvogterne på `https://stjaerspillet.dk/spil/borg/`. Reglerne for det (relative stier, præfiks på `localStorage`,
+fx Tog på `https://stjaerspillet.dk/spil/tog/`. Reglerne for det (relative stier, præfiks på `localStorage`,
 intet manifest, ingen service worker) står i `docs/spil-regler.md` i `stjaerspil/mini-games` og gælder alle spil.
 Alt herunder findes i koden (`src/Stjaerspil.Portal.Web/Api/GameApi.cs`, `ContentApi.cs`, `SavedStateApi.cs`, `ShowcaseApi.cs`,
 `wwwroot/sdk/stjaer.js`),
@@ -29,11 +29,11 @@ Grundregler:
 
 - Spillet er statisk: ingen egen database, intet eget login, ingen hemmeligheder eller API-nøgler.
 - Alle kald går fra browseren til `/api/v1/...` på samme domæne som spillet (same-origin). Brug `Stjaer` (SDK'en).
-- Spillets navn er stien: `https://stjaerspillet.dk/spil/borg/` er spillet `borg`. SDK'en sender navnet i headeren
+- Spillets navn er stien: `https://stjaerspillet.dk/spil/tog/` er spillet `tog`. SDK'en sender navnet i headeren
   `X-Stjaer-Spil`, og portalen holder hvert spils indhold for sig. Kalder du API'et uden om SDK'en, skal du selv sende headeren.
 - Hedder adressen noget andet end spillet, står navnet i siden: `<meta name="stjaer-spil" content="orm">` før SDK'en på
   `/spil/ormen/`. Navnet ændres aldrig, for gemte data, delte baner og top 100 hører til det.
-- Navnet er det samme som det gamle subdomæne (`borg.stjaerspillet.dk` blev til `/spil/borg/`), så gemt indhold følger med.
+- Navnet er det samme som det gamle subdomæne (`tog.stjaerspillet.dk` blev til `/spil/tog/`), så gemt indhold følger med.
 - JSON-felter er camelCase. Tider er ISO 8601 i UTC. Id'er er GUID'er.
 - Svar har `Cache-Control: no-store`.
 
@@ -71,7 +71,7 @@ Den lægger `window.Stjaer` på siden. Portalens adresse udledes af scriptets eg
 | `Stjaer.hentHilsner(efterId?)` | `GET /hilsner[?efter=...]` | `Promise<{ items: Hilsen[] }>` |
 | `Stjaer.api(path, options)` | vilkårligt kald under `/api/v1` | `Promise<any>` |
 | `Stjaer.portal` | | `"https://stjaerspillet.dk"` |
-| `Stjaer.spil` | | spillets faste navn: `<meta name="stjaer-spil" content="orm">` i siden, ellers ud fra stien, fx `"borg"` på `/spil/borg/` (ellers `null`) |
+| `Stjaer.spil` | | spillets faste navn: `<meta name="stjaer-spil" content="orm">` i siden, ellers ud fra stien, fx `"tog"` på `/spil/tog/` (ellers `null`) |
 
 Ved fejl (HTTP-status uden for 2xx) afviser promiset med en `Error`, hvor `message` er portalens danske
 fejltekst (feltet `fejl`), og `error.status` er HTTP-statuskoden. Netværksfejl giver browserens egen `TypeError`.
@@ -92,11 +92,11 @@ I `stjaerspil/mini-games` findes desuden `shared/stjaer-ui.js` (topbjælke med h
 Sådan sender du spilleren til login og tilbage igen:
 
 ```js
-Stjaer.logInd();        // /log-ind?tilbage=/spil/borg/...
-Stjaer.skiftSpiller();  // /profil/vaelg?tilbage=/spil/borg/...
+Stjaer.logInd();        // /log-ind?tilbage=/spil/tog/...
+Stjaer.skiftSpiller();  // /profil/vaelg?tilbage=/spil/tog/...
 ```
 
-`tilbage` skal være en sti på domænet, fx `/spil/borg/?bane=3` (højst 1000 tegn, ikke en fuld adresse), ellers ignoreres den.
+`tilbage` skal være en sti på domænet, fx `/spil/tog/?bane=3` (højst 1000 tegn, ikke en fuld adresse), ellers ignoreres den.
 Siden genindlæses, når spilleren kommer tilbage, så gem igangværende arbejde i `localStorage` før redirect.
 
 ## Hvem spiller: `GET /api/v1/mig`
