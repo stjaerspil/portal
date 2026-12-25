@@ -8,7 +8,7 @@ public sealed class AlleSpilFixture : BrowserFixture
 {
     protected override void ConfigurePortal(IWebHostBuilder builder)
     {
-        string[][] games = [["kirken", "Klokkeringeren", "/spil/kirken/"], ["gamleskole", "Tog", "/spil/tog/"], ["bondegaarden", "Gård", "/spil/gaard/"]];
+        string[][] games = [["kirken", "Klokkeringeren", "/spil/mini/klokkeringeren/"], ["gamleskole", "Tog", "/spil/tog/"], ["bondegaarden", "Gård", "/spil/gaard/"]];
         for (var i = 0; i < games.Length; i++)
         {
             builder.UseSetting($"FrontPage:Games:{i}:Place", games[i][0]);

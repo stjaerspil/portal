@@ -9,7 +9,7 @@ public class GameCatalogTests
     [Fact]
     public void Only_games_on_the_map_are_shown_and_news_come_first()
     {
-        var games = GameCatalog.ForOverview([Link("/spil/kirken/"), Link("/spil/tog/"), Link("/spil/gaard/")]);
+        var games = GameCatalog.ForOverview([Link("/spil/mini/klokkeringeren/"), Link("/spil/tog/"), Link("/spil/gaard/")]);
 
         Assert.Equal(["Bondegården", "Tog", "Klokkeringeren"], games.Select(g => g.Title));
         Assert.True(games[0].IsNew);
@@ -58,7 +58,7 @@ public class GameCatalogTests
     [Fact]
     public void An_upcoming_game_on_the_map_moves_to_the_overview_with_its_text_and_credit()
     {
-        var games = GameCatalog.ForOverview([Link("/spil/kirken/"), Link("/spil/grandprix/"), Link("/spil/factory")]);
+        var games = GameCatalog.ForOverview([Link("/spil/mini/klokkeringeren/"), Link("/spil/grandprix/"), Link("/spil/factory")]);
 
         Assert.Equal(["Stjærfabrikken", "Stjær Grand Prix", "Klokkeringeren"], games.Select(g => g.Title));
         Assert.All(games.Take(2), g =>

@@ -22,7 +22,7 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
         {
             b.UseSetting("FrontPage:Games:0:Place", "kirken");
             b.UseSetting("FrontPage:Games:0:Name", "Klokkeringeren");
-            b.UseSetting("FrontPage:Games:0:Url", "/spil/kirken/");
+            b.UseSetting("FrontPage:Games:0:Url", "/spil/mini/klokkeringeren/");
             b.UseSetting("FrontPage:Games:1:Place", "bondegaarden");
             b.UseSetting("FrontPage:Games:1:Name", "Gård");
             b.UseSetting("FrontPage:Games:1:Url", "/spil/gaard/");
