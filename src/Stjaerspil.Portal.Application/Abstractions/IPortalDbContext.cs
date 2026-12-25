@@ -21,6 +21,7 @@ public interface IPortalDbContext
     DbSet<Greeting> Greetings { get; }
     DbSet<Score> Scores { get; }
     DbSet<GameRound> GameRounds { get; }
+    DbSet<GameVisit> GameVisits { get; }
 
     DatabaseFacade Database { get; }
     ChangeTracker ChangeTracker { get; }

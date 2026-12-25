@@ -359,6 +359,35 @@ namespace Stjaerspil.Portal.Infrastructure.Persistence.Migrations
                     b.ToTable("game_rounds", (string)null);
                 });
 
+            modelBuilder.Entity("Stjaerspil.Portal.Domain.Play.GameVisit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("DeviceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Game")
+                        .IsRequired()
+                        .HasMaxLength(63)
+                        .HasColumnType("character varying(63)");
+
+                    b.Property<bool>("LoggedIn")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Seconds")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StartedAt");
+
+                    b.ToTable("game_visits", (string)null);
+                });
+
             modelBuilder.Entity("Stjaerspil.Portal.Domain.Play.Greeting", b =>
                 {
                     b.Property<Guid>("Id")

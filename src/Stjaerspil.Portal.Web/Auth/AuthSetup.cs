@@ -13,6 +13,9 @@ public static class AuthSetup
     /// <summary>Spillede runder (/api/v1/rounds): højst så mange pr. IP pr. 10 minutter, kun i hukommelsen.</summary>
     public const string RoundRateLimit = "runder";
     public const int MaxRoundsPerIpPer10Minutes = 200;
+    /// <summary>Besøg (/api/v1/visits): højst så mange pr. IP pr. 10 minutter. En hel skole kan sidde bag samme IP.</summary>
+    public const string VisitRateLimit = "besoeg";
+    public const int MaxVisitReportsPerIpPer10Minutes = 2000;
 
     public static IServiceCollection AddPortalAuth(this IServiceCollection services, IConfiguration configuration, IHostEnvironment env)
     {
@@ -56,6 +59,9 @@ public static class AuthSetup
             o.AddPolicy(RoundRateLimit, ctx => RateLimitPartition.GetFixedWindowLimiter(
                 "runder:" + (IpKey.For(ctx.Connection.RemoteIpAddress) ?? "ukendt"),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = MaxRoundsPerIpPer10Minutes, Window = TimeSpan.FromMinutes(10), QueueLimit = 0 }));
+            o.AddPolicy(VisitRateLimit, ctx => RateLimitPartition.GetFixedWindowLimiter(
+                "besoeg:" + (IpKey.For(ctx.Connection.RemoteIpAddress) ?? "ukendt"),
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = MaxVisitReportsPerIpPer10Minutes, Window = TimeSpan.FromMinutes(10), QueueLimit = 0 }));
             o.OnRejected = async (ctx, ct) =>
             {
                 ctx.HttpContext.Response.ContentType = "text/plain; charset=utf-8";

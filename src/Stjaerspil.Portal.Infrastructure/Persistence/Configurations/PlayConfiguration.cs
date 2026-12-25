@@ -95,3 +95,16 @@ internal sealed class GameRoundConfiguration : IEntityTypeConfiguration<GameRoun
         b.HasOne<Profile>().WithMany().HasForeignKey(r => r.ProfileId).OnDelete(DeleteBehavior.SetNull);
     }
 }
+
+internal sealed class GameVisitConfiguration : IEntityTypeConfiguration<GameVisit>
+{
+    public void Configure(EntityTypeBuilder<GameVisit> b)
+    {
+        b.ToTable("game_visits");
+        b.HasKey(v => v.Id);
+        b.Property(v => v.Id).ValueGeneratedNever();
+        b.Property(v => v.Game).HasMaxLength(ContentItem.MaxGameLength).IsRequired();
+        // Statistik over en periode, og oprydning.
+        b.HasIndex(v => v.StartedAt);
+    }
+}

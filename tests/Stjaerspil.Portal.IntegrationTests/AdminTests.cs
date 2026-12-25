@@ -73,6 +73,7 @@ public partial class AdminTests(PortalFactory factory) : IClassFixture<PortalFac
     [InlineData("/admin/brugere")]
     [InlineData("/admin/sms")]
     [InlineData("/admin/runder")]
+    [InlineData("/admin/statistik")]
     public async Task Admin_pages_require_login(string path)
     {
         var res = await factory.CreateBrowser().GetAsync(path, Ct);
@@ -85,6 +86,7 @@ public partial class AdminTests(PortalFactory factory) : IClassFixture<PortalFac
     [InlineData("/admin/brugere")]
     [InlineData("/admin/sms")]
     [InlineData("/admin/runder")]
+    [InlineData("/admin/statistik")]
     public async Task Admin_pages_are_closed_to_other_adults(string path)
     {
         var client = await SignInAsync(NewPhone());
@@ -295,6 +297,39 @@ public partial class AdminTests(PortalFactory factory) : IClassFixture<PortalFac
         var html = await (await AdminAsync()).GetStringAsync("/admin/runder", Ct);
         Assert.Contains("<td data-label=\"Spil\">admin-runder</td><td data-label=\"Bane\">3</td><td data-label=\"Runder\">1</td><td data-label=\"Enheder\">1</td>"
             + "<td data-label=\"Spillere\">0</td><td data-label=\"Median\">1234</td><td data-label=\"90 %\">1234</td><td data-label=\"Pokaler\">guld 1</td>", html);
+    }
+
+    [Fact]
+    public async Task Statistics_page_shows_time_visits_and_devices_with_and_without_login()
+    {
+        var admin = await AdminAsync();
+        async Task VisitAsync(HttpClient client, Guid device, int seconds, string game = "orm")
+        {
+            var req = new HttpRequestMessage(HttpMethod.Post, "/api/v1/visits")
+            {
+                Content = JsonContent.Create(new { visit = Guid.NewGuid(), device, seconds }),
+            };
+            req.Headers.Add("Origin", "https://stjaerspillet.dk"); req.Headers.Add("X-Stjaer-Spil", game);
+            Assert.Equal(HttpStatusCode.NoContent, (await client.SendAsync(req, Ct)).StatusCode);
+        }
+        var guest = factory.CreateBrowser();
+        var device = Guid.NewGuid();
+        await VisitAsync(guest, device, 60);
+        await VisitAsync(guest, device, 60);
+        await VisitAsync(admin, Guid.NewGuid(), 3600);
+        await VisitAsync(guest, device, 10, "ukendt-spil");
+
+        // 7 dage er standard, også når perioden i adressen er forkert.
+        foreach (var url in new[] { "/admin/statistik", "/admin/statistik?dage=5000", "/admin/statistik?dage=30" })
+        {
+            var html = WebUtility.HtmlDecode(await admin.GetStringAsync(url, Ct));
+            Assert.Contains("<strong>2 enheder</strong> har åbnet et spil 4 gange og spillet i 1 t. 2 min. Af enhederne har 1 været logget ind, og 1 har ikke.", html);
+            Assert.Contains("<td data-label=\"Spil\">Ormen</td><td data-label=\"Spilletid\">1 t. 2 min.</td><td data-label=\"Starter\">3</td>"
+                + "<td data-label=\"Enheder\">2</td><td data-label=\"Med login\">1</td><td data-label=\"Uden login\">1</td>", html);
+            Assert.Contains("<td data-label=\"Spil\">ukendt-spil</td><td data-label=\"Spilletid\">10 sek.</td>", html);
+            Assert.Contains("<td data-label=\"Mest spillet\">Ormen</td>", html);
+            Assert.Matches("Ikke åbnet: [^<]*Bondegården", html);
+        }
     }
 
     [GeneratedRegex("[0-9]{6}")]

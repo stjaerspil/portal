@@ -13,6 +13,9 @@ public static class AdminFormat
         catch (TimeZoneNotFoundException) { return null; }
     }
 
+    /// <summary>Fx "tor. 24. dec.".</summary>
+    public static string Day(DateOnly day) => day.ToString("ddd d. MMM", Danish);
+
     /// <summary>Dansk tid (eller UTC hvis tidszonen mangler i containeren).</summary>
     public static string Time(DateTimeOffset? value) => value is not { } v
         ? "–"
