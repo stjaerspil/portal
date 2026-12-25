@@ -52,7 +52,7 @@ public static class Seo
     [
         "/",
         "/alle-spil",
-        .. GameCatalog.ForOverview(onMap).Where(g => SpilModel.HasPage(g.Slug)).Select(g => $"/alle-spil/{g.Slug}"),
+        .. GameCatalog.ForOverview(onMap).Where(g => SpilModel.HasPage(g)).Select(g => $"/alle-spil/{g.Slug}"),
         "/privatliv",
     ];
 

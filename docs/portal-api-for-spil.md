@@ -31,6 +31,8 @@ Grundregler:
 - Alle kald går fra browseren til `/api/v1/...` på samme domæne som spillet (same-origin). Brug `Stjaer` (SDK'en).
 - Spillets navn er stien: `https://stjaerspillet.dk/spil/borg/` er spillet `borg`. SDK'en sender navnet i headeren
   `X-Stjaer-Spil`, og portalen holder hvert spils indhold for sig. Kalder du API'et uden om SDK'en, skal du selv sende headeren.
+- Hedder adressen noget andet end spillet, står navnet i siden: `<meta name="stjaer-spil" content="orm">` før SDK'en på
+  `/spil/ormen/`. Navnet ændres aldrig, for gemte data, delte baner og top 100 hører til det.
 - Navnet er det samme som det gamle subdomæne (`borg.stjaerspillet.dk` blev til `/spil/borg/`), så gemt indhold følger med.
 - JSON-felter er camelCase. Tider er ISO 8601 i UTC. Id'er er GUID'er.
 - Svar har `Cache-Control: no-store`.
@@ -69,7 +71,7 @@ Den lægger `window.Stjaer` på siden. Portalens adresse udledes af scriptets eg
 | `Stjaer.hentHilsner(efterId?)` | `GET /hilsner[?efter=...]` | `Promise<{ items: Hilsen[] }>` |
 | `Stjaer.api(path, options)` | vilkårligt kald under `/api/v1` | `Promise<any>` |
 | `Stjaer.portal` | | `"https://stjaerspillet.dk"` |
-| `Stjaer.spil` | | spillets navn ud fra stien, fx `"borg"` på `/spil/borg/` (ellers `null`) |
+| `Stjaer.spil` | | spillets faste navn: `<meta name="stjaer-spil" content="orm">` i siden, ellers ud fra stien, fx `"borg"` på `/spil/borg/` (ellers `null`) |
 
 Ved fejl (HTTP-status uden for 2xx) afviser promiset med en `Error`, hvor `message` er portalens danske
 fejltekst (feltet `fejl`), og `error.status` er HTTP-statuskoden. Netværksfejl giver browserens egen `TypeError`.

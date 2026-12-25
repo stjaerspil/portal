@@ -1,7 +1,7 @@
 @using Stjaerspil.Portal.Web.FrontPage
 @model GameInfo
 @{
-    var hasPage = SpilModel.HasPage(Model.Slug);
+    var hasPage = SpilModel.HasPage(Model);
     var canPlay = Model.Status != GameStatus.ComingSoon;
     // Kortene i "Undervejs" ligger under sektionens egen overskrift.
     var level = Model.Status == GameStatus.Ready ? 2 : 3;
