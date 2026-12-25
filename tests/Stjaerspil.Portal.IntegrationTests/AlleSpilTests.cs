@@ -25,7 +25,7 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
             b.UseSetting("FrontPage:Games:0:Url", "/spil/mini/klokkeringeren/");
             b.UseSetting("FrontPage:Games:1:Place", "bondegaarden");
             b.UseSetting("FrontPage:Games:1:Name", "Gård");
-            b.UseSetting("FrontPage:Games:1:Url", "/spil/gaard/");
+            b.UseSetting("FrontPage:Games:1:Url", "/spil/bondegaarden/");
         });
         var client = app.CreateClient();
 
@@ -34,7 +34,7 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
         Assert.Contains("Alle spil</h1>", html);
         Assert.True(html.IndexOf("Bondegården", StringComparison.Ordinal) < html.IndexOf("Klokkeringeren", StringComparison.Ordinal));
         Assert.Contains("data-testid=\"nyhed\"", html);
-        Assert.Contains("href=\"/spil/gaard/\"", html);
+        Assert.Contains("href=\"/spil/bondegaarden/\"", html);
         Assert.Contains("src=\"/img/spil/gaard-1.jpg\"", html);
         Assert.Contains("/js/alle-spil.", html);
         Assert.DoesNotContain("Age Of Stjær", html); // ikke på kortet her
@@ -73,21 +73,21 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
         {
             b.UseSetting("FrontPage:Games:0:Place", "bondegaarden");
             b.UseSetting("FrontPage:Games:0:Name", "Gård");
-            b.UseSetting("FrontPage:Games:0:Url", "/spil/gaard/");
+            b.UseSetting("FrontPage:Games:0:Url", "/spil/bondegaarden/");
         });
         var client = app.CreateClient();
 
         var oversigt = await client.GetStringAsync("/alle-spil", Ct);
-        Assert.Contains("href=\"/alle-spil/gaard\"", oversigt);
+        Assert.Contains("href=\"/alle-spil/bondegaarden\"", oversigt);
 
-        var html = await client.GetStringAsync("/alle-spil/gaard", Ct);
+        var html = await client.GetStringAsync("/alle-spil/bondegaarden", Ct);
         Assert.Contains("Bondegården</h1>", html);
         Assert.Contains("src=\"/img/spil/gaard-1.jpg\"", html);
         Assert.Contains("<table>", html);
         Assert.Contains("Lirekassemanden", html);
         Assert.Contains("Inspireret af <strong>Hay Day fra Supercell og FarmVille fra Zynga</strong>", html);
         Assert.Contains("<audio controls preload=\"none\" src=\"/musik/gaard/gaarden.mp3\"", html);
-        Assert.Contains("href=\"/spil/gaard/\"", html);
+        Assert.Contains("href=\"/spil/bondegaarden/\"", html);
         Assert.DoesNotContain("<script>", html);
         Assert.DoesNotContain(" style=\"", html);
 
@@ -106,7 +106,7 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
             b.UseSetting("FrontPage:Games:0:Url", "/spil/dj/");
             b.UseSetting("FrontPage:Games:1:Place", "bondegaarden");
             b.UseSetting("FrontPage:Games:1:Name", "Gård");
-            b.UseSetting("FrontPage:Games:1:Url", "/spil/gaard/");
+            b.UseSetting("FrontPage:Games:1:Url", "/spil/bondegaarden/");
         });
         var client = app.CreateClient();
 
@@ -131,7 +131,7 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
     }
 
     [Theory]
-    [InlineData("/alle-spil/aos")]          // ikke på kortet her
+    [InlineData("/alle-spil/aoe2")]          // ikke på kortet her
     [InlineData("/alle-spil/findes-ikke")]
     [InlineData("/alle-spil/..%2Fprivatliv")]
     public async Task Games_not_on_the_map_have_no_page(string url)

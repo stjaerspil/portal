@@ -9,7 +9,7 @@ public class GameCatalogTests
     [Fact]
     public void Only_games_on_the_map_are_shown_and_news_come_first()
     {
-        var games = GameCatalog.ForOverview([Link("/spil/mini/klokkeringeren/"), Link("/spil/tog/"), Link("/spil/gaard/")]);
+        var games = GameCatalog.ForOverview([Link("/spil/mini/klokkeringeren/"), Link("/spil/tog/"), Link("/spil/bondegaarden/")]);
 
         Assert.Equal(["Bondegården", "Tog", "Klokkeringeren"], games.Select(g => g.Title));
         Assert.True(games[0].IsNew);

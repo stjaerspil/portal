@@ -13,7 +13,7 @@ public class SeoTests
     [InlineData("/", true)]
     [InlineData("", true)]
     [InlineData("/alle-spil", true)]
-    [InlineData("/alle-spil/hole", true)]
+    [InlineData("/alle-spil/hullet", true)]
     [InlineData("/privatliv", true)]
     [InlineData("/log-ind", false)]
     [InlineData("/min-side", false)]
@@ -27,10 +27,10 @@ public class SeoTests
     [Fact]
     public void Sitemap_lists_front_page_overview_each_game_page_and_about()
     {
-        var paths = Seo.SitemapPaths([Link("/spil/tog/"), Link("/spil/hole/"), Link("/spil/nyt/")]);
+        var paths = Seo.SitemapPaths([Link("/spil/tog/"), Link("/spil/hullet/"), Link("/spil/nyt/")]);
 
         // Hullet er nyhed og kommer først; et spil uden side kommer ikke med.
-        Assert.Equal(["/", "/alle-spil", "/alle-spil/hole", "/alle-spil/tog", "/privatliv"], paths);
+        Assert.Equal(["/", "/alle-spil", "/alle-spil/hullet", "/alle-spil/tog", "/privatliv"], paths);
     }
 
     [Fact]

@@ -8,7 +8,7 @@ public sealed class AlleSpilFixture : BrowserFixture
 {
     protected override void ConfigurePortal(IWebHostBuilder builder)
     {
-        string[][] games = [["kirken", "Klokkeringeren", "/spil/mini/klokkeringeren/"], ["gamleskole", "Tog", "/spil/tog/"], ["bondegaarden", "Gård", "/spil/gaard/"]];
+        string[][] games = [["kirken", "Klokkeringeren", "/spil/mini/klokkeringeren/"], ["gamleskole", "Tog", "/spil/tog/"], ["bondegaarden", "Gård", "/spil/bondegaarden/"]];
         for (var i = 0; i < games.Length; i++)
         {
             builder.UseSetting($"FrontPage:Games:{i}:Place", games[i][0]);
@@ -44,7 +44,7 @@ public class AlleSpilTests(AlleSpilFixture fx) : IClassFixture<AlleSpilFixture>
 
         var kort = page.GetByTestId("alle-spil").GetByTestId("spilkort");
         await Assertions.Expect(kort).ToHaveCountAsync(3);
-        await Assertions.Expect(kort.Nth(0)).ToHaveAttributeAsync("data-url", "/spil/gaard/");
+        await Assertions.Expect(kort.Nth(0)).ToHaveAttributeAsync("data-url", "/spil/bondegaarden/");
         await Assertions.Expect(kort.Nth(0).GetByTestId("nyhed")).ToBeVisibleAsync();
         await Assertions.Expect(kort.Nth(1)).ToHaveAttributeAsync("data-url", "/spil/tog/");
         await Assertions.Expect(kort.Nth(2).Locator(".spilkort-prik")).ToHaveCountAsync(0);
@@ -88,7 +88,7 @@ public class AlleSpilTests(AlleSpilFixture fx) : IClassFixture<AlleSpilFixture>
 
         await page.GotoAsync(fx.BaseUrl + "/alle-spil");
         await page.GetByTestId("spilkort").Nth(0).GetByTestId("laes-mere").TapAsync();
-        await page.WaitForURLAsync("**/alle-spil/gaard");
+        await page.WaitForURLAsync("**/alle-spil/bondegaarden");
 
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Bondegården", Level = 1 })).ToBeVisibleAsync();
         Assert.True(await page.Locator(".spilside-billede").EvaluateAsync<bool>("i => i.complete && i.naturalWidth > 0"));
