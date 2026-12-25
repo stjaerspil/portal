@@ -58,7 +58,7 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
         var section = html[start..];
         Assert.Contains("Undervejs</h2>", section);
         Assert.Contains("href=\"/spil/expressen/\" aria-label=\"Prøv Stjær Expressen\"", section);
-        Assert.Contains("href=\"/spil/factory/\" aria-label=\"Prøv Stjærfabrikken\"", section);
+        Assert.Contains("href=\"/spil/fabrikken/\" aria-label=\"Prøv Stjærfabrikken\"", section);
         Assert.Contains("Stjær Rundt", section);
         Assert.Contains("Kommer snart", section);
         // Spil uden egen side krediterer det originale spil på kortet.

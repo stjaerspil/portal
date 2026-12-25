@@ -58,7 +58,7 @@ public class GameCatalogTests
     [Fact]
     public void An_upcoming_game_on_the_map_moves_to_the_overview_with_its_text_and_credit()
     {
-        var games = GameCatalog.ForOverview([Link("/spil/mini/klokkeringeren/"), Link("/spil/grandprix/"), Link("/spil/factory")]);
+        var games = GameCatalog.ForOverview([Link("/spil/mini/klokkeringeren/"), Link("/spil/grand-prix/"), Link("/spil/fabrikken")]);
 
         Assert.Equal(["Stjærfabrikken", "Stjær Grand Prix", "Klokkeringeren"], games.Select(g => g.Title));
         Assert.All(games.Take(2), g =>
