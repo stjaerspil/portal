@@ -130,6 +130,26 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
         Assert.Equal("audio/mpeg", mp3.Content.Headers.ContentType?.MediaType);
     }
 
+    [Fact]
+    public async Task Grand_prix_has_a_page_that_credits_the_original_games()
+    {
+        var app = factory.WithWebHostBuilder(b =>
+        {
+            b.UseSetting("FrontPage:Games:0:Place", "racerbanen");
+            b.UseSetting("FrontPage:Games:0:Name", "Stjær Grand Prix");
+            b.UseSetting("FrontPage:Games:0:Url", "/spil/grand-prix/");
+        });
+        var client = app.CreateClient();
+
+        Assert.Contains("href=\"/alle-spil/grand-prix\"", await client.GetStringAsync("/alle-spil", Ct));
+
+        var html = await client.GetStringAsync("/alle-spil/grand-prix", Ct);
+        Assert.Contains("Stjær Grand Prix</h1>", html);
+        Assert.Contains("Inspireret af <strong>Mario Kart fra Nintendo og Micro Machines fra Codemasters</strong>", html);
+        Assert.Contains("<table>", html);
+        Assert.Contains("href=\"/spil/grand-prix/\"", html);
+    }
+
     [Theory]
     [InlineData("/alle-spil/aoe2")]          // ikke på kortet her
     [InlineData("/alle-spil/findes-ikke")]
