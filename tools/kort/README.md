@@ -28,7 +28,7 @@ Noget levende er et element med klassen `roeg`, `spin`, `blink`, `tw`, `hop`, `v
 ## Et nyt spilikon
 
 Et ikon viser, hvad man laver i spillet, så et barn forstår det uden tekst. Det hører til et sted på kortet og bruges, når stedet har et spil.
-Har stedet intet ikon, vises kun huset.
+Har stedet intet ikon, står der en gul knap over huset, og et tryk åbner spillet som før.
 
 1. `MOTIV` i `ikoner.js`: tegningen på 240 x 240 med bunden ved y = 214. Første element er skyggen (`sk`). Den hvide kant kommer af sig selv.
 2. `BEVAEGELSE`: hver `K('navn', '3-5', [x, y], ned, gor)` er de elementer, der flytter sig, det punkt, de drejer om, stillingen med en finger nede og

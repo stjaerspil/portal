@@ -381,10 +381,15 @@ function himmel(t) {
   langs(FLY_STI, 'fly', t / 95 + .2, t);
 }
 
-/* ---------- Boblen ved tryk på et sted uden spil ---------- */
+/* ---------- Den gule knap over spil uden ikon, og boblen ved tryk på et sted uden ikon ---------- */
 const bobler = [];
 function maerker(t) {
-  const s = Math.max(1, (egnNu ? 15 : 7) / (20 * k / dpr));
+  const s = Math.max(1, (egnNu ? 15 : 7) / (20 * k / dpr));    // mindst 30 punkter på skærmen inde på en egn
+  // et spil på et sted, der ikke har fået et ikon endnu, viser en gul knap over huset
+  for (const id in SPIL) {
+    const o = D.steder[id]; if (!o || ikoner.har(id) || SPIL[id].laast) continue;
+    figur('spil', o.top[0], o.top[1] + 30 + (roligt ? 0 : -5 + 5 * Math.cos(t / 1.1 * 2 * Math.PI)) * s, t, s);
+  }
   for (let n = bobler.length - 1; n >= 0; n--) {
     const b = bobler[n], f = (t - b.t0) / 1.3;
     if (f >= 1) { bobler.splice(n, 1); continue; }
