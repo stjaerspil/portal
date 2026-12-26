@@ -5,16 +5,16 @@ Portalen (`https://stjaerspillet.dk`) står for login, profiler, gemte baner og 
 Spillet har ingen database, ingen login og ingen hemmeligheder.
 
 Alt ligger på ét domæne, fordi en installeret app på iPad viser en browserbjælke, så snart man forlader domænet
-(også til et subdomæne). Reglerne, som alle spil skal følge, står i `docs/spil-regler.md` i `stjaerspil/mini-games`.
+(også til et subdomæne). Reglerne, som alle spil skal følge, står i `docs/game-rules.md` i `stjaerspil/games`.
 
 ## 1. Opret spillet
 
-1. Små spil: lav en mappe i `stjaerspil/mini-games` (se `docs/nyt-spil.md` dér). Den er live på `/spil/<mappe>/`, når den er merget.
-2. Større spil i eget repo: opret en app i Coolify (samme projekt og environment som portalen) med domænet
-   `https://stjaerspillet.dk/spil/<navn>`. Coolify sender stien til appen og fjerner præfikset, så appen serverer spillet fra `/`.
-3. Spillets navn skal være ét ord med små bogstaver, tal og bindestreg. Det bruges også som navn i indholdslageret.
+1. Alle spil ligger i `stjaerspil/games` i én container på `https://stjaerspillet.dk/spil`. Et nyt spil laves med `node tools/new-game.mjs` (se `CLAUDE.md` dér),
+   og et lille spil efter `mini-games/docs/new-game.md`. Der er intet at oprette i Coolify.
+2. Spillet er live på `/spil/<adresse>/`, når PR'en er merget.
+3. Spillets faste id står i dets `game.json` og bruges som navn i indholdslageret. Det må aldrig ændres, heller ikke når adressen gør.
 4. Sæt spillet på forsidens kort ved at give portalen tre miljøvariabler i Coolify og genstarte den (ingen kodeændring):
-   - `FrontPage__Games__0__Place=hallen` (et af `skolen`, `boernehaven`, `hallen`, `tavernaen`, `soeen`, `kirken`, `brugsen`, `bakkegaarden`, `legepladsen`, `borgen`, `gamleskole`, `bondegaarden`, `spejderhytten`, `baalhytten`, `engsoeen`)
+   - `FrontPage__Games__0__Place=hallen` (et af stederne i `FrontPage/FrontPageGames.cs`)
    - `FrontPage__Games__0__Name=Banespillet`
    - `FrontPage__Games__0__Url=/spil/bane/` (en sti med skråstreg til sidst, ikke en fuld adresse)
 
@@ -109,11 +109,11 @@ Se `docs/portal-api-for-spil.md` for felter, grænser og eksempler.
 
 ## 4. Regler for spillet
 
-- Brug figuren (`avatarEmoji`) frem for tekst. Børnene på 7–8 år kan ikke nødvendigvis læse.
-- Store knapper (mindst 48 px høje), ingen vandret scroll på telefon og iPad.
+- Brug barnets tegnede figur (`figur`) frem for tekst. Børnene på 7–8 år kan ikke nødvendigvis læse.
+- Store knapper (mindst 64 punkter, som i `stjaerspil/games`), ingen vandret scroll på telefon og iPad.
 - Spillets Content-Security-Policy behøver kun `'self'`: `script-src 'self'; connect-src 'self'; img-src 'self' data:`.
 - Relative stier til egne filer, præfikset `stjaer:<spil>:` på alt i `localStorage`, intet eget manifest og ingen service worker
-  (se `docs/spil-regler.md` i mini-games).
+  (se `docs/game-rules.md` i `stjaerspil/games`).
 - Spillet må ikke logge cookies eller request-headers. Login-cookien gælder hele domænet og sendes derfor også til spillets server.
   nginx-opsætningen i `games/test` har `access_log off`.
 - Ingen tredjeparts-scripts, trackere eller annoncer. Alt skal være gratis og open source.
