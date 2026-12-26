@@ -1,6 +1,6 @@
 # Stjær Spillet – portal
 
-Portal med fælles login (SMS) og fælles indhold til børnespil på `*.stjaerspillet.dk`.
+Portal med fælles login (SMS) og fælles indhold til børnespil på `https://stjaerspillet.dk/spil/`.
 Kører på https://stjaerspillet.dk (`stjaerspil.dk` omdirigeres hertil).
 
 ## Struktur (clean architecture)
@@ -64,7 +64,7 @@ Lokalt (`Development`) bruges en falsk SMS-gateway. De "sendte" SMS'er kan ses p
 - `/` forside med kort over Stjær (`wwwroot/js/verden.js`, `kort.js`, `kort-data.js`, `wwwroot/kort/`, `wwwroot/css/kort.css`; tegnes af `tools/kort`, se `tools/kort/README.md`)
 - `/health` sundhed inkl. database (Coolify healthcheck)
 - `/health/live` processen kører
-- `/api/v1/mig` hvem spiller (til spillene, CORS for `https://*.stjaerspillet.dk`)
+- `/api/v1/mig` hvem spiller (til spillene på samme domæne, ingen CORS)
 - `/api/v1/indhold` indholdslager for spillene (gem, hent, ret, slet; godkendelse)
 - `/sdk/stjaer.js` lille JavaScript-hjælper til spillene
 - `/min-side` den voksnes side: spillere, det de har lavet, sletning

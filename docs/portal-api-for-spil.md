@@ -3,7 +3,7 @@
 Denne fil beskriver præcist, hvad portalen `https://stjaerspillet.dk` tilbyder et spil i dag.
 Den er skrevet til en AI-agent, der bygger et spil. Alle spil ligger på portalens eget domæne under hver sin sti,
 fx Tog på `https://stjaerspillet.dk/spil/tog/`. Reglerne for det (relative stier, præfiks på `localStorage`,
-intet manifest, ingen service worker) står i `docs/spil-regler.md` i `stjaerspil/mini-games` og gælder alle spil.
+intet manifest, ingen service worker) står i `docs/game-rules.md` i `stjaerspil/games` og gælder alle spil.
 Alt herunder findes i koden (`src/Stjaerspil.Portal.Web/Api/GameApi.cs`, `ContentApi.cs`, `SavedStateApi.cs`, `ShowcaseApi.cs`,
 `wwwroot/sdk/stjaer.js`),
 medmindre det står under "Findes IKKE endnu".
@@ -494,7 +494,7 @@ try {
   `default-src 'self'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data:`.
 - Der er ingen isolation mellem spil på samme domæne: de deler `localStorage` og kan kalde API'et som spilleren.
   Derfor ligger der kun vores egne spil på domænet, og alt i browserens lager skal have spillets præfiks
-  (`stjaer:<spil>:...`, se `docs/spil-regler.md` i mini-games).
+  (`stjaer:<spil>:...`, se `docs/game-rules.md` i `stjaerspil/games`).
 - Login-cookien sendes også til spillets egen server (samme domæne). Spillets server må ikke logge cookies eller request-headers.
 - Lokal udvikling: uden portalen findes `/sdk/stjaer.js` ikke, og `window.Stjaer` mangler. Byg spillet, så det virker
   uden (ingen spiller, intet gemt indhold), eller kør portalen lokalt og servér spillet under `/spil/<navn>/` på samme vært.
@@ -525,7 +525,7 @@ så den kan skiftes til et portal-endpoint, når det kommer.
 
 ## Tjekliste for et nyt spil
 
-1. Spillet ligger på `https://stjaerspillet.dk/spil/<navn>/`, indlæser `/sdk/stjaer.js` og følger `docs/spil-regler.md` i mini-games.
+1. Spillet ligger på `https://stjaerspillet.dk/spil/<navn>/`, indlæser `/sdk/stjaer.js` og følger `docs/game-rules.md` i `stjaerspil/games`.
 2. Kald `Stjaer.mig()` ved start, og tål at den fejler eller giver `player: null`.
 3. Spillet kan spilles uden login. Login kræves kun for at gemme i portalen (baner, gemt tilstand, vindue, hilsner).
 4. Giv `data` et `version`-felt, så formatet kan ændres senere. Hold `data` under 1 MB og billedet under 200 KB.
