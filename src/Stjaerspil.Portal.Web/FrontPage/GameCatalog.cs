@@ -230,6 +230,12 @@ public static class GameCatalog
             new("rock-klaver.mp3", "Rock: klaver", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
             new("rock-sax.mp3", "Rock: saxofon", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
         ],
+        ["grandprix"] =
+        [
+            new("surf.mp3", "Løbet (surfrock med guitar)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("ska.mp3", "Løbet (ska med orgel og blæsere)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("chiptune.mp3", "Løbet (chiptune med trommer)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+        ],
         ["tog"] =
         [
             new("boernemarch.mp3", "Children's March Theme", "cleytonkauffman", "CC0", "https://opengameart.org/content/childrens-march-theme"),

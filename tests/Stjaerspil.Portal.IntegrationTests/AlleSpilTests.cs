@@ -148,6 +148,7 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
         Assert.Contains("Inspireret af <strong>Mario Kart fra Nintendo og Micro Machines fra Codemasters</strong>", html);
         Assert.Contains("<table>", html);
         Assert.Contains("href=\"/spil/grand-prix/\"", html);
+        Assert.Contains("<audio controls preload=\"none\" src=\"/musik/grandprix/surf.mp3\"", html);
     }
 
     [Theory]
