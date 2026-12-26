@@ -1,7 +1,7 @@
 /* Forsidens kort over Stjær på et canvas. Ingen afhængigheder, intet byggetrin.
    verden.js kender øen, egnene og stederne. kort-data.js og billedarkene i /kort/ er tegnet på forhånd af tools/kort/tegn.mjs.
    Her tegnes grunden (græs, veje, bane) som streger, tingene som billeder, og alt det, der bevæger sig.
-   Først ses hele øen. Et tryk zoomer ind på egnen; dér åbner et tryk på et sted spillet. */
+   Først ses hele øen. Et tryk zoomer ind på egnen; dér åbner et tryk på et sted spillet. To fingre kniber kortet større og mindre. */
 (() => {
 'use strict';
 const V = window.StjaerVerden, D = window.StjaerKortData, canvas = document.getElementById('kort');
@@ -63,10 +63,13 @@ function klem() {
   vb[0] = vb[2] >= bw ? bx + (bw - vb[2]) / 2 : Math.min(Math.max(vb[0], bx), bx + bw - vb[2]);
   vb[1] = vb[3] >= bh ? by + (bh - vb[3]) / 2 : Math.min(Math.max(vb[1], by), by + bh - vb[3]);
 }
-function vis(e, straks) {
+function saetEgn(e) {
   egnNu = e || null;
   document.documentElement.classList.toggle('kort-zoomet', !!egnNu);
   try { if (egnNu) sessionStorage.setItem('stjaer:kort-egn', egnNu.id); else sessionStorage.removeItem('stjaer:kort-egn'); } catch { /* uden lager */ }
+}
+function vis(e, straks) {
+  saetEgn(e);
   const til = maal(egnNu);
   if (straks || roligt) { flyvning = null; vb = til; klem(); } else flyvning = { fra: vb.slice(), til, t0: performance.now(), ms: 650 };
   skift();
@@ -498,15 +501,49 @@ function seSted(id) {
   vb[0] = o.x + b[3] / 2 - vb[2] / 2; vb[1] = o.y + b[4] / 2 - vb[3] / 2; klem(); skift();
 }
 let traek = null;
-canvas.addEventListener('pointerdown', e => { traek = { x: e.clientX, y: e.clientY, vx: vb[0], vy: vb[1], flyttet: false }; canvas.setPointerCapture(e.pointerId); });
+const fingre = new Map();   // de fingre, der er nede: id -> [x, y]
+const nytTraek = ([x, y], flyttet) => ({ x, y, vx: vb[0], vy: vb[1], flyttet });
+// midten mellem de to første fingre og afstanden mellem dem
+const knibNu = () => { const [a, b] = [...fingre.values()]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.max(30, Math.hypot(a[0] - b[0], a[1] - b[1]))]; };
+function nytKnib() {
+  const [x, y, d] = knibNu();
+  flyvning = null;
+  traek = { flyttet: true, knib: { d, b: vb[2], punkt: tilKort(x, y) } };
+}
+// stedet mellem fingrene bliver mellem fingrene, mens kortet bliver større og mindre
+function knib({ d, b, punkt }) {
+  const [x, y, nu] = knibNu(), r = canvas.getBoundingClientRect(), hele = maal(null)[2];
+  const taettest = Math.min(...V.EGNE.map(e => maal(e)[2])) / 1.6;
+  vb[2] = Math.min(hele, Math.max(taettest, b * d / nu)); vb[3] = vb[2] * r.height / r.width;
+  vb[0] = punkt[0] - (x - r.left) / r.width * vb[2]; vb[1] = punkt[1] - (y - r.top) / r.height * vb[3];
+  klem();
+  const e = vb[2] > hele * .85 ? null : egnVed(vb[0] + vb[2] / 2, vb[1] + vb[3] / 2) || egnNu || V.EGNE[0];
+  if (e !== egnNu) saetEgn(e);
+  skift();
+}
+canvas.addEventListener('pointerdown', e => {
+  if (e.isPrimary) fingre.clear();
+  fingre.set(e.pointerId, [e.clientX, e.clientY]);
+  canvas.setPointerCapture(e.pointerId);
+  if (fingre.size === 1) traek = nytTraek([e.clientX, e.clientY], false);
+  else if (fingre.size === 2) nytKnib();
+});
 canvas.addEventListener('pointermove', e => {
-  if (!traek) return;
+  if (!traek || !fingre.has(e.pointerId)) return;
+  fingre.set(e.pointerId, [e.clientX, e.clientY]);
+  if (traek.knib) { knib(traek.knib); return; }
   const dx = e.clientX - traek.x, dy = e.clientY - traek.y;
   if (!traek.flyttet && Math.hypot(dx, dy) < 10) return;
   traek.flyttet = true; flyvning = null;
   const s = vb[2] / canvas.clientWidth; vb[0] = traek.vx - dx * s; vb[1] = traek.vy - dy * s; klem(); skift();
 });
 const slip = e => {
+  if (!fingre.delete(e.pointerId)) return;
+  if (traek && traek.knib) {   // et knib er aldrig et tryk: resten af fingrene kniber eller trækker videre
+    if (fingre.size > 1) nytKnib(); else if (fingre.size) traek = nytTraek([...fingre.values()][0], true); else traek = null;
+    if (!egnNu) vis(null); else skift();
+    return;
+  }
   const d = traek; traek = null; skift();
   if (!d || d.flyttet || e.type === 'pointercancel') return;
   const [x, y] = tilKort(e.clientX, e.clientY);
@@ -546,6 +583,7 @@ passSkaerm();
 window.stjaerKort = {
   punkt(id) { const o = TING[id], b = D.billeder[o.b]; const [x, y] = tilSkaerm(o.x + b[3] / 2, o.y + b[4] * .6); return { x, y }; },
   egn: () => egnNu ? egnNu.id : null,
+  udsnit: () => vb.slice(),
   egnPunkt(id) { const e = V.EGNE.find(q => q.id === id); const [x, y] = tilSkaerm(...P(e.midt[0], e.midt[1])); return { x, y }; },
   vis: (id, straks = true) => vis(V.EGNE.find(e => e.id === id) || null, straks),
   vogne: () => VOGNE.map(o => `${Math.round(o.x)},${Math.round(o.y)}`).join('|'),

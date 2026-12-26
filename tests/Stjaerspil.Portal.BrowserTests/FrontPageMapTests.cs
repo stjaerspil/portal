@@ -126,6 +126,68 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
         Assert.Empty(errors);
     }
 
+    [Theory]
+    [MemberData(nameof(Devices))]
+    public async Task Two_fingers_pinch_the_map_and_never_open_a_game(string device)
+    {
+        var (context, page, errors) = await OpenAsync(device, reducedMotion: true);
+        await using var _ = context;
+        await KlarAsync(page);
+        var cdp = await context.NewCDPSessionAsync(page);
+        Task Fingre(string type, params (float X, float Y)[] f) => cdp.SendAsync("Input.dispatchTouchEvent", new Dictionary<string, object>
+        {
+            ["type"] = type,
+            ["touchPoints"] = f.Select((p, n) => new Dictionary<string, object> { ["x"] = p.X, ["y"] = p.Y, ["id"] = n }).ToArray(),
+        });
+        async Task KnibAsync(float x, float y, float fra, float til)
+        {
+            await Fingre("touchStart", (x - fra, y));
+            await Fingre("touchStart", (x - fra, y), (x + fra, y));
+            for (var n = 1; n <= 6; n++) { var d = fra + (til - fra) * n / 6; await Fingre("touchMove", (x - d, y), (x + d, y)); }
+        }
+        // Browseren sender fingrenes sidste bevægelse med næste billede, så vent på det.
+        Task<double[]> Udsnit() => page.EvaluateAsync<double[]>("() => new Promise(f => requestAnimationFrame(() => requestAnimationFrame(() => f(stjaerKort.udsnit()))))");
+        Task<string?> Egn() => page.EvaluateAsync<string?>("() => stjaerKort.egn()");
+
+        // Knib ud over Hallen: den bliver mellem fingrene, og kortet er zoomet ind på dens egn.
+        var hele = await Udsnit();
+        var (x, y) = await PunktAsync(page, "stjaerKort.punkt('hallen')");
+        await KnibAsync(x, y, 25, 100);
+        var inde = await Udsnit();
+        Assert.Equal(hele[2] / 4, inde[2], hele[2] * 0.02);
+        var (x2, y2) = await PunktAsync(page, "stjaerKort.punkt('hallen')");
+        Assert.True(Math.Abs(x2 - x) < 3 && Math.Abs(y2 - y) < 3, $"Hallen flyttede sig fra {x},{y} til {x2},{y2}");
+        Assert.Equal("by", await Egn());
+
+        // Slippes den ene finger, trækker den anden kortet videre uden et hop, og intet spil åbner.
+        await cdp.SendAsync("Input.dispatchTouchEvent", new Dictionary<string, object> { ["type"] = "touchEnd", ["touchPoints"] = new[] { new { x = x + 100, y, id = 1 } } });
+        Assert.Equal(inde, await Udsnit());
+        await Fingre("touchMove", (x - 70, y));
+        Assert.Equal(inde[2], (await Udsnit())[2]);
+        Assert.NotEqual(inde[0], (await Udsnit())[0]);
+        await Fingre("touchEnd");
+        await Assertions.Expect(page.Locator("html")).Not.ToHaveAttributeAsync("data-kort-boble", new System.Text.RegularExpressions.Regex(".+"));
+        await Assertions.Expect(page.GetByTestId("kort-ud")).ToBeVisibleAsync();
+
+        // Der er en grænse for, hvor tæt på man kan komme, og helt ud giver oversigten.
+        var midt = (X: page.ViewportSize!.Width / 2f, Y: page.ViewportSize.Height / 2f);
+        await KnibAsync(midt.X, midt.Y, 16, 180);
+        await Fingre("touchEnd");
+        var taettest = (await Udsnit())[2];
+        await KnibAsync(midt.X, midt.Y, 16, 180);
+        await Fingre("touchEnd");
+        Assert.Equal(taettest, (await Udsnit())[2], 0.01);
+        for (var n = 0; n < 2; n++) { await KnibAsync(midt.X, midt.Y, 180, 16); await Fingre("touchEnd"); }
+        Assert.Null(await Egn());
+        Assert.Equal(hele, await Udsnit());
+        await Assertions.Expect(page.GetByTestId("kort-ud")).ToBeHiddenAsync();
+
+        // Et almindeligt tryk virker bagefter.
+        await TapAsync(page, "hallen");
+        await page.WaitForURLAsync("**/privatliv");
+        Assert.Empty(errors);
+    }
+
     [Fact]
     public async Task Cars_and_tractors_drive_on_the_roads()
     {
