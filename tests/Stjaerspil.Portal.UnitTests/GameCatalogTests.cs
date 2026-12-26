@@ -94,7 +94,7 @@ public class GamePageTests
         var musik = Path.Combine(dir!.FullName, "src", "Stjaerspil.Portal.Web", "wwwroot", "musik");
         foreach (var (id, tracks) in GameCatalog.Music)
         {
-            Assert.Contains(GameCatalog.All, g => g.Id == id);
+            Assert.Contains(GameCatalog.All.Concat(GameCatalog.Upcoming), g => g.Id == id);
             foreach (var t in tracks) Assert.True(File.Exists(Path.Combine(musik, id, t.File)), $"Musikken mangler: {id}/{t.File}");
         }
     }
