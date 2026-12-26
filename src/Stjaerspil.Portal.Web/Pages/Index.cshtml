@@ -14,6 +14,13 @@
         <link rel="kort-ark" href="~/kort/ark-@(n)-mellem.webp" asp-append-version="true" data-kort-ark="mellem" data-n="@n" />
         <link rel="kort-ark" href="~/kort/ark-@(n)-stor.webp" asp-append-version="true" data-kort-ark="stor" data-n="@n" />
     }
+    @* Ikonerne for de spil, der er på kortet. Kun adresserne: ikoner.js henter den størrelse, der skal bruges. *@
+    @foreach (var game in Model.Games)
+    {
+        <link rel="kort-ikon" href="~/kort/ikon-@(game.Place)-lille.webp" asp-append-version="true" data-kort-ikon="ikon-@(game.Place)-lille" />
+        <link rel="kort-ikon" href="~/kort/ikon-@(game.Place)-mellem.webp" asp-append-version="true" data-kort-ikon="ikon-@(game.Place)-mellem" />
+        <link rel="kort-ikon" href="~/kort/ikon-@(game.Place)-stor.webp" asp-append-version="true" data-kort-ikon="ikon-@(game.Place)-stor" />
+    }
 }
 <h1 class="kort-titel"><svg viewBox="0 0 700 200" aria-hidden="true" focusable="false"><defs><path id="titel-bue" d="M30,185 Q350,10 670,185" /></defs><text><textPath href="#titel-bue" startOffset="50%">Stjær Spillet</textPath></text></svg>Stjær Spillet</h1>
 
@@ -42,6 +49,7 @@
 @section Scripts {
     <script src="~/js/verden.js" asp-append-version="true" defer></script>
     <script src="~/js/kort-data.js" asp-append-version="true" defer></script>
+    <script src="~/js/ikoner.js" asp-append-version="true" defer></script>
     <script src="~/js/kort.js" asp-append-version="true" defer></script>
     <script src="~/js/lyd.js" asp-append-version="true" defer></script>
 }

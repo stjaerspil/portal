@@ -47,6 +47,10 @@ public class FrontPageTests(PortalFactory factory) : IClassFixture<PortalFactory
             Assert.Equal("image/webp", sheet.Content.Headers.ContentType?.MediaType);
         }
         Assert.Contains("StjaerKortData", data);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/js/ikoner.js", Ct)).StatusCode);
+        // Et spils ikon, og den låste udgave, som iPad-appen bruger.
+        foreach (var file in new[] { "ikon-hallen-mellem", "laast-hallen-mellem", "baever-mellem" })
+            Assert.Equal("image/webp", (await client.GetAsync($"/kort/{file}.webp", Ct)).Content.Headers.ContentType?.MediaType);
     }
 
     [Fact]

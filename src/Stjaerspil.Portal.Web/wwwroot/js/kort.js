@@ -1,7 +1,8 @@
 /* Forsidens kort over Stjær på et canvas. Ingen afhængigheder, intet byggetrin.
    verden.js kender øen, egnene og stederne. kort-data.js og billedarkene i /kort/ er tegnet på forhånd af tools/kort/tegn.mjs.
    Her tegnes grunden (græs, veje, bane) som streger, tingene som billeder, og alt det, der bevæger sig.
-   Først ses hele øen. Et tryk zoomer ind på egnen; dér åbner et tryk på et sted spillet. To fingre kniber kortet større og mindre. */
+   Spillene står som store ikoner oven på kortet (ikoner.js).
+   Først ses hele øen. Et tryk zoomer ind på egnen; dér åbner et tryk på et ikon spillet. To fingre kniber kortet større og mindre. */
 (() => {
 'use strict';
 const V = window.StjaerVerden, D = window.StjaerKortData, canvas = document.getElementById('kort');
@@ -11,9 +12,10 @@ let ctx = skaerm;   // det, der tegnes på lige nu: skærmen eller lageret
 const { P, T } = V;
 document.documentElement.classList.add('har-kort');
 
-/* Spillene kommer fra konfigurationen (FrontPage:Games) som links i #spil: sted -> navn og adresse */
+/* Spillene kommer fra konfigurationen (FrontPage:Games) som links i #spil: sted -> navn og adresse.
+   Med data-laast står spillet bag et hegn og kan ikke åbnes. Det bruger iPad-appen til spil, den ikke har endnu. */
 const SPIL = {};
-document.querySelectorAll('#spil a[data-sted]').forEach(a => { SPIL[a.dataset.sted] = { navn: a.textContent.trim(), url: a.href }; });
+document.querySelectorAll('#spil a[data-sted]').forEach(a => { SPIL[a.dataset.sted] = { navn: a.textContent.trim(), url: a.href, laast: a.dataset.laast !== undefined }; });
 const STED = {};
 V.STEDER.forEach(s => { STED[s.id] = s; });
 const roligt = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -23,6 +25,8 @@ const NIVEAUER = [['lille', .5], ['mellem', 1], ['stor', 2]];
 const ark = NIVEAUER.map(() => ({ billeder: [], klar: false, bedt: false }));
 // Siden nævner arkenes adresser (med fingeraftryk, så de kan gemmes for altid), og de små ark hentes allerede, mens siden læses.
 const ARK_URL = {};
+const IKON_URL = {};
+document.querySelectorAll('link[data-kort-ikon]').forEach(l => { IKON_URL[l.dataset.kortIkon] = l.href; });
 document.querySelectorAll('link[data-kort-ark]').forEach(l => { (ARK_URL[l.dataset.kortArk] = ARK_URL[l.dataset.kortArk] || [])[+l.dataset.n] = l.href; });
 function hent(n) {
   const a = ark[n];
@@ -49,6 +53,9 @@ function niveau(px) {
   return -1;
 }
 
+const ikoner = window.StjaerIkoner({ data: D.ikoner, version: D.v, adresser: IKON_URL, roligt, skift: () => skift(),
+  aabne: Object.keys(SPIL).filter(id => !SPIL[id].laast), laaste: Object.keys(SPIL).filter(id => SPIL[id].laast) });
+
 /* ---------- Udsnit: vb = [x, y, bredde, højde] i kortets enheder ---------- */
 const HELE = [-1610, -860, 3050, 2170];
 let vb = HELE.slice(), egnNu = null, flyvning = null, bredde = 1, hoejde = 1, dpr = 1, k = 1;
@@ -68,9 +75,17 @@ function saetEgn(e) {
   document.documentElement.classList.toggle('kort-zoomet', !!egnNu);
   try { if (egnNu) sessionStorage.setItem('stjaer:kort-egn', egnNu.id); else sessionStorage.removeItem('stjaer:kort-egn'); } catch { /* uden lager */ }
 }
-function vis(e, straks) {
+// flyt udsnittet lige nok til, at hele ikonet kan ses
+function medIkon(u, id) {
+  const [x, y, w, h] = ikoner.kasse(id), luft = 30;
+  u[0] = w + 2 * luft > u[2] ? x + w / 2 - u[2] / 2 : Math.max(Math.min(u[0], x - luft), x + w + luft - u[2]);
+  u[1] = Math.max(Math.min(u[1], y - luft), y + h + luft - u[3]);
+  return u;
+}
+function vis(e, straks, id) {
   saetEgn(e);
   const til = maal(egnNu);
+  if (id && egnNu) medIkon(til, id);
   if (straks || roligt) { flyvning = null; vb = til; klem(); } else flyvning = { fra: vb.slice(), til, t0: performance.now(), ms: 650 };
   skift();
 }
@@ -366,14 +381,10 @@ function himmel(t) {
   langs(FLY_STI, 'fly', t / 95 + .2, t);
 }
 
-/* ---------- Mærker over steder med spil, og boblen ved tryk ---------- */
+/* ---------- Boblen ved tryk på et sted uden spil ---------- */
 const bobler = [];
 function maerker(t) {
-  const s = Math.max(1, (egnNu ? 15 : 7) / (20 * k / dpr));    // mindst 30 punkter på skærmen inde på en egn; små på oversigten, hvor et tryk zoomer ind
-  for (const id in SPIL) {
-    const o = D.steder[id]; if (!o) continue;
-    figur('spil', o.top[0], o.top[1] + 30 + (roligt ? 0 : -5 + 5 * Math.cos(t / 1.1 * 2 * Math.PI)) * s, t, s);
-  }
+  const s = Math.max(1, (egnNu ? 15 : 7) / (20 * k / dpr));
   for (let n = bobler.length - 1; n >= 0; n--) {
     const b = bobler[n], f = (t - b.t0) / 1.3;
     if (f >= 1) { bobler.splice(n, 1); continue; }
@@ -394,7 +405,7 @@ function skift() { if (!venter) { venter = true; requestAnimationFrame(tegn); } 
 let maalt = 0, tungt = 0, halv = false, springOver = false;
 function tegn(nu) {
   venter = false;
-  if (halv && !flyvning && !(traek && traek.flyttet) && (springOver = !springOver)) { skift(); return; }
+  if (halv && !flyvning && !fingre.size && !(traek && traek.flyttet) && (springOver = !springOver)) { skift(); return; }
   if (!halv && maalt < 60 && document.documentElement.dataset.kort === 'klar') {
     const t0 = performance.now();
     setTimeout(() => { maalt++; tungt += performance.now() - t0; if (maalt === 60 && tungt / 60 > 9) halv = true; }, 0);
@@ -433,9 +444,11 @@ function tegn(nu) {
     ting[4].forEach(o => en(o, t));
     maerker(t);
     himmel(t);
+    // spillene ligger øverst, så hverken huse, biler eller skyer dækker dem
+    ikoner.tegn(ctx, vb, k, dpr, performance.now(), stille && !fingre.size);
+    if (egnNu) for (const id in SPIL) if (!SPIL[id].laast && ikoner.har(id)) { const [x, y] = ikoner.midte(id); figur('spil', x + 88, y + 62, t, 24 / 25 * Math.max(1, 15 / (20 * k / dpr))); }
     if (fokus && D.steder[fokus]) {
-      const o = TING[fokus], b = D.billeder[o.b];
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 4 / k * dpr; ctx.setLineDash([8, 6]); ctx.strokeRect(o.x, o.y, b[3], b[4]); ctx.setLineDash([]);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 4 / k * dpr; ctx.setLineDash([8, 6]); ctx.strokeRect(...stedKasse(fokus)); ctx.setLineDash([]);
     }
     if (document.documentElement.dataset.kort !== 'klar') {
       document.documentElement.dataset.kort = 'klar';
@@ -443,7 +456,7 @@ function tegn(nu) {
       (window.requestIdleCallback || (f => setTimeout(f, 600)))(() => { if (!grovKlar) tegnGrov(); });
     }
   }
-  if (!roligt || flyvning || bobler.length || Object.keys(hop).some(id => tid - hop[id] < .75)) skift();
+  if (!roligt || flyvning || bobler.length || ikoner.levende() || Object.keys(hop).some(id => tid - hop[id] < .75)) skift();
   if (roligt && (bobler.length || flyvning)) tid += 1 / 60;
 }
 
@@ -467,7 +480,12 @@ function farvet(o, x, y) {
   proeveCtx.drawImage(ark[n].billeder[side], (ax + x - o.x) * px - 1.5, (ay + y - o.y) * px - 1.5, 3, 3, 0, 0, 1, 1);
   return proeveCtx.getImageData(0, 0, 1, 1).data[3] > 20;
 }
+const ikonVed = (x, y) => ikoner.ramt(x, y, k / dpr);
+// et sted fylder sit ikon, eller sit hus, når der ikke er noget spil
+const stedKasse = id => { if (ikoner.har(id)) return ikoner.kasse(id); const o = TING[id], b = D.billeder[o.b]; return [o.x, o.y, b[3], b[4]]; };
 function stedVed(x, y) {
+  const ikon = ikonVed(x, y);
+  if (ikon) return ikon;
   const [i, j] = V.tilIso(x, y), steder = D.ting.filter(o => o.id);
   for (let n = steder.length - 1; n >= 0; n--) {
     const o = steder[n], b = D.billeder[o.b];
@@ -485,22 +503,29 @@ function stedVed(x, y) {
   return flade ? flade.id : null;
 }
 function tryk(id) {
-  const s = STED[id], o = D.steder[id];
-  hop[id] = tid;
-  bobler.push({ x: o.top[0], y: o.top[1], t0: tid, farve: s.farve, ikon: s.ikon });
+  const s = STED[id], o = D.steder[id], spil = SPIL[id];
   document.documentElement.dataset.kortBoble = id;
   setTimeout(() => { if (document.documentElement.dataset.kortBoble === id) delete document.documentElement.dataset.kortBoble; }, 1400);
+  if (ikoner.har(id)) {
+    if (!ikoner.sted(id).ned) ikoner.ned(id);   // tastatur, eller et tryk på huset bag ikonet
+    const vent = ikoner.slip(id);
+    if (spil.laast) ikoner.vink(id); else setTimeout(() => location.assign(spil.url), vent);
+    return;
+  }
+  hop[id] = tid;
+  bobler.push({ x: o.top[0], y: o.top[1], t0: tid, farve: s.farve, ikon: s.ikon });
   skift();
-  const spil = SPIL[id];
-  if (spil) setTimeout(() => location.assign(spil.url), 450);
+  if (spil && !spil.laast) setTimeout(() => location.assign(spil.url), 450);
 }
 // zoom ind på stedets egn, og flyt udsnittet, så stedet er midt på skærmen (tastatur, skærmlæser og tests)
 function seSted(id) {
-  const s = STED[id], o = TING[id], b = D.billeder[o.b];
-  vis(V.EGNE.find(q => q.id === V.egn(...s.iso)) || egnVed(...P(...s.iso)) || V.EGNE[0], true);
-  vb[0] = o.x + b[3] / 2 - vb[2] / 2; vb[1] = o.y + b[4] / 2 - vb[3] / 2; klem(); skift();
+  const [x, y, w, h] = stedKasse(id);
+  vis(egnFor(id), true);
+  vb[0] = x + w / 2 - vb[2] / 2; vb[1] = y + h / 2 - vb[3] / 2; klem(); skift();
 }
-let traek = null;
+const egnFor = id => { const iso = ikoner.har(id) ? V.tilIso(ikoner.sted(id).x, ikoner.sted(id).y) : STED[id].iso; return V.EGNE.find(q => q.id === V.egn(...iso)) || V.EGNE[0]; };
+let traek = null, nedPaa = null;   // nedPaa: det ikon, fingeren holder nede
+const slipIkon = () => { if (nedPaa) ikoner.slip(nedPaa); nedPaa = null; };
 const fingre = new Map();   // de fingre, der er nede: id -> [x, y]
 const nytTraek = ([x, y], flyttet) => ({ x, y, vx: vb[0], vy: vb[1], flyttet });
 // midten mellem de to første fingre og afstanden mellem dem
@@ -508,6 +533,7 @@ const knibNu = () => { const [a, b] = [...fingre.values()]; return [(a[0] + b[0]
 function nytKnib() {
   const [x, y, d] = knibNu();
   flyvning = null;
+  slipIkon();
   traek = { flyttet: true, knib: { d, b: vb[2], punkt: tilKort(x, y) } };
 }
 // stedet mellem fingrene bliver mellem fingrene, mens kortet bliver større og mindre
@@ -525,7 +551,12 @@ canvas.addEventListener('pointerdown', e => {
   if (e.isPrimary) fingre.clear();
   fingre.set(e.pointerId, [e.clientX, e.clientY]);
   canvas.setPointerCapture(e.pointerId);
-  if (fingre.size === 1) traek = nytTraek([e.clientX, e.clientY], false);
+  if (fingre.size === 1) {
+    traek = nytTraek([e.clientX, e.clientY], false);
+    slipIkon();
+    nedPaa = ikonVed(...tilKort(e.clientX, e.clientY));
+    if (nedPaa) ikoner.ned(nedPaa);
+  }
   else if (fingre.size === 2) nytKnib();
 });
 canvas.addEventListener('pointermove', e => {
@@ -534,7 +565,7 @@ canvas.addEventListener('pointermove', e => {
   if (traek.knib) { knib(traek.knib); return; }
   const dx = e.clientX - traek.x, dy = e.clientY - traek.y;
   if (!traek.flyttet && Math.hypot(dx, dy) < 10) return;
-  traek.flyttet = true; flyvning = null;
+  traek.flyttet = true; flyvning = null; slipIkon();
   const s = vb[2] / canvas.clientWidth; vb[0] = traek.vx - dx * s; vb[1] = traek.vy - dy * s; klem(); skift();
 });
 const slip = e => {
@@ -544,11 +575,11 @@ const slip = e => {
     if (!egnNu) vis(null); else skift();
     return;
   }
-  const d = traek; traek = null; skift();
+  const d = traek, ikon = nedPaa; traek = null; slipIkon(); skift();
   if (!d || d.flyttet || e.type === 'pointercancel') return;
   const [x, y] = tilKort(e.clientX, e.clientY);
-  if (!egnNu) { const eg = egnVed(x, y); if (eg) vis(eg); return; }
-  const id = stedVed(x, y);
+  if (!egnNu) { const eg = ikon ? egnFor(ikon) : egnVed(x, y); if (eg) vis(eg, false, ikon); return; }
+  const id = ikon || stedVed(x, y);
   if (id) { tryk(id); return; }
   const eg = egnVed(x, y);
   if (eg && eg !== egnNu) vis(eg);
@@ -561,9 +592,9 @@ if (ud) ud.addEventListener('click', () => vis(null));
 const liste = document.getElementById('kort-steder');
 if (liste) {
   V.STEDER.forEach(s => {
-    const spil = SPIL[s.id], el = document.createElement(spil ? 'a' : 'button');
-    if (spil) el.href = spil.url; else el.type = 'button';
-    el.dataset.id = s.id; el.textContent = spil ? spil.navn : s.navn;
+    const spil = SPIL[s.id], el = document.createElement(spil && !spil.laast ? 'a' : 'button');
+    if (spil && !spil.laast) el.href = spil.url; else el.type = 'button';
+    el.dataset.id = s.id; el.textContent = spil ? spil.navn + (spil.laast ? ' (ikke åbent endnu)' : '') : s.navn;
     el.addEventListener('focus', () => { fokus = s.id; seSted(s.id); });
     el.addEventListener('blur', () => { fokus = null; skift(); });
     el.addEventListener('click', e => { e.preventDefault(); tryk(s.id); });
@@ -581,7 +612,8 @@ passSkaerm();
 
 // til tests og fejlsøgning: hvor et sted er på skærmen, hvilken egn der ses, og hvor vognene er
 window.stjaerKort = {
-  punkt(id) { const o = TING[id], b = D.billeder[o.b]; const [x, y] = tilSkaerm(o.x + b[3] / 2, o.y + b[4] * .6); return { x, y }; },
+  punkt(id) { const [x, y] = ikoner.har(id) ? ikoner.midte(id) : (([a, b, w, h]) => [a + w / 2, b + h * .6])(stedKasse(id)), [sx, sy] = tilSkaerm(x, y); return { x: sx, y: sy }; },
+  ikoner: () => ikoner.status(),
   egn: () => egnNu ? egnNu.id : null,
   udsnit: () => vb.slice(),
   egnPunkt(id) { const e = V.EGNE.find(q => q.id === id); const [x, y] = tilSkaerm(...P(e.midt[0], e.midt[1])); return { x, y }; },

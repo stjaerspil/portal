@@ -30,7 +30,7 @@ const egn = (i, j) => {
 };
 // midt og radius (i fliser) for det udsnit, kortet zoomer ind på
 const EGNE = [
-  { id: 'by',      navn: 'Byen',      midt: [5, 3.5],    r: 17 },
+  { id: 'by',      navn: 'Byen',      midt: [5.5, 6],    r: 17 },
   { id: 'bjerg',   navn: 'Bjergene',  midt: [-10.5, -8.5], r: 14 },
   { id: 'tivoli',  navn: 'Tivoli',    midt: [17.5, -9],  r: 13.5 },
   { id: 'havn',    navn: 'Havnen',    midt: [22, 20],    r: 14 },
@@ -55,24 +55,24 @@ const lag = (i, j) => j >= BANEN.j0 + .2 ? 4 : j >= 12.2 ? 3 : j < VEJ_NORD_SYD.
 /* ---------- Stederne: én linje pr. sted. iso = [øst, syd]. felt = ekstra trykflade [i0, j0, i1, j1]. ---------- */
 const STEDER = [
   // byen (de rigtige steder)
-  { id: 'skolen',        navn: 'Skolen',          slags: 'school',     iso: [1.3, -1.7],   farve: '#c8553d', ikon: 'star' },
-  { id: 'boernehaven',   navn: 'Børnehaven',      slags: 'kinder',     iso: [.8, 1.4],     farve: '#d08a3c', ikon: 'heart' },
-  { id: 'hallen',        navn: 'Hallen',          slags: 'hall',       iso: [.4, 4.2],     farve: '#3d7fd9', ikon: 'ball' },
-  { id: 'tavernaen',     navn: 'Tavernaen',       slags: 'taverna',    iso: [-3.6, 6.6],   farve: '#a9785a', ikon: 'heart' },
+  { id: 'skolen',        navn: 'Skolen',          slags: 'school',     iso: [-0.2, -5.9],   farve: '#c8553d', ikon: 'star' },
+  { id: 'boernehaven',   navn: 'Børnehaven',      slags: 'kinder',     iso: [-1.4, 1.3],     farve: '#d08a3c', ikon: 'heart' },
+  { id: 'hallen',        navn: 'Hallen',          slags: 'hall',       iso: [6.9, 1.3],     farve: '#3d7fd9', ikon: 'ball' },
+  { id: 'tavernaen',     navn: 'Tavernaen',       slags: 'taverna',    iso: [-2.1, 9.5],   farve: '#a9785a', ikon: 'heart' },
   { id: 'soeen',         navn: 'Søen',            slags: 'lake',       iso: [5.6, 9.8],    farve: '#2f9fd0', ikon: 'star' },
   { id: 'kirken',        navn: 'Kirken',          slags: 'church',     iso: [11.4, 9.7],   farve: '#d8473b', ikon: 'heart' },
-  { id: 'brugsen',       navn: 'Brugsen',         slags: 'brugs',      iso: [15.2, 8.9],   farve: '#d8232a', ikon: 'car' },
-  { id: 'bakkegaarden',  navn: 'Bakkegården',     slags: 'farm',       iso: [10.6, 13.4],  farve: '#b5563c', ikon: 'star' },
-  { id: 'legepladsen',   navn: 'Legepladsen',     slags: 'play',       iso: [2.4, 9.7],    farve: '#3da9fc', ikon: 'ball' },
-  { id: 'gamleskole',    navn: 'Den gamle skole', slags: 'oldschool',  iso: [15.3, 13.3],  farve: '#b5452f', ikon: 'star' },
-  { id: 'bondegaarden',  navn: 'Bondegården',     slags: 'nygaard',    iso: [6.8, 5.6],    farve: '#e0a526', ikon: 'star' },
-  { id: 'spejderhytten', navn: 'Spejderhytten',   slags: 'scout',      iso: [-7.4, 6.6],   farve: '#6f8f6a', ikon: 'heart' },
-  { id: 'baalhytten',    navn: 'Bålhytten',       slags: 'firehut',    iso: [4.8, -3.6],   farve: '#e8742a', ikon: 'ball' },
+  { id: 'brugsen',       navn: 'Brugsen',         slags: 'brugs',      iso: [16.8, 4.9],   farve: '#d8232a', ikon: 'car' },
+  { id: 'bakkegaarden',  navn: 'Bakkegården',     slags: 'farm',       iso: [12.7, 16.9],  farve: '#b5563c', ikon: 'star' },
+  { id: 'legepladsen',   navn: 'Legepladsen',     slags: 'play',       iso: [17.4, 27.0],    farve: '#3da9fc', ikon: 'ball' },
+  { id: 'gamleskole',    navn: 'Den gamle skole', slags: 'oldschool',  iso: [24.5, 9.3],  farve: '#b5452f', ikon: 'star' },
+  { id: 'bondegaarden',  navn: 'Bondegården',     slags: 'nygaard',    iso: [-15.6, 4.4],    farve: '#e0a526', ikon: 'star' },
+  { id: 'spejderhytten', navn: 'Spejderhytten',   slags: 'scout',      iso: [-7.6, 9],   farve: '#6f8f6a', ikon: 'heart' },
+  { id: 'baalhytten',    navn: 'Bålhytten',       slags: 'firehut',    iso: [6.4, -6.5],   farve: '#e8742a', ikon: 'ball' },
   { id: 'engsoeen',      navn: 'Regnvandssøen',   slags: 'meadowlake', iso: [12, -9.6],    farve: '#2f9fd0', ikon: 'star' },
   { id: 'brandstationen', navn: 'Brandstationen', slags: 'fire',       iso: [13.4, -5.8],  farve: '#e63b2e', ikon: 'car' },
   // bjergene
   { id: 'borgen',        navn: 'Borgen',          slags: 'borg',       iso: [-13.2, -5.4],  farve: '#7d6bd6', ikon: 'tower' },
-  { id: 'ridderlejren',  navn: 'Ridderlejren',    slags: 'lejr',       iso: [-12.4, .1],    farve: '#7d6bd6', ikon: 'tower' },
+  { id: 'ridderlejren',  navn: 'Ridderlejren',    slags: 'lejr',       iso: [-11.6, 1.2],    farve: '#7d6bd6', ikon: 'tower' },
   { id: 'minen',         navn: 'Minen',           slags: 'mine',       iso: [-20, -9.5],  farve: '#8a5a3c', ikon: 'hakke' },
   { id: 'hullet',        navn: 'Hullet',          slags: 'hole',       iso: [-5.5, -15],   farve: '#2b2d33', ikon: 'star' },
   { id: 'vulkanen',      navn: 'Vulkanen',        slags: 'vulkan',     iso: [-1.5, -19.5], farve: '#e8742a', ikon: 'star' },
@@ -96,7 +96,7 @@ const STEDER = [
   { id: 'stranden',      navn: 'Stranden',        slags: 'strand',     iso: [14.5, 25.6],  farve: '#ffb703', ikon: 'ball' },
   { id: 'oeen',          navn: 'Øen',             slags: 'oe',         iso: [20, 32.4],    farve: '#4caf50', ikon: 'heart' },
   { id: 'skibet',        navn: 'Sørøverskibet',   slags: 'skib',       iso: [8.5, 33.5],   farve: '#3a3f55', ikon: 'anker' },
-  { id: 'pizzeriaet',    navn: 'Pizzeriaet',      slags: 'pizza',      iso: [20.6, 14.6],  farve: '#e63b2e', ikon: 'heart' },
+  { id: 'pizzeriaet',    navn: 'Pizzeriaet',      slags: 'pizza',      iso: [22.3, 15.5],  farve: '#e63b2e', ikon: 'heart' },
   { id: 'badeland',      navn: 'Badeland',        slags: 'bad',        iso: [24.2, 14.2],  farve: '#3da9fc', ikon: 'ball' },
   { id: 'flyvepladsen',  navn: 'Flyvepladsen',    slags: 'fly',        iso: [22.6, 8.6],   farve: '#9aa3b5', ikon: 'star', felt: [22.6, 6.9, 29.6, 9.6] },
 ];
