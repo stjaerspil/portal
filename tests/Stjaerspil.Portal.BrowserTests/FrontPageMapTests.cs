@@ -111,7 +111,7 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
         await TapAsync(page, "kirken");
         await Assertions.Expect(html).ToHaveAttributeAsync("data-kort-boble", "kirken");
         Assert.EndsWith("/", page.Url);
-        // Bondegården ved Stjærvej kan også rammes (den står tæt på Kirken og Hallen), og det kan de nye steder.
+        // Det kan de andre steder også, både i og uden for byen.
         foreach (var sted in new[] { "bondegaarden", "racerbanen", "minen", "fyrtaarnet", "fabrikken", "haven", "skibet" })
         {
             await TapAsync(page, sted);
@@ -185,6 +185,31 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
         // Et almindeligt tryk virker bagefter.
         await TapAsync(page, "hallen");
         await page.WaitForURLAsync("**/privatliv");
+        Assert.Empty(errors);
+    }
+
+    /// <summary>Ikonet svarer, mens fingeren er nede. Trækkes kortet, åbner intet, og ikonet fjedrer tilbage.</summary>
+    [Fact]
+    public async Task Game_icon_answers_while_the_finger_is_down_and_a_drag_opens_nothing()
+    {
+        var (context, page, errors) = await OpenAsync("iPad (gen 7) landscape", reducedMotion: false);
+        await using var _ = context;
+        await KlarAsync(page);
+        await page.EvaluateAsync("() => stjaerKort.seSted('hallen')");
+        var (x, y) = await PunktAsync(page, "stjaerKort.punkt('hallen')");
+        const string nede = "() => stjaerKort.ikoner().some(i => i.id === 'hallen' && i.ned)";
+
+        await page.Mouse.MoveAsync(x, y);
+        await page.Mouse.DownAsync();
+        Assert.True(await page.EvaluateAsync<bool>(nede));
+        await page.Mouse.MoveAsync(x + 60, y);
+        await page.WaitForFunctionAsync("() => !stjaerKort.ikoner().some(i => i.ned)");
+        await page.Mouse.UpAsync();
+        await Assertions.Expect(page.Locator("html")).Not.ToHaveAttributeAsync("data-kort-boble", new System.Text.RegularExpressions.Regex(".+"));
+        Assert.EndsWith("/", page.Url);
+
+        // Af sig selv viser ikonet efter lidt tid, hvad spillet går ud på.
+        await page.WaitForFunctionAsync("() => stjaerKort.ikoner().some(i => i.id === 'hallen' && i.gor)");
         Assert.Empty(errors);
     }
 
