@@ -3,7 +3,7 @@ using Microsoft.Playwright;
 
 namespace Stjaerspil.Portal.BrowserTests;
 
-/// <summary>Portalen med ét spil på kortet (i Hallen), som peger på en lokal side.</summary>
+/// <summary>Portalen med to spil på kortet (i Hallen og Remisen), som peger på en lokal side.</summary>
 public sealed class MapFixture : BrowserFixture
 {
     protected override void ConfigurePortal(IWebHostBuilder builder)
@@ -11,6 +11,10 @@ public sealed class MapFixture : BrowserFixture
         builder.UseSetting("FrontPage:Games:0:Place", "hallen");
         builder.UseSetting("FrontPage:Games:0:Name", "Testspil");
         builder.UseSetting("FrontPage:Games:0:Url", "/privatliv");
+        // Herfra kan kortet trækkes så langt, at ikonet er helt ude af skærmen
+        builder.UseSetting("FrontPage:Games:1:Place", "remisen");
+        builder.UseSetting("FrontPage:Games:1:Name", "Togspil");
+        builder.UseSetting("FrontPage:Games:1:Url", "/privatliv");
     }
 }
 
@@ -210,6 +214,43 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
 
         // Af sig selv viser ikonet efter lidt tid, hvad spillet går ud på.
         await page.WaitForFunctionAsync("() => stjaerKort.ikoner().some(i => i.id === 'hallen' && i.gor)");
+        Assert.Empty(errors);
+    }
+
+    /// <summary>Trækkes et trykket ikon helt ud af skærmen, er det ikke nede længere, og med mindre bevægelse tegnes kortet ikke igen og igen.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Pressed_icon_dragged_off_the_screen_is_released(bool reducedMotion)
+    {
+        var (context, page, errors) = await OpenAsync("iPad (gen 7) landscape", reducedMotion);
+        await using var _ = context;
+        await KlarAsync(page);
+        await page.EvaluateAsync("() => stjaerKort.seSted('remisen')");
+        await page.WaitForFunctionAsync("() => !stjaerKort.flyver()");
+        var (x, y) = await PunktAsync(page, "stjaerKort.punkt('remisen')");
+
+        // Ét langt ryk, så ikonet er væk, før det når at fjedre tilbage
+        await page.Mouse.MoveAsync(x, y);
+        await page.Mouse.DownAsync();
+        await page.Mouse.MoveAsync(x + 1500, y + 1500);
+        await page.Mouse.UpAsync();
+        var (x2, y2) = await PunktAsync(page, "stjaerKort.punkt('remisen')");
+        Assert.True(x2 > page.ViewportSize!.Width + 200 || y2 > page.ViewportSize.Height + 300, $"Remisen er stadig på skærmen ({x2}, {y2})");
+
+        await page.WaitForFunctionAsync("() => !stjaerKort.ikoner().some(i => i.ned)", null, new() { Timeout = 5000 });
+        if (reducedMotion)
+            Assert.True(await page.EvaluateAsync<bool>("""
+                () => new Promise(svar => {
+                  const bed = window.requestAnimationFrame, frist = performance.now() + 5000;
+                  let sidst = performance.now();
+                  window.requestAnimationFrame = f => { sidst = performance.now(); return bed(f); };
+                  const se = setInterval(() => {
+                    const nu = performance.now();
+                    if (nu - sidst > 500 || nu > frist) { clearInterval(se); window.requestAnimationFrame = bed; svar(nu - sidst > 500); }
+                  }, 50);
+                })
+                """), "Kortet tegnes stadig");
         Assert.Empty(errors);
     }
 
