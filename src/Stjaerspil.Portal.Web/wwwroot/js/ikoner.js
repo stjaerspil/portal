@@ -121,9 +121,10 @@ window.StjaerIkoner = ({ data, version, adresser, aabne, laaste, roligt, skift }
     levende = false;
     if (iRo && !alle.some(o => o.ned)) kald(vb, nu); else naeste = nu + PAUSE;
     for (const o of alle) {
-      const s = stoerrelse(o, k / dpr);
+      // også uden for skærmen, ellers bliver et ikon, der trækkes væk, ved med at være nede
+      const p = nede(o, nu), s = stoerrelse(o, k / dpr);
       if (o.x + 170 < vb[0] || o.x - 170 > vb[0] + vb[2] || o.y + 60 < vb[1] || o.y - 330 > vb[1] + vb[3]) continue;
-      const p = nede(o, nu), d = steder[o.id][o.laast ? 'laast' : 'aaben'], a = vaelg((o.laast ? 'laast-' : 'ikon-') + o.id, k * s);
+      const d = steder[o.id][o.laast ? 'laast' : 'aaben'], a = vaelg((o.laast ? 'laast-' : 'ikon-') + o.id, k * s);
       let sek = -1;
       if (o.gor) { sek = Math.max(0, (nu - o.gor) / 1000); if (sek > (o.laast ? VINK / 1000 : varighed(d.t))) { o.gor = 0; sek = -1; } }
       if (p) sek = -1;
