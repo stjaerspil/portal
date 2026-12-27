@@ -107,8 +107,11 @@ window.StjaerIkoner = ({ data, version, adresser, aabne, laaste, roligt, skift }
     naeste = nu + PAUSE;
     const mulige = synlige(vb).filter(o => !o.laast && !o.ned);
     if (!mulige.length) return;
-    // ikke naboen hver gang: spring et stykke frem i rækken
-    tur = (tur + Math.max(1, Math.floor(mulige.length * .38))) % mulige.length;
+    // ikke naboen hver gang: spring et stykke frem i rækken. Springet og antallet må ikke have en fælles faktor, for så vinker nogle aldrig
+    const faelles = (a, b) => b ? faelles(b, a % b) : a;
+    let spring = Math.max(1, Math.floor(mulige.length * .38));
+    while (faelles(mulige.length, spring) > 1) spring++;
+    tur = (tur + spring) % mulige.length;
     if (mulige[tur].id === kald.sidst) tur = (tur + 1) % mulige.length;
     kald.sidst = mulige[tur].id;
     mulige[tur].gor = nu;
