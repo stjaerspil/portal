@@ -14,6 +14,7 @@
         menu.querySelector('summary').focus();
     });
 
-    // Tilbage-knappen kan vise siden fra cachen med menuen åben.
-    window.addEventListener('pageshow', function () { menu.open = false; });
+    // Tilbage-knappen kan vise siden fra cachen med menuen åben. Kun dér: ved en almindelig indlæsning kommer pageshow først, når alt er
+    // hentet, og et barn, der allerede havde åbnet menuen, fik den lukket igen.
+    window.addEventListener('pageshow', function (e) { if (e.persisted) menu.open = false; });
 })();
