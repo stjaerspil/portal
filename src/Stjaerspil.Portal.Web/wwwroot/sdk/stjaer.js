@@ -74,10 +74,25 @@
     return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
   }
 
+  // Statistikken skal kun vise, hvad børnene spiller. Automatiske browsere og søgerobotter tæller ikke med, og en browser kan
+  // meldes fra ved at åbne et spil med ?tael=nej (og til igen med ?tael=ja). Det huskes i localStorage for alle spil.
+  var talt = (function () {
+    var key = "stjaer:tael-ikke";
+    var valg = /[?&]tael=(ja|nej)(?:&|$)/.exec(global.location.search);
+    var fra = valg ? valg[1] === "nej" : false;
+    try {
+      if (valg && fra) global.localStorage.setItem(key, "1");
+      else if (valg) global.localStorage.removeItem(key);
+      else fra = global.localStorage.getItem(key) !== null;
+    } catch (e) { /* uden localStorage gælder valget kun denne side */ }
+    var n = global.navigator || {};
+    return !fra && !n.webdriver && !/bot[/-]|crawl|spider|headless|lighthouse/i.test(n.userAgent || "");
+  })();
+
   // Besøget: meldes, når spillet åbnes, og derefter tiden, spillet har været fremme på skærmen. Fejl er uden betydning
-  // for spillet. Automatiske tests (navigator.webdriver) tæller ikke med.
+  // for spillet.
   function taelBesoeg() {
-    if (!spil || (global.navigator && global.navigator.webdriver)) return;
+    if (!spil || !talt) return;
     var besoeg, sekunder = 0, sendt = -1, fra = null;
     try { besoeg = nytId(); } catch (e) { return; }
     function synlig() { return document.visibilityState !== "hidden"; }
@@ -161,7 +176,9 @@
     hentRangliste: function (level) { return api("/leaderboard" + (level ? "?level=" + encodeURIComponent(level) : "")); },
 
     // Spillede runder: hver færdig runde, også uden login, til statistik. Kun tal og enhedens tilfældige id.
+    // Tæller browseren ikke med, får spillet samme svar som ellers, så det ikke prøver igen.
     sendRunde: function (runde) {
+      if (!talt) return Promise.resolve(null);
       var r = runde || {};
       return api("/rounds", { method: "POST", body: { level: r.level || 0, points: r.points, trophy: r.trophy || null, device: enhed() } });
     },
