@@ -548,8 +548,10 @@ let ind = null;   // { id, t0, ms, ud }
 function aabn(id, url, vent) {
   lyd('aabn');
   if (roligt) { setTimeout(() => location.assign(url), vent); return; }
-  ind = { id, t0: performance.now() + vent, ms: 320, ud: false };
+  const denne = ind = { id, t0: performance.now() + vent, ms: 320, ud: false };
   setTimeout(() => location.assign(url), vent + 320);
+  // Kommer spillet ikke, fx uden net, må kortet ikke blive stående dækket og tavst. I appen står uret stille, mens spillet er åbent
+  setTimeout(() => { if (ind === denne) hjem(); }, vent + 320 + 4000);
   skift();
 }
 // barnet er kommet tilbage fra spillet: cirklen trækker sig sammen igen

@@ -397,6 +397,25 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
         Assert.Empty(errors);
     }
 
+    /// <summary>Kommer spillet ikke, fx uden net, trækker cirklen sig sammen igen efter fire sekunder, og kortet svarer igen.</summary>
+    [Fact]
+    public async Task Map_comes_back_when_the_game_never_opens()
+    {
+        var (context, page, errors) = await OpenAsync("iPad (gen 7) landscape", reducedMotion: false);
+        await using var _ = context;
+        await KlarAsync(page);
+        await page.EvaluateAsync("() => stjaerKort.seSted('hallen')");
+        // Et svar uden indhold: browseren bliver på kortet, som når spillet ikke kan hentes
+        await page.RouteAsync("**/privatliv", r => r.FulfillAsync(new() { Status = 204 }));
+        var (x, y) = await PunktAsync(page, "stjaerKort.punkt('hallen')");
+        await page.Touchscreen.TapAsync(x, y);
+        Assert.Equal("aabn", await page.EvaluateAsync<string>("() => stjaerKort.lyde().at(-1)"));
+        await page.WaitForFunctionAsync("() => !stjaerKort.aabner()", null, new() { Timeout = 10000 });
+        Assert.EndsWith("/", page.Url);
+        await page.GetByTestId("kort-ud").TapAsync();
+        Assert.Null(await page.EvaluateAsync<string?>("() => stjaerKort.egn()"));
+    }
+
     /// <summary>Med "reducer bevægelse" er det nye slået fra: kortet glider ikke, intet ikon hopper af sig selv, og spillet åbner uden cirklen.</summary>
     [Fact]
     public async Task Reduced_motion_turns_the_new_motion_off()
