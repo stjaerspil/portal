@@ -746,7 +746,8 @@ function knib({ d, b, punkt }) {
 }
 canvas.addEventListener('pointerdown', e => {
   roert = performance.now();
-  if ((flyvning && flyvning.slug) || ind) return;   // sluges
+  // Sluges, mens kortet flyver, og mens et spil åbner. På vej hjem fra spillet gælder et tryk igen med det samme
+  if ((flyvning && flyvning.slug) || (ind && !ind.ud)) return;
   if (e.isPrimary) fingre.clear();
   fingre.set(e.pointerId, [e.clientX, e.clientY]);
   canvas.setPointerCapture(e.pointerId);
