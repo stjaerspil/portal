@@ -35,19 +35,27 @@ function hent(n) {
   let mangler = D.ark;
   for (let k = 0; k < D.ark; k++) {
     const img = new Image();
-    img.onload = () => { if (--mangler === 0) { a.klar = true; skift(); } };
+    // Et stort ark pakkes ud og lægges klar til grafikkortet, før det tegnes første gang. Skete det midt i en flyvning, gav det et hak
+    // på over 150 ms, første gang man zoomede ind.
+    const klar = () => { if (--mangler === 0) { a.klar = true; skift(); } };
+    img.onload = () => {
+      if (window.createImageBitmap) createImageBitmap(img).then(b => { a.billeder[k] = b; klar(); }, klar);
+      else if (img.decode) img.decode().then(klar, klar); else klar();
+    };
     img.onerror = () => { a.bedt = false; };
     img.src = (ARK_URL[NIVEAUER[n][0]] || [])[k] || `/kort/ark-${k}-${NIVEAUER[n][0]}.webp?v=${D.v}`;
     a.billeder.push(img);
   }
 }
 // det bedste hentede ark til den zoom, der tegnes i (px = skærmpixels pr. enhed på kortet)
+const niveauFor = px => { const n = NIVEAUER.findIndex(([, s]) => s >= px * .8); return n < 0 ? NIVEAUER.length - 1 : n; };
 function niveau(px) {
-  let oenske = NIVEAUER.findIndex(([, s]) => s >= px * .8);
-  if (oenske < 0) oenske = NIVEAUER.length - 1;
+  const oenske = niveauFor(px);
   // det mindste ark hentes først, så kortet ses hurtigt; det skarpe hentes bagefter
   hent(0);
   if (ark[0].klar) hent(oenske);
+  // og når der er ro, det ark, en egn skal bruge, så det første tryk lander på et skarpt kort
+  if (ark[oenske].klar && !niveau.forud) { niveau.forud = true; setTimeout(() => hent(niveauFor(canvas.width / Math.min(...V.EGNE.map(e => maal(e)[2])))), 1500); }
   for (let n = oenske; n < ark.length; n++) if (ark[n].klar) return n;
   for (let n = oenske - 1; n >= 0; n--) if (ark[n].klar) return n;
   return -1;
@@ -191,17 +199,27 @@ function tegnGrund(c) {
 const grov = document.createElement('canvas'), skarp = { c: document.createElement('canvas'), vb: [], gyldig: false, niv: -1 };
 skarp.c.className = 'kort kort-lager'; skarp.c.setAttribute('aria-hidden', 'true');
 canvas.parentNode.insertBefore(skarp.c, canvas);
-let grovKlar = false;
+let grovKlar = false, grovMedTing = false, skarpMs = 0;
 const bund = { c: document.createElement('canvas'), vb: [] };   // grunden i det udsnit, der ses: tegnes kun om, når udsnittet skifter
 const GROV_PX = .5;
+// Den grove ø har også alle faste ting med, når de små ark er hentet. Så skal der kun tegnes ét billede og det levende, mens kortet flytter sig.
 function tegnGrov() {
   grov.width = HELE[2] * GROV_PX; grov.height = HELE[3] * GROV_PX;
   const c = grov.getContext('2d');
   c.setTransform(GROV_PX, 0, 0, GROV_PX, -HELE[0] * GROV_PX, -HELE[1] * GROV_PX);
   tegnGrund(c);
+  if (ark[0].klar) {
+    const foer = [vb, niv];
+    vb = HELE; niv = 0; ctx = c;
+    LAG.forEach(lag => lag.forEach(o => { if (!o.loes) tegnTing(o, 0, 1); }));
+    ctx = skaerm; [vb, niv] = foer;
+    grovMedTing = true;
+  }
   grovKlar = true;
 }
+const grovMangler = () => !grovKlar || (!grovMedTing && ark[0].klar);
 function tegnSkarp() {
+  const t0 = performance.now();
   skarp.c.width = canvas.width; skarp.c.height = canvas.height;
   if (bund.c.width !== canvas.width || bund.c.height !== canvas.height || bund.vb.some((v, n) => Math.abs(v - vb[n]) >= .01) || !bund.vb.length) {
     bund.c.width = canvas.width; bund.c.height = canvas.height;
@@ -217,6 +235,7 @@ function tegnSkarp() {
   // alle faste billeder tegnes med i lageret, undtagen de løse ting
   if (niv >= 0) { ctx = c; LAG.forEach(lag => lag.forEach(o => { if (!o.loes && !hopper(o)) tegnTing(o, 0, 1); })); ctx = skaerm; }
   skarp.vb = vb.slice(); skarp.gyldig = true; skarp.niv = niv; skarp.hop = hopNu;
+  skarpMs = performance.now() - t0;
 }
 
 /* ---------- Ting og figurer fra billedarkene ---------- */
@@ -429,13 +448,19 @@ function tegn(nu) {
   hopNu = Object.keys(hop).filter(id => tid - hop[id] < .75).join();
   const sammeUdsnit = skarp.gyldig && skarp.niv === niv && skarp.hop === hopNu && skarp.vb.every((v, n) => Math.abs(v - vb[n]) < .01);
   if (stille && !sammeUdsnit) tegnSkarp();
-  const lagret = stille || sammeUdsnit, ting = lagret ? LEV : LAG;   // med lager tegnes kun det løse og det levende
-  const en = lagret ? (o, t) => tegnTing(o, t, o.loes || hopper(o) ? 0 : 2) : tegnTing;
+  // Kun det løse og det levende tegnes hver gang. Resten kommer fra lageret, når kortet står stille. Flytter kortet sig, kommer det fra
+  // den grove ø, og oven på den det skarpe udsnit fra før, dér hvor det stadig dækker og ikke er grovere end øen.
+  const lagret = stille || sammeUdsnit, ting = LEV;
+  const en = (o, t) => tegnTing(o, t, o.loes || hopper(o) ? 0 : 2);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (lagret) ctx.clearRect(0, 0, canvas.width, canvas.height);   // lageret ses igennem
   else { ctx.fillStyle = VAND; ctx.fillRect(0, 0, canvas.width, canvas.height); }
   ctx.setTransform(k, 0, 0, k, -vb[0] * k, -vb[1] * k);
-  if (!lagret) { if (!grovKlar) tegnGrov(); ctx.drawImage(grov, HELE[0], HELE[1], HELE[2], HELE[3]); }
+  if (!lagret) {
+    if (grovMangler()) tegnGrov();
+    ctx.drawImage(grov, HELE[0], HELE[1], HELE[2], HELE[3]);
+    if (skarp.gyldig && skarp.c.width / skarp.vb[2] > GROV_PX * 1.2) ctx.drawImage(skarp.c, skarp.vb[0], skarp.vb[1], skarp.vb[2], skarp.vb[3]);
+  }
   if (niv >= 0) {
     const t = tid;
     langs(SEJL_STI, 'sejlbaad', t / 70, t, false);
@@ -458,7 +483,7 @@ function tegn(nu) {
     if (document.documentElement.dataset.kort !== 'klar') {
       document.documentElement.dataset.kort = 'klar';
       // den grove grund til når kortet flytter sig laves, når der er ro
-      (window.requestIdleCallback || (f => setTimeout(f, 600)))(() => { if (!grovKlar) tegnGrov(); });
+      (window.requestIdleCallback || (f => setTimeout(f, 600)))(() => { if (grovMangler()) tegnGrov(); });
     }
   }
   if (!roligt || flyvning || bobler.length || ikoner.levende() || Object.keys(hop).some(id => tid - hop[id] < .75)) skift();
@@ -626,6 +651,7 @@ window.stjaerKort = {
   vogne: () => VOGNE.map(o => `${Math.round(o.x)},${Math.round(o.y)}`).join('|'),
   flyver: () => !!flyvning,
   halv: () => halv,
+  skarpMs: () => skarpMs,
   lager: () => ({ ting: D.ting.length, loese: D.ting.filter(o => o.loes).length, levende: LEV.reduce((a, l) => a + l.length, 0) }),
   seSted,
   tid: s => { tid = s; skift(); },

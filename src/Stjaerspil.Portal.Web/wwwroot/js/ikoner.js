@@ -33,7 +33,12 @@ window.StjaerIkoner = ({ data, version, adresser, aabne, laaste, roligt, skift }
     const a = ark[navn] || (ark[navn] = []);
     if (a[n]) return;
     const i = a[n] = { img: new Image(), klar: false };
-    i.img.onload = () => { i.klar = true; skift(); };
+    const klar = () => { i.klar = true; skift(); };
+    // Billedet gøres klar ved siden af, så det ikke giver et hak, første gang det tegnes
+    i.img.onload = () => {
+      if (window.createImageBitmap) createImageBitmap(i.img).then(b => { i.img = b; klar(); }, klar);
+      else if (i.img.decode) i.img.decode().then(klar, klar); else klar();
+    };
     i.img.onerror = () => { i.fejl = (i.fejl || 0) + 1; if (i.fejl < 3) setTimeout(() => { a[n] = undefined; skift(); }, 2000); };
     const fil = `${navn}-${NIVEAUER[n][0]}`;
     i.img.src = adresser[fil] || `/kort/${fil}.webp?v=${version}`;
