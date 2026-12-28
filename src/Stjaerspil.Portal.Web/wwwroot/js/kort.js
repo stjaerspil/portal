@@ -387,7 +387,8 @@ const VANDRERE = [
   { f: 'vbamse', r: 'ov', fra: [V.VEJ_OEST_VEST.i[0] + 3, 12.95], til: [8.6, 12.95], sek: 52, gor: 'hop', fase: 0 },
   { f: 'vtrold', r: 'ov', fra: [13, 11.45], til: [V.VEJ_OEST_VEST.i[1] - 4, 11.45], sek: 47, gor: 'gem', fase: 11 },
   { f: 'vbella', r: 'ns', fra: [11.45, V.VEJ_NORD_SYD.j[0] + 1.5], til: [11.45, 10.4], sek: 38, gor: 'snur', fase: 5 },
-  { f: 'vbaever', r: 'top', fra: [12.4, 27.9], til: [16.6, 27.9], sek: 34, gor: 'vink', fase: 19 },
+  // bæveren går på stranden vest for legepladsen, så den ikke står bag Brætspils ikon
+  { f: 'vbaever', r: 'top', fra: [9.2, 28.4], til: [13, 28.4], sek: 34, gor: 'vink', fase: 19 },
 ].filter(o => D.figurer[o.f]);
 function vandrere(retning, t) {
   for (const o of VANDRERE) {
