@@ -43,6 +43,8 @@ const FIGURER={
   spil:()=>`<circle r="20" fill="#ffd23f" stroke="#fff" stroke-width="5"/><polygon points="-6,-10 11,0 -6,10" fill="#fff"/>`,
 };
 HUSFARVER.forEach((c,k)=>FIGURER['hus'+k]=()=>omNul(hus(c)));
+// figurerne fra spillene, der går rundt (tegnet i ikoner.js, hvor ansigterne ligger)
+['bamse','bella','trold','baever'].forEach(n=>FIGURER['v'+n]=()=>SPILIKONER.vandrer(n));
 KOERETOEJER.forEach(([t,c],k)=>['i','j'].forEach(a=>[1,-1].forEach(d=>FIGURER[`vogn${k}${a}${d>0?'f':'b'}`]=()=>koeretoej(t,a,d,c))));
 ['#e63b2e','#ffd23f','#3da9fc','#7bd389'].forEach((c,k)=>FIGURER['racer'+k]=()=>`<rect x="-13" y="-8" width="26" height="14" rx="5" fill="${c}" stroke="#222" stroke-width="2.5"/><rect x="-3" y="-5" width="8" height="8" rx="2" fill="#dff3fb"/>`);
 ['#ffd23f','#3da9fc','#7bd389'].forEach((c,k)=>FIGURER['rutsj'+k]=()=>`<rect x="-11" y="-13" width="22" height="13" rx="4" fill="${c}" stroke="#333" stroke-width="2"/>`);

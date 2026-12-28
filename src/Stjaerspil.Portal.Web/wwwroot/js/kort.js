@@ -19,6 +19,9 @@ document.querySelectorAll('#spil a[data-sted]').forEach(a => { SPIL[a.dataset.st
 const STED = {};
 V.STEDER.forEach(s => { STED[s.id] = s; });
 const roligt = matchMedia('(prefers-reduced-motion:reduce)').matches;
+// Kortet siger kun, hvad der skete. Lyden laves af lyd.js på hjemmesiden og af appen selv.
+const lydLog = [];
+const lyd = navn => { lydLog.push(navn); if (lydLog.length > 20) lydLog.shift(); try { if (window.stjaerKortLyd) window.stjaerKortLyd(navn); } catch { /* lyden må aldrig standse kortet */ } };
 
 /* ---------- Billedark i tre størrelser: det mindste, der er skarpt nok, hentes først ---------- */
 const NIVEAUER = [['lille', .5], ['mellem', 1], ['stor', 2]];
@@ -67,17 +70,21 @@ const ikoner = window.StjaerIkoner({ data: D.ikoner, version: D.v, adresser: IKO
 /* ---------- Udsnit: vb = [x, y, bredde, højde] i kortets enheder ---------- */
 const HELE = [-1610, -860, 3050, 2170];
 let vb = HELE.slice(), egnNu = null, flyvning = null, bredde = 1, hoejde = 1, dpr = 1, k = 1;
+const glid = { paa: false, vx: 0, vy: 0, sidst: 0 };   // farten, kortet har, når fingeren slipper
 const maal = e => {
   const a = innerWidth / innerHeight;
   if (!e) { const [bx, by, bw, bh] = HELE, vw = Math.max(bh * a, bw), vh = vw / a; return [bx + (bw - vw) / 2, by + (bh - vh) / 2, vw, vh]; }
   const [x, y] = P(e.midt[0], e.midt[1], 1), vw = Math.max(e.r * 56 * a, e.r * 92 * (a >= 1 ? 1 : .7)), vh = vw / a;
   return [x - vw / 2, y - vh / 2, vw, vh];
 };
-function klem() {
+// bloed: mens en finger trækker, giver kanten efter, så kortet ikke står stille som en mur
+function klemt(u, bloed) {
   const [bx, by, bw, bh] = HELE;
-  vb[0] = vb[2] >= bw ? bx + (bw - vb[2]) / 2 : Math.min(Math.max(vb[0], bx), bx + bw - vb[2]);
-  vb[1] = vb[3] >= bh ? by + (bh - vb[3]) / 2 : Math.min(Math.max(vb[1], by), by + bh - vb[3]);
+  const en = (v, a, b) => !bloed ? Math.min(Math.max(v, a), b) : v < a ? a - (a - v) * .35 : v > b ? b + (v - b) * .35 : v;
+  const mx = bx + (bw - u[2]) / 2, my = by + (bh - u[3]) / 2;
+  return [u[2] >= bw ? en(u[0], mx, mx) : en(u[0], bx, bx + bw - u[2]), u[3] >= bh ? en(u[1], my, my) : en(u[1], by, by + bh - u[3]), u[2], u[3]];
 }
+function klem(bloed) { vb = klemt(vb, bloed); }
 function saetEgn(e) {
   egnNu = e || null;
   document.documentElement.classList.toggle('kort-zoomet', !!egnNu);
@@ -94,7 +101,9 @@ function vis(e, straks, id) {
   saetEgn(e);
   const til = maal(egnNu);
   if (id && egnNu) medIkon(til, id);
-  if (straks || roligt) { flyvning = null; vb = til; klem(); } else flyvning = { fra: vb.slice(), til, t0: performance.now(), ms: 650 };
+  glid.paa = false;
+  // slug: et tryk, mens kortet flyver, gør ingenting. Børn trykker tit to gange, og det andet tryk ramte før et ikon og åbnede et spil
+  if (straks || roligt) { flyvning = null; vb = til; klem(); } else { flyvning = { fra: vb.slice(), til, t0: performance.now(), ms: 650, slug: true }; lyd(egnNu ? 'ind' : 'ud'); }
   skift();
 }
 function passSkaerm() {
@@ -245,6 +254,8 @@ function billede(b, x, y, s = 1) {
   ctx.drawImage(ark[niv].billeder[side], ax * px, ay * px, w * px, h * px, x, y, w * s, h * s);
 }
 const ses = (x, y, w, h) => x < vb[0] + vb[2] && x + w > vb[0] && y < vb[1] + vb[3] && y + h > vb[1];
+// et tryk på en lille levende ting: hvor langt den er i sit svar, 0..1, og 1 når der intet svar er
+const pirket = (l, t, sek) => l.s0 === undefined || t < l.s0 ? 1 : Math.min(1, (t - l.s0) / sek);
 // det levende på en ting: røg, det, der drejer, blinker, glimter og vajer
 function tegnLiv(liv, t, ox = 0, oy = 0) {
   for (const l of liv) {
@@ -267,11 +278,34 @@ function tegnLiv(liv, t, ox = 0, oy = 0) {
     } else if (l.t === 'tw') {
       ctx.globalAlpha = .625 + .375 * Math.cos((t + l.k * .25) / 3 * 2 * Math.PI); billede(l.b, x, y); ctx.globalAlpha = 1;
     } else if (l.t === 'hop') {
-      const f = (t * 1.3 + l.k * .37) % 3;      // to små hop, så en pause
-      billede(l.b, x, y - (f < 1 ? Math.abs(Math.sin(f * 2 * Math.PI)) * 7 : 0));
+      const f = (t * 1.3 + l.k * .37) % 3, p = pirket(l, t, .6);      // to små hop, så en pause. Et tryk giver ét stort
+      billede(l.b, x, y - (p < 1 ? Math.sin(p * Math.PI) * 20 : f < 1 ? Math.abs(Math.sin(f * 2 * Math.PI)) * 7 : 0));
     } else if (l.t === 'vip') {
-      const b = D.billeder[l.b];
-      ctx.save(); ctx.translate(x + b[3] / 2, y + b[4]); ctx.rotate(Math.sin((t + l.k) / 2.4 * 2 * Math.PI) * .09); billede(l.b, -b[3] / 2, -b[4]); ctx.restore();
+      const b = D.billeder[l.b], p = pirket(l, t, .9);
+      const v = p < 1 ? Math.sin(p * 6 * Math.PI) * .32 * (1 - p) : Math.sin((t + l.k) / 2.4 * 2 * Math.PI) * .09;
+      ctx.save(); ctx.translate(x + b[3] / 2, y + b[4]); ctx.rotate(v); billede(l.b, -b[3] / 2, -b[4]); ctx.restore();
+    } else if (l.t === 'spring') {
+      // springer i en bue op af vandet og ned igen, og er væk imellem
+      const p = pirket(l, t, 1.35), f = p < 1 ? .55 + p * .45 : (t / 3 + l.k * .47) % 1;
+      if (f < .55) continue;
+      const u = (f - .55) / .45, b = D.billeder[l.b];
+      ctx.save(); ctx.globalAlpha = Math.min(1, u / .12, (1 - u) / .1);
+      ctx.translate(x + b[3] / 2 + 32 * u - 16, y + b[4] / 2 + 8 - Math.sin(u * Math.PI) * 30); ctx.rotate(-.6 + 1.5 * u); billede(l.b, -b[3] / 2, -b[4] / 2);
+      ctx.restore();
+    } else if (l.t === 'glid') {
+      // glider frem og tilbage og vender næsen efter retningen
+      const v = (t + l.k * 1.7) / 8 * 2 * Math.PI, b = D.billeder[l.b];
+      ctx.save(); ctx.translate(x + b[3] / 2 + Math.sin(v) * 30, y); ctx.scale(Math.cos(v) < 0 ? -1 : 1, 1); billede(l.b, -b[3] / 2, 0); ctx.restore();
+    } else if (l.t === 'sprut') {
+      // vokser op fra bunden og falder sammen igen, med pause imellem
+      const p = pirket(l, t, 1.5), f = p < 1 ? .5 + p * .5 : (t / 3.4 + l.k * .3) % 1;
+      if (f < .5) continue;
+      const b = D.billeder[l.b], s = Math.sin((f - .5) / .5 * Math.PI);
+      ctx.save(); ctx.translate(x + b[3] / 2, y + b[4]); ctx.scale(.7 + .3 * s, s); billede(l.b, -b[3] / 2, -b[4]); ctx.restore();
+    } else if (l.t === 'stig') {
+      // stiger til vejrs og forsvinder, som noder fra en scene
+      const f = (t / 2.6 + l.k * .5) % 1;
+      ctx.globalAlpha = f < .2 ? f / .2 : 1 - (f - .2) / .8; billede(l.b, x + 10 * f, y - 44 * f); ctx.globalAlpha = 1;
     } else if (l.t === 'vaj') {
       const s = .9 + .1 * Math.cos((t + l.k * .3) / 1.6 * 2 * Math.PI);
       ctx.save(); ctx.translate(x, y); ctx.scale(s, 1); billede(l.b, 0, 0); ctx.restore();
@@ -348,6 +382,52 @@ function langs(r, navn, omgang, t, medDrej = true) {
   const a = r.p[n - 1], b = r.p[n], u = (s - r.l[n - 1]) / (r.l[n] - r.l[n - 1] || 1);
   figur(navn, a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, t, 1, medDrej ? Math.atan2(b[1] - a[1], b[0] - a[0]) : 0);
 }
+/* ---------- Figurer fra spillene, der går rundt. Et tryk får dem til at svare; der er intet at vinde eller tabe ---------- */
+const VANDRERE = [
+  { f: 'vbamse', r: 'ov', fra: [V.VEJ_OEST_VEST.i[0] + 3, 12.95], til: [8.6, 12.95], sek: 52, gor: 'hop', fase: 0 },
+  { f: 'vtrold', r: 'ov', fra: [13, 11.45], til: [V.VEJ_OEST_VEST.i[1] - 4, 11.45], sek: 47, gor: 'gem', fase: 11 },
+  { f: 'vbella', r: 'ns', fra: [11.45, V.VEJ_NORD_SYD.j[0] + 1.5], til: [11.45, 10.4], sek: 38, gor: 'snur', fase: 5 },
+  { f: 'vbaever', r: 'top', fra: [12.4, 27.9], til: [16.6, 27.9], sek: 34, gor: 'vink', fase: 19 },
+].filter(o => D.figurer[o.f]);
+function vandrere(retning, t) {
+  for (const o of VANDRERE) {
+    if (o.r !== retning) continue;
+    const u = frem_tilbage(t + o.fase, o.sek), frem = (t + o.fase) / o.sek % 2 < 1;
+    const [x, y] = P(o.fra[0] + (o.til[0] - o.fra[0]) * u, o.fra[1] + (o.til[1] - o.fra[1]) * u);
+    o.x = x; o.y = y;
+    if (!ses(x - 60, y - 130, 120, 160)) continue;
+    const f = D.figurer[o.f], p = o.pirk === undefined || t < o.pirk ? 1 : Math.min(1, (t - o.pirk) / .75);
+    let ty = 0, sx = 1, sy = 1, drej = 0;
+    if (p < 1) {
+      if (o.gor === 'hop') { const q = Math.sin(p * Math.PI); ty = -34 * q; sx = p < .15 ? 1 + 1.3 * p : 1 - .1 * q; sy = p < .15 ? 1 - 1.6 * p : 1 + .14 * q; }
+      else if (o.gor === 'snur') { ty = -22 * Math.sin(p * Math.PI); drej = p * 2 * Math.PI; }
+      else if (o.gor === 'gem') sy = p < .25 ? 1 - 3.5 * p : p < .62 ? .12 : p < .8 ? .12 + 5.7 * (p - .62) : 1.15 - .75 * (p - .8);
+      else drej = Math.sin(p * 4 * Math.PI) * .26;
+    } else if (!roligt) { const g = t * 7 + o.fase; ty = -Math.abs(Math.sin(g)) * 3; drej = Math.sin(g) * .05; }
+    ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.beginPath(); ctx.ellipse(x, y, 22, 9, 0, 0, 7); ctx.fill();
+    const hoejde = D.billeder[f.b][4] + f.y;   // drej om midten, når den slår en kolbøtte
+    ctx.save(); ctx.translate(x, y + ty);
+    if (o.gor === 'snur' && p < 1) { ctx.translate(0, -hoejde / 2 - 30); ctx.rotate(drej); ctx.translate(0, hoejde / 2 + 30); } else ctx.rotate(drej);
+    ctx.scale(sx * (frem ? 1 : -1), sy); billede(f.b, f.x, f.y); ctx.restore();
+  }
+}
+// Fingeren skal ramme figuren selv. På hele øen på en telefon er den lille, og dér må den ikke sluge alle tryk omkring sig
+const vandrerVed = (x, y) => { const r = Math.min(90, Math.max(36, 34 / (k / dpr))); return VANDRERE.find(o => o.x !== undefined && Math.hypot(x - o.x, y - o.y + 44) < r) || null; };
+function pirk(o) { o.pirk = tid; lyd('boing'); skift(); }
+// en lille levende ting lige ved fingeren: delfinen springer, kragen hopper
+const KAN_PIRKES = { hop: 1, vip: 1, spring: 1, sprut: 1 };
+function pirkTing(x, y) {
+  let bedst = null, afstand = Math.max(26, 30 / (k / dpr));
+  for (const o of D.ting) if (o.liv) for (const l of o.liv) {
+    if (!KAN_PIRKES[l.t]) continue;
+    const b = D.billeder[l.b], d = Math.hypot(x - l.x - b[3] / 2, y - l.y - b[4] / 2);
+    if (d < afstand) { afstand = d; bedst = l; }
+  }
+  if (!bedst) return false;
+  bedst.s0 = tid; lyd('pip'); skift();
+  return true;
+}
+
 const RACER_STI = rute(V.racerbane(.75, 2.85)), RUTSJ_STI = rute(V.RUTSJEBANE.rundt), SEJL_STI = rute(V.SEJLRUTE), FLY_STI = rute(V.FLYRUTE.map(([i, j]) => [i, j, 6]));
 const RACERE = [0, 1, 2, 3], RUTSJ = [0, 1, 2];
 
@@ -377,6 +457,7 @@ const RACERE = [0, 1, 2, 3], RUTSJ = [0, 1, 2];
   { const o = VOGNE.find(q => q.r === 'ns'), k = vognKasse('ns'); [10.45, 10.95].forEach(i => langsSpor(2, [P(i, o.a0), P(i, o.a0 + o.len)], k, false)); }
   { const o = VOGNE.find(q => q.r === 'ov'), k = vognKasse('ov'); [12.45, 11.95].forEach(j => langsSpor(3, [P(o.a0, j), P(o.a0 + o.len, j)], k, false)); }
   { const bn = V.BANEN; langsSpor(4, [P(bn.i[0], bn.j0 + .35), P(bn.i[1], bn.j0 + .35)], fig('tog'), false); }
+  VANDRERE.forEach(o => { const [x, y, w, h] = fig(o.f); langsSpor(o.r === 'ov' ? 3 : o.r === 'ns' ? 2 : 5, [P(...o.fra), P(...o.til)], [x - 8, y - 40, w + 16, h + 48], false); });
   const foran = [];   // kasserne om de løse ting, der allerede er tegnet
   LAG.forEach((lag, l) => lag.forEach(o => {
     const k = kasse(o);
@@ -421,8 +502,78 @@ function maerker(t) {
   }
 }
 
+/* ---------- Svar på et tryk ved siden af: en ring og tre stjerner på land, to ringe i vandet ---------- */
+const svar = [];
+function nytSvar(x, y) {
+  const land = V.paaLand(...V.tilIso(x, y));
+  svar.push({ x, y, t0: performance.now(), land });
+  lyd(land ? 'pling' : 'plask'); skift();
+}
+function tegnSvar(nu) {
+  const p = dpr / k;   // kortets enheder pr. punkt på skærmen
+  for (let n = svar.length - 1; n >= 0; n--) {
+    const s = svar[n], f = roligt ? .4 : (nu - s.t0) / 800;
+    if (f >= 1 || nu - s.t0 > 800) { svar.splice(n, 1); continue; }
+    const ring = g => { if (g <= 0 || g >= 1) return; ctx.globalAlpha = 1 - g; ctx.lineWidth = 3.5 * p; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x, s.y, (10 + 34 * g) * p, 0, 7); ctx.stroke(); };
+    ring(f);
+    if (!s.land) ring(f - .22);
+    else for (let q = 0; q < 3; q++) {
+      const v = -Math.PI / 2 + q * 2.094, d = (14 + 30 * f) * p, r = 8 * (1 - .4 * f) * p, cx = s.x + Math.cos(v) * d, cy = s.y + Math.sin(v) * d;
+      ctx.globalAlpha = 1 - f * f; ctx.beginPath();
+      for (let h = 0; h < 10; h++) { const a = -Math.PI / 2 + h * Math.PI / 5 + f * 1.2, l = h % 2 ? r * .45 : r; ctx.lineTo(cx + Math.cos(a) * l, cy + Math.sin(a) * l); }
+      ctx.closePath(); ctx.fillStyle = '#ffd43b'; ctx.fill(); ctx.lineWidth = 1.2 * p; ctx.strokeStyle = '#fff'; ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* ---------- Egnen under fingeren lyser, og dens ikoner løfter sig, så barnet ser, hvad trykket gør ---------- */
+let nedEgn = null;
+function saetNedEgn(e) {
+  if ((nedEgn && nedEgn.e) === e) return;
+  nedEgn = e ? { e, t0: performance.now() } : null;
+  ikoner.loeft(e ? Object.keys(SPIL).filter(id => ikoner.har(id) && egnFor(id) === e) : []);
+  skift();
+}
+function tegnNedEgn(nu) {
+  if (!nedEgn) return;
+  const [x, y] = P(nedEgn.e.midt[0], nedEgn.e.midt[1]), f = roligt ? 1 : Math.min(1, (nu - nedEgn.t0) / 90), rx = nedEgn.e.r * 25;
+  ctx.fillStyle = `rgba(255,255,255,${(.15 * f).toFixed(3)})`;
+  for (const g of [1, .76, .52]) { ctx.beginPath(); ctx.ellipse(x, y, rx * g, rx * g * .6, 0, 0, 7); ctx.fill(); }
+}
+
+/* ---------- Ind i spillet: en lys cirkel vokser ud fra ikonet og fylder skærmen, og ikonet går ind på midten ---------- */
+let ind = null;   // { id, t0, ms, ud }
+function aabn(id, url, vent) {
+  lyd('aabn');
+  if (roligt) { setTimeout(() => location.assign(url), vent); return; }
+  ind = { id, t0: performance.now() + vent, ms: 320, ud: false };
+  setTimeout(() => location.assign(url), vent + 320);
+  skift();
+}
+// barnet er kommet tilbage fra spillet: cirklen trækker sig sammen igen
+function hjem() {
+  if (!ind) return;
+  if (roligt) ind = null; else ind = { id: ind.id, t0: performance.now(), ms: 280, ud: true };
+  roert = performance.now(); skift();
+}
+function tegnInd(nu) {
+  if (!ind) return;
+  let f = Math.min(1, Math.max(0, (nu - ind.t0) / ind.ms));
+  if (ind.ud) { f = 1 - f; if (f <= 0) { ind = null; return; } }
+  if (f <= 0) return;
+  const [mx, my] = ikoner.midte(ind.id), sx = (mx - vb[0]) * k, sy = (my - vb[1]) * k, u = blidt(f);
+  const fuld = Math.hypot(Math.max(sx, canvas.width - sx), Math.max(sy, canvas.height - sy)) + 2;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#fff7e0'; ctx.beginPath(); ctx.arc(sx, sy, 95 * k + (fuld - 95 * k) * f * f, 0, 7); ctx.fill();
+  const cx = sx + (canvas.width / 2 - sx) * u, cy = sy + (canvas.height / 2 - sy) * u, s = k * (1 + .3 * u);
+  ctx.setTransform(s, 0, 0, s, cx - mx * s, cy - my * s);
+  ikoner.tegnEn(ctx, ind.id, s);
+}
+addEventListener('pageshow', e => { if (e && e.persisted) hjem(); });
+
 /* ---------- Et billede af det hele ---------- */
-let tid = 0, sidst = 0, venter = false, fokus = null;
+let tid = 0, sidst = 0, venter = false, fokus = null, roert = performance.now();   // roert: sidste gang en finger rørte kortet
 function skift() { if (!venter) { venter = true; requestAnimationFrame(tegn); } }
 // På en langsom maskine tegnes hvert andet billede, når kortet står stille: 30 i sekundet er nok til røg, flag og biler.
 // Det afgøres af, hvor længe de første billeder er om at blive tegnet og vist (fra billedet begynder, til browseren er færdig med det).
@@ -443,6 +594,16 @@ function tegn(nu) {
     stille = false;
   }
   if (traek && traek.flyttet) stille = false;
+  if (glid.paa) {
+    // farten klinger ud, og kortet standser ved kanten
+    const dt = Math.min(32, nu - glid.sidst), foer = vb;
+    glid.sidst = nu;
+    vb = klemt([vb[0] + glid.vx * dt, vb[1] + glid.vy * dt, vb[2], vb[3]]);
+    const daemp = Math.pow(.94, dt / 16);
+    glid.vx = vb[0] === foer[0] && glid.vx ? 0 : glid.vx * daemp; glid.vy = vb[1] === foer[1] && glid.vy ? 0 : glid.vy * daemp;
+    if (Math.hypot(glid.vx, glid.vy) * k < .03) glid.paa = false;
+    stille = false;
+  }
   k = canvas.width / vb[2];
   niv = niveau(k);
   hopNu = Object.keys(hop).filter(id => tid - hop[id] < .75).join();
@@ -466,16 +627,20 @@ function tegn(nu) {
     langs(SEJL_STI, 'sejlbaad', t / 70, t, false);
     RACERE.forEach(n => langs(RACER_STI, 'racer' + n, t / (9 + n * 1.3) + n * .23, t));
     ting[0].forEach(o => en(o, t)); ting[1].forEach(o => en(o, t));
-    vogne('ns', t);
+    vogne('ns', t); vandrere('ns', t);
     ting[2].forEach(o => en(o, t));
-    vogne('ov', t);
+    vogne('ov', t); vandrere('ov', t);
     ting[3].forEach(o => en(o, t));
     tog(t);
     ting[4].forEach(o => en(o, t));
+    vandrere('top', t);
     maerker(t);
+    tegnSvar(nu);
     himmel(t);
+    tegnNedEgn(nu);
     // spillene ligger øverst, så hverken huse, biler eller skyer dækker dem
-    ikoner.tegn(ctx, vb, k, dpr, performance.now(), stille && !fingre.size);
+    // Har ingen rørt skærmen i ni sekunder, gør det næste ikon mere ud af sig
+    if (ikoner.tegn(ctx, vb, k, dpr, performance.now(), stille && !fingre.size && !ind, nu - roert > 9000)) roert = nu;
     if (egnNu) for (const id in SPIL) if (!SPIL[id].laast && ikoner.har(id)) { const [x, y] = ikoner.midte(id); figur('spil', x + 88, y + 62, t, 24 / 25 * Math.max(1, 15 / (20 * k / dpr))); }
     if (fokus && D.steder[fokus]) {
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 4 / k * dpr; ctx.setLineDash([8, 6]); ctx.strokeRect(...stedKasse(fokus)); ctx.setLineDash([]);
@@ -486,7 +651,8 @@ function tegn(nu) {
       (window.requestIdleCallback || (f => setTimeout(f, 600)))(() => { if (grovMangler()) tegnGrov(); });
     }
   }
-  if (!roligt || flyvning || bobler.length || ikoner.levende() || Object.keys(hop).some(id => tid - hop[id] < .75)) skift();
+  if (niv >= 0) tegnInd(nu);
+  if (!roligt || flyvning || bobler.length || svar.length || ind || ikoner.levende() || Object.keys(hop).some(id => tid - hop[id] < .75)) skift();
   if (roligt && (bobler.length || flyvning)) tid += 1 / 60;
 }
 
@@ -539,12 +705,13 @@ function tryk(id) {
   if (ikoner.har(id)) {
     if (!ikoner.sted(id).ned) ikoner.ned(id);   // tastatur, eller et tryk på huset bag ikonet
     const vent = ikoner.slip(id);
-    if (spil.laast) ikoner.vink(id); else setTimeout(() => location.assign(spil.url), vent);
+    if (spil.laast) { ikoner.vink(id); lyd('laast'); } else aabn(id, spil.url, vent);
     return;
   }
   hop[id] = tid;
   bobler.push({ x: o.top[0], y: o.top[1], t0: tid, farve: s.farve, ikon: s.ikon });
   skift();
+  lyd(spil && !spil.laast ? 'aabn' : 'pip');
   if (spil && !spil.laast) setTimeout(() => location.assign(spil.url), 450);
 }
 // zoom ind på stedets egn, og flyt udsnittet, så stedet er midt på skærmen (tastatur, skærmlæser og tests)
@@ -557,13 +724,13 @@ const egnFor = id => { const iso = ikoner.har(id) ? V.tilIso(ikoner.sted(id).x, 
 let traek = null, nedPaa = null;   // nedPaa: det ikon, fingeren holder nede
 const slipIkon = () => { if (nedPaa) ikoner.slip(nedPaa); nedPaa = null; };
 const fingre = new Map();   // de fingre, der er nede: id -> [x, y]
-const nytTraek = ([x, y], flyttet) => ({ x, y, vx: vb[0], vy: vb[1], flyttet });
+const nytTraek = ([x, y], flyttet) => ({ x, y, vx: vb[0], vy: vb[1], flyttet, lx: x, ly: y, lt: performance.now(), fx: 0, fy: 0 });
 // midten mellem de to første fingre og afstanden mellem dem
 const knibNu = () => { const [a, b] = [...fingre.values()]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.max(30, Math.hypot(a[0] - b[0], a[1] - b[1]))]; };
 function nytKnib() {
   const [x, y, d] = knibNu();
   flyvning = null;
-  slipIkon();
+  slipIkon(); saetNedEgn(null);
   traek = { flyttet: true, knib: { d, b: vb[2], punkt: tilKort(x, y) } };
 }
 // stedet mellem fingrene bliver mellem fingrene, mens kortet bliver større og mindre
@@ -578,14 +745,24 @@ function knib({ d, b, punkt }) {
   skift();
 }
 canvas.addEventListener('pointerdown', e => {
+  roert = performance.now();
+  if ((flyvning && flyvning.slug) || ind) return;   // sluges
   if (e.isPrimary) fingre.clear();
   fingre.set(e.pointerId, [e.clientX, e.clientY]);
   canvas.setPointerCapture(e.pointerId);
+  glid.paa = false;
   if (fingre.size === 1) {
+    if (flyvning) { flyvning = null; klem(); }
     traek = nytTraek([e.clientX, e.clientY], false);
     slipIkon();
-    nedPaa = ikonVed(...tilKort(e.clientX, e.clientY));
-    if (nedPaa) ikoner.ned(nedPaa);
+    const m = tilKort(e.clientX, e.clientY);
+    nedPaa = ikonVed(...m);
+    // en figur svarer i det samme, fingeren rammer, og så sker der ikke mere ved det tryk. Et spil går dog forud, når figuren står foran det
+    const figur = nedPaa ? null : vandrerVed(...m);
+    if (figur) { traek.leg = true; pirk(figur); return; }
+    if (nedPaa) { ikoner.ned(nedPaa); lyd('ned'); }
+    // på hele øen zoomer et tryk ind på egnen, også når fingeren rammer et ikon
+    if (!egnNu) saetNedEgn(nedPaa ? egnFor(nedPaa) : egnVed(...m));
   }
   else if (fingre.size === 2) nytKnib();
 });
@@ -595,9 +772,21 @@ canvas.addEventListener('pointermove', e => {
   if (traek.knib) { knib(traek.knib); return; }
   const dx = e.clientX - traek.x, dy = e.clientY - traek.y;
   if (!traek.flyttet && Math.hypot(dx, dy) < 10) return;
-  traek.flyttet = true; flyvning = null; slipIkon();
-  const s = vb[2] / canvas.clientWidth; vb[0] = traek.vx - dx * s; vb[1] = traek.vy - dy * s; klem(); skift();
+  traek.flyttet = true; flyvning = null; slipIkon(); saetNedEgn(null);
+  // fingerens fart i punkter pr. ms, jævnet lidt ud
+  const nu = performance.now(), dt = Math.max(1, nu - traek.lt);
+  traek.fx = .6 * traek.fx + .4 * (e.clientX - traek.lx) / dt; traek.fy = .6 * traek.fy + .4 * (e.clientY - traek.ly) / dt;
+  traek.lx = e.clientX; traek.ly = e.clientY; traek.lt = nu;
+  const s = vb[2] / canvas.clientWidth; vb[0] = traek.vx - dx * s; vb[1] = traek.vy - dy * s; klem(true); skift();
 });
+// fingeren slipper kortet efter et træk: fjedr tilbage fra kanten, eller lad kortet glide videre
+function slipTraek(d) {
+  const inde = klemt(vb);
+  if (inde[0] !== vb[0] || inde[1] !== vb[1]) { flyvning = roligt ? null : { fra: vb.slice(), til: inde, t0: performance.now(), ms: 280 }; if (roligt) vb = inde; return; }
+  const s = vb[2] / canvas.clientWidth;
+  if (roligt || performance.now() - d.lt > 90 || Math.hypot(d.fx, d.fy) < .08) return;
+  glid.paa = true; glid.vx = -d.fx * s; glid.vy = -d.fy * s; glid.sidst = performance.now();
+}
 const slip = e => {
   if (!fingre.delete(e.pointerId)) return;
   if (traek && traek.knib) {   // et knib er aldrig et tryk: resten af fingrene kniber eller trækker videre
@@ -605,14 +794,17 @@ const slip = e => {
     if (!egnNu) vis(null); else skift();
     return;
   }
-  const d = traek, ikon = nedPaa; traek = null; slipIkon(); skift();
-  if (!d || d.flyttet || e.type === 'pointercancel') return;
+  const d = traek, ikon = nedPaa; traek = null; slipIkon(); saetNedEgn(null); skift();
+  if (!d || d.leg) return;
+  if (d.flyttet || e.type === 'pointercancel') { slipTraek(d); skift(); return; }
   const [x, y] = tilKort(e.clientX, e.clientY);
-  if (!egnNu) { const eg = ikon ? egnFor(ikon) : egnVed(x, y); if (eg) vis(eg, false, ikon); return; }
+  if (!egnNu) { const eg = ikon ? egnFor(ikon) : egnVed(x, y); if (eg) vis(eg, false, ikon); else nytSvar(x, y); return; }
   const id = ikon || stedVed(x, y);
   if (id) { tryk(id); return; }
+  if (pirkTing(x, y)) return;
   const eg = egnVed(x, y);
-  if (eg && eg !== egnNu) vis(eg);
+  if (eg && eg !== egnNu) { vis(eg); return; }
+  nytSvar(x, y);
 };
 canvas.addEventListener('pointerup', slip); canvas.addEventListener('pointercancel', slip);
 const ud = document.getElementById('kort-ud');
@@ -652,6 +844,15 @@ window.stjaerKort = {
   flyver: () => !!flyvning,
   halv: () => halv,
   skarpMs: () => skarpMs,
+  hjem,
+  lyde: () => lydLog.slice(),
+  svar: () => svar.length,
+  aabner: () => !!ind,
+  glider: () => glid.paa,
+  nedEgn: () => nedEgn ? nedEgn.e.id : null,
+  figurer: () => VANDRERE.map(o => { const [x, y] = tilSkaerm(o.x || 0, (o.y || 0) - 44); return { id: o.f, x, y, svarer: o.pirk !== undefined && tid - o.pirk < .75 }; }),
+  stille: ms => { roert -= ms; },
+  skaerm(i, j) { const [x, y] = tilSkaerm(...P(i, j)); return { x, y }; },
   lager: () => ({ ting: D.ting.length, loese: D.ting.filter(o => o.loes).length, levende: LEV.reduce((a, l) => a + l.length, 0) }),
   seSted,
   tid: s => { tid = s; skift(); },

@@ -23,7 +23,28 @@ Kør det, hver gang noget her eller `wwwroot/js/verden.js` er ændret, og læg d
 | `ark.js`, `tegn.mjs` | Måler tingene, skiller det levende fra, pakker arkene og skriver filerne. |
 
 Et nyt sted: tilføj det i `STEDER` i `verden.js` og i `FrontPageGames.Places`, giv det en tegner (`slags`) i en af filerne her, og kør værktøjet.
-Noget levende er et element med klassen `roeg`, `spin`, `blink`, `tw`, `hop`, `vip` eller `vaj`; `kort.js` bevæger det.
+Noget levende er et element med en af klasserne herunder; `kort.js` bevæger det. En ting skal også have en fast del, ellers kommer den ikke med.
+
+| Klasse | Bevægelse |
+| --- | --- |
+| `roeg`, `spin`, `blink`, `tw`, `vaj` | røg, drejer, blinker, glimter, vajer |
+| `hop`, `vip` | to små hop, vipper |
+| `spring` | springer i en bue og er væk imellem (delfin, fisk) |
+| `glid` | glider frem og tilbage og vender sig (hajfinne, orm) |
+| `sprut` | vokser op fra bunden og falder sammen (hvalens sprøjt) |
+| `stig` | stiger til vejrs og forsvinder (noder) |
+
+`hop`, `vip`, `spring` og `sprut` svarer også, når et barn trykker på dem.
+
+## Figurer, der går rundt
+
+`VANDRER` i `ikoner.js` tegner dem (ansigterne er de samme som i ikonerne), `ting.js` lægger dem på arket som `v<navn>`, og `VANDRERE` i
+`kort.js` giver hver en rute og et svar på et tryk (`hop`, `snur`, `gem` eller `vink`). En rute langs en vej tegnes sammen med vejens biler,
+så huse foran den dækker figuren.
+
+## Liv ved et spil
+
+Lidt bevægelse fra spillets eget tema lige ved ikonet, fx ormen ved Ormen og noderne ved DJ Stjær: en almindelig ting i `PYNT` i `resten.js`.
 
 ## Et nyt spilikon
 

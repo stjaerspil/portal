@@ -223,5 +223,14 @@ function ikon(navn){
 const baever=()=>[del(BAEVER_MALER(),[20,18],'opacity:0','0%,100%{opacity:0}'),del(BAEVER_VINK(),[20,16],'opacity:1;transform:rotate(18deg)','0%,25%,50%,75%,100%{transform:rotate(-16deg);opacity:1}12.5%,37.5%,62.5%,87.5%{transform:rotate(22deg);opacity:1}',{skjult:1,ms:1.45}),BAEVER_KROP()];
 // hele motivet i ét stykke, til den låste udgave
 const flad=d=>typeof d==='string'?d:d.skjult?'':`<g transform="${d.hvil?d.hvil.replace('deg)',` ${d.o})`):''}">${Array.isArray(d.tegning)?d.tegning.map(flad).join(''):d.tegning}</g>`;
-return {PLADS,ikon,motiv:n=>MOTIV[n]?MOTIV[n]():DELE[n]().flat().map(flad).join(''),hegn:HEGN,baever,sat:g};
+// Figurerne, der går rundt på kortet: små, med fødderne i nulpunktet og en hvid kant som ikonerne. Ansigterne er de samme som i ikonerne
+const hvidKant=s=>`<g stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">${s}</g>${s}`;
+const VANDRER={
+ bamse:()=>r(-17,50,15,12,'#8a5a3c',6)+r(2,50,15,12,'#8a5a3c',6)+e(0,30,23,27,'#a9714a')+e(0,36,13,17,'#e9c9a6')+p('M-21 12 q21 12 42 0 v9 q-21 11 -42 0z','#e63b2e')+g(0,-12,.86,F.bjoern)+p('M-25 -24 q25 -30 50 0 l3 6 h-56z','#2f5fb0')+r(-29,-21,58,7,'#1d3f7a',3.5),
+ trold:()=>r(-17,50,15,12,'#5f9a5a',6)+r(2,50,15,12,'#5f9a5a',6)+e(0,30,23,27,'#7cbb72')+p('M-19 16 q19 9 38 0 v24 q-19 10 -38 0z','#8a5a3c')+g(0,-12,.86,F.trold),
+ bella:()=>l('M18 34 q20 -6 16 -26','#f4e3c1',9)+r(-16,50,14,12,'#e3cda3',6)+r(2,50,14,12,'#e3cda3',6)+e(0,32,22,24,'#f4e3c1')+e(-24,-10,8,17,'#a5683a','transform="rotate(12 -24 -10)"')+e(24,-10,8,17,'#a5683a','transform="rotate(-12 24 -10)"')+c(0,-12,24,'#f4e3c1')+c(11,-16,9,'#d9a066')+oeje(-10,-15,3.6)+oeje(11,-15,3.6)+e(0,-5,5.5,4,'#2a2433')+p('M-4 1 h8 v7 a4 4 0 0 1 -8 0z','#f06a8a')+r(-17,9,34,7,'#e63b2e',3.5)+c(0,17,4,'#ffc21f'),
+ baever:()=>BAEVER_KROP()+BAEVER_VINK(),
+};
+const vandrer=n=>g(0,-45,.72,hvidKant(VANDRER[n]()));
+return {PLADS,ikon,motiv:n=>MOTIV[n]?MOTIV[n]():DELE[n]().flat().map(flad).join(''),hegn:HEGN,baever,sat:g,vandrer};
 })();

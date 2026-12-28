@@ -12,9 +12,10 @@ body.forside { background: #7fd3ee; overflow: hidden; -webkit-tap-highlight-colo
 /* Smal skærm: buen rykker lidt ned, så dens højre ende går fri af menuknappen. */
 @media (max-width: 600px) and (orientation: portrait) { .kort-titel { top: calc(30px + env(safe-area-inset-top, 0px)); } }
 
-/* Knappen, der zoomer ud til hele øen. Ses kun, når kortet er zoomet ind på en egn. */
-.kort-ud { position: fixed; left: calc(14px + env(safe-area-inset-left, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); width: 84px; height: 84px; padding: 0; border: 6px solid #fff; border-radius: 50%; background: #ffb703; box-shadow: 0 4px 0 rgba(0, 0, 0, .2); display: none; z-index: 5; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.kort-ud svg { display: block; width: 56px; height: 56px; margin: auto; fill: none; stroke: #fff; stroke-linecap: round; }
+/* Knappen, der zoomer ud til hele øen. Ses kun, når kortet er zoomet ind på en egn. Den sidder øverst, for børn hviler håndleddet på
+   skærmens nederste kant og ramte den ved et uheld. Billedet er øen selv. */
+.kort-ud { position: fixed; left: calc(14px + env(safe-area-inset-left, 0px)); top: calc(14px + env(safe-area-inset-top, 0px)); width: 84px; height: 84px; padding: 0; border: 6px solid #fff; border-radius: 50%; background: #ffb703; box-shadow: 0 4px 0 rgba(0, 0, 0, .2); display: none; z-index: 5; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.kort-ud svg { display: block; width: 100%; height: 100%; }
 .kort-ud:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .2); }
 .kort-zoomet .kort-ud { display: block; }
 .kort-zoomet .kort-titel { display: none; }

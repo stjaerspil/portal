@@ -138,6 +138,33 @@
         return e;
     }
 
+    /* ---------- Kortets egne lyde: korte toner, når barnet rører kortet. kort.js siger kun navnet ---------- */
+
+    // Hver tone: [fra Hz, til Hz, sekunder, bølgeform, styrke, forsinkelse]
+    var KORTLYDE = {
+        ned: [[520, 360, 0.09, 'triangle', 0.16]],                                        // fingeren rammer et ikon
+        ind: [[300, 720, 0.32, 'sine', 0.13]],                                             // kortet flyver ind på en egn
+        ud: [[720, 300, 0.3, 'sine', 0.13]],                                               // og ud igen
+        aabn: [[520, 780, 0.12, 'triangle', 0.16], [780, 1040, 0.2, 'triangle', 0.15, 0.1]], // et spil åbner
+        laast: [[300, 260, 0.12, 'triangle', 0.13], [260, 220, 0.16, 'triangle', 0.13, 0.14]], // spillet er ikke åbent endnu
+        boing: [[180, 520, 0.22, 'sine', 0.2]],                                            // en figur svarer
+        pip: [[900, 1200, 0.07, 'sine', 0.1]],                                             // en lille ting svarer
+        pling: [[700, 1050, 0.1, 'sine', 0.1]],                                            // et tryk ved siden af, på land
+        plask: [[500, 160, 0.18, 'sine', 0.13]]                                            // og i vandet
+    };
+
+    function kortlyd(c, out, t, navn) {
+        (KORTLYDE[navn] || []).forEach(function (n) {
+            var o = c.createOscillator(), a = t + (n[5] || 0), g = env(c, out, a, 0.012, n[2], n[4]);
+            o.type = n[3];
+            o.frequency.setValueAtTime(n[0], a);
+            o.frequency.exponentialRampToValueAtTime(n[1], a + n[2]);
+            o.connect(g);
+            o.start(a);
+            o.stop(a + n[2] + 0.03);
+        });
+    }
+
     /* ---------- Afspilning på siden ---------- */
 
     var AC = global.AudioContext || global.webkitAudioContext;
@@ -196,6 +223,13 @@
     }
     show();
 
+    // Kortet kalder denne. Den første lyd kan mangle, for browseren giver først lyd, når et tryk er sluppet.
+    global.stjaerKortLyd = function (navn) {
+        if (!AC || muted || !KORTLYDE[navn]) return;
+        wake();
+        if (ctx && ctx.state === 'running') kortlyd(ctx, master, ctx.currentTime + 0.005, navn);
+    };
+
     // Til test og forhåndslytning: de samme lyde kan tegnes ind i en OfflineAudioContext.
-    global.StjaerLandsby = { noise: noise, playRandom: playRandom, lyde: { bird: bird, dog: dog, cat: cat, duck: duck, honk: honk, bell: bell } };
+    global.StjaerLandsby = { noise: noise, playRandom: playRandom, lyde: { bird: bird, dog: dog, cat: cat, duck: duck, honk: honk, bell: bell }, kortlyd: kortlyd, kortlyde: Object.keys(KORTLYDE) };
 })(window);
