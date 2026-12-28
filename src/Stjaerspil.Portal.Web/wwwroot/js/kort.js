@@ -751,7 +751,7 @@ canvas.addEventListener('pointerdown', e => {
   if ((flyvning && flyvning.slug) || (ind && !ind.ud)) return;
   if (e.isPrimary) fingre.clear();
   fingre.set(e.pointerId, [e.clientX, e.clientY]);
-  canvas.setPointerCapture(e.pointerId);
+  try { canvas.setPointerCapture(e.pointerId); } catch { /* fingeren er allerede væk */ }
   glid.paa = false;
   if (fingre.size === 1) {
     if (flyvning) { flyvning = null; klem(); }
