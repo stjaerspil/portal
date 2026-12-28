@@ -117,7 +117,7 @@ public partial class GameLoginTests(TestspilFixture fx) : IClassFixture<Testspil
     [Fact]
     public async Task Game_reports_its_visit_and_time_without_doing_anything()
     {
-        await using var context = await fx.Browser.NewContextAsync();
+        await using var context = await fx.Browser.NewContextAsync(new() { UserAgent = "Mozilla/5.0 (Macintosh) Safari/605.1.15" });
         var page = await context.NewPageAsync();
         // Tests tælles ikke, så her ligner browseren en almindelig. Uret styres, så der ikke skal ventes.
         await page.AddInitScriptAsync("Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false })");
@@ -152,10 +152,61 @@ public partial class GameLoginTests(TestspilFixture fx) : IClassFixture<Testspil
             Body = "<!doctype html><head><script src=\"/sdk/stjaer.js\"></script></head>",
         }));
         var calls = 0;
-        page.Request += (_, r) => { if (r.Url.EndsWith("/api/v1/visits", StringComparison.Ordinal)) calls++; };
+        page.Request += (_, r) => { if (IsStatistics(r.Url)) calls++; };
         await page.GotoAsync(fx.PortalUrl + "/spil/ormen/", new() { WaitUntil = WaitUntilState.NetworkIdle });
         Assert.Equal("ormen", await page.EvaluateAsync<string>("() => Stjaer.spil"));
+        // Spillet får samme svar som ellers, så det ikke prøver igen.
+        Assert.True(await page.EvaluateAsync<bool>("async () => await Stjaer.sendRunde({ level: 1, points: 5 }) === null"));
         Assert.Equal(0, calls);
+    }
+
+    [Theory]
+    [InlineData("Mozilla/5.0 (iPad; CPU OS 18_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.3 Mobile/15E148 Safari/604.1", true)]
+    [InlineData("Mozilla/5.0 (Linux; Android 11; CUBOT X50) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36", true)]
+    [InlineData("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Googlebot/2.1; +http://www.google.com/bot.html) Chrome/130.0.0.0 Safari/537.36", false)]
+    [InlineData("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/130.0.0.0 Safari/537.36", false)]
+    public async Task Only_real_browsers_are_counted(string userAgent, bool counted)
+    {
+        await using var context = await fx.Browser.NewContextAsync(new() { UserAgent = userAgent });
+        Assert.Equal(counted ? 2 : 0, await StatisticsCallsAsync(context, ""));
+    }
+
+    [Fact]
+    public async Task A_browser_can_be_left_out_of_the_statistics_and_counted_again()
+    {
+        await using var context = await fx.Browser.NewContextAsync(new() { UserAgent = "Mozilla/5.0 (Macintosh) Safari/605.1.15" });
+        Assert.Equal(2, await StatisticsCallsAsync(context, "?tael=nejtak"));
+        Assert.Equal(0, await StatisticsCallsAsync(context, "?x=1&tael=nej"));
+        Assert.Equal(0, await StatisticsCallsAsync(context, ""));
+        Assert.Equal(2, await StatisticsCallsAsync(context, "?tael=ja"));
+        Assert.Equal(2, await StatisticsCallsAsync(context, ""));
+    }
+
+    private static bool IsStatistics(string url) =>
+        url.EndsWith("/api/v1/visits", StringComparison.Ordinal) || url.EndsWith("/api/v1/rounds", StringComparison.Ordinal);
+
+    /// <summary>Åbner et spil i en browser, der ikke ligner en test, sender en runde og tæller kaldene: besøget og runden er 2.</summary>
+    private async Task<int> StatisticsCallsAsync(IBrowserContext context, string query)
+    {
+        var page = await context.NewPageAsync();
+        await page.AddInitScriptAsync("Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false })");
+        await page.RouteAsync("**/spil/ormen/**", r => r.FulfillAsync(new()
+        {
+            ContentType = "text/html; charset=utf-8",
+            Body = "<!doctype html><head><script src=\"/sdk/stjaer.js\"></script></head>",
+        }));
+        var calls = 0;
+        await page.RouteAsync("**/api/v1/**", r =>
+        {
+            if (IsStatistics(r.Request.Url)) calls++;
+            return r.FulfillAsync(new() { Status = 204 });
+        });
+        await page.GotoAsync(fx.PortalUrl + "/spil/ormen/" + query, new() { WaitUntil = WaitUntilState.NetworkIdle });
+        await page.EvaluateAsync("() => Stjaer.sendRunde({ level: 1, points: 5 })");
+        // Lukkes siden med det samme, melder besøget sin tid en gang til, og det skal ikke tælles her.
+        var seen = calls;
+        await page.CloseAsync();
+        return seen;
     }
 
     public static TheoryData<string, string> AdminDevices => new()

@@ -452,7 +452,16 @@ gøre noget** ud over at indlæse SDK'en. Tallene står under `/admin/statistik`
   `seconds` er tiden, spillet har været fremme på skærmen indtil nu (højst 43200). Tiden kan kun vokse.
 - Svar: 204. 400 ved ugyldige tal. 429 over 2000 meldinger fra samme IP på 10 minutter (tælles kun i hukommelsen).
 - Kontoen og profilen gemmes aldrig, kun om der var logget ind, da besøget begyndte. Ingen IP-adresse. Slettes efter 12 måneder.
-- Automatiske browsertests (`navigator.webdriver`) tælles ikke.
+
+## Hvem tæller med i statistikken
+
+Statistikken skal kun vise, hvad børnene spiller. SDK'en sender hverken besøg eller runder fra:
+
+- automatiske browsere (`navigator.webdriver`) og søgerobotter
+- en browser, der er meldt fra. Åbn et spil med `?tael=nej`, fx på en voksens egen telefon eller i en browser, en agent styrer. Det
+  gælder alle spil i den browser, til et spil åbnes med `?tael=ja`. Brug det ikke på en enhed, børn også spiller på
+
+`sendRunde` svarer som ellers, så spillet ikke prøver igen. Resten af API'et virker som før.
 
 ## Fejl og statuskoder
 
