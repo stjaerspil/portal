@@ -7,7 +7,7 @@ Alt er gratis, uden reklamer, og det bliver ved med at være sådan.
 
 ## Hvem står bag?
 
-**Martin Fisker, Vesterbro 80.** Skriv hvis du har spørgsmål.
+**Martin Fisker, Vesterbro 80.** Skriv til [info@stjaerspillet.dk](mailto:info@stjaerspillet.dk), hvis du har spørgsmål.
 
 ## Hvad gemmer vi?
 
