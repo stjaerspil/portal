@@ -114,7 +114,7 @@ public static class GameCatalog
             "Få fire på stribe, vend de andres brikker, eller find den andens skattekiste. Ti brætspil mod pindsvinet (let), ræven (mellem), ulven (svær) eller uglen (meget svær), de fleste også to sammen.",
             Billeder("braetspil", 3), Status: GameStatus.CanTry, InspiredBy: "Othello, også kendt som Hamlet, Connect Four fra Milton Bradley, Stratego fra Jumbo, L'Attaque af Hermance Edan og det gamle brætspil mølle"),
         new("/spil/hovedbrud/", "Stjær Hovedbrud",
-            "Tre slags hovedbrud. Skub bilerne til side, så bamsens røde bil kan køre ud af trafikproppen. Skub brikkerne på plads, til billedet er samlet. Tegn en vej mellem de figurer, der hører sammen, til hele pladen er fyldt. Fra helt lette til rigtig svære, med stjerner og top 100.",
+            "Tre slags hovedbrud. Skub bilerne, så bamsens røde bil kan køre ud. Skub brikkerne på plads, til billedet er samlet. Tegn en vej mellem figurerne, til pladen er fyldt. Med stjerner og top 100.",
             Billeder("hovedbrud", 5), Status: GameStatus.CanTry, InspiredBy: "Rush Hour, opfundet af Nob Yoshigahara i 1970'erne, det klassiske 15-spil fra 1870'erne og Flow Free fra Big Duck Games"),
         new("/spil/pizza/", "Stjær Pizza",
             "Dyrene bestiller pizza i dit pizzeria. Læg tomat og ost helt ud til kanten, bag pizzaen i ovnen, og skær den med pizzahjulet. Er den præcis som bestilt, får du fuld betaling.",
