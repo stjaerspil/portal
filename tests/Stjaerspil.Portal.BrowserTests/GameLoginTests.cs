@@ -117,7 +117,7 @@ public partial class GameLoginTests(TestspilFixture fx) : IClassFixture<Testspil
     [Fact]
     public async Task Game_reports_its_visit_and_time_without_doing_anything()
     {
-        await using var context = await fx.Browser.NewContextAsync();
+        await using var context = await fx.Browser.NewContextAsync(new() { UserAgent = "Mozilla/5.0 (Macintosh) Safari/605.1.15" });
         var page = await context.NewPageAsync();
         // Tests tælles ikke, så her ligner browseren en almindelig. Uret styres, så der ikke skal ventes.
         await page.AddInitScriptAsync("Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false })");
