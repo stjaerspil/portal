@@ -41,6 +41,19 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
         return (context, page, errors);
     }
 
+    /// <summary>En finger trækker kortet fra midten op mod venstre og slipper i fart. Svarer med udsnittet, lige før fingeren slipper.</summary>
+    private const string Svirp = """
+        async () => {
+          const kort = document.getElementById('kort'), x = innerWidth / 2, y = innerHeight / 2;
+          const send = (navn, n) => kort.dispatchEvent(new PointerEvent(navn, { pointerId: 7, isPrimary: true, bubbles: true, clientX: x - n * 30, clientY: y - n * 12 }));
+          send('pointerdown', 0);
+          for (let n = 1; n <= 6; n++) { await new Promise(f => setTimeout(f, 12)); send('pointermove', n); }
+          const sluppet = stjaerKort.udsnit();
+          send('pointerup', 6);
+          return sluppet;
+        }
+        """;
+
     private static Task KlarAsync(IPage page) => Assertions.Expect(page.Locator("html")).ToHaveAttributeAsync("data-kort", "klar");
 
     private static async Task<(float X, float Y)> PunktAsync(IPage page, string js)
@@ -254,6 +267,155 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
         Assert.Empty(errors);
     }
 
+    /// <summary>Finger nede på hele øen viser, hvad trykket gør: egnen lyser, og dens ikoner løfter sig. Det andet tryk i et dobbelttryk sluges.</summary>
+    [Fact]
+    public async Task Region_lights_up_under_the_finger_and_a_double_tap_opens_nothing()
+    {
+        var (context, page, errors) = await OpenAsync("iPad (gen 7) landscape", reducedMotion: false);
+        await using var _ = context;
+        await KlarAsync(page);
+        var (x, y) = await PunktAsync(page, "stjaerKort.punkt('hallen')");
+
+        await page.Mouse.MoveAsync(x, y);
+        await page.Mouse.DownAsync();
+        Assert.Equal("by", await page.EvaluateAsync<string?>("() => stjaerKort.nedEgn()"));
+        Assert.True(await page.EvaluateAsync<bool>("() => stjaerKort.ikoner().some(i => i.id === 'hallen' && i.loeftet)"));
+        Assert.False(await page.EvaluateAsync<bool>("() => stjaerKort.ikoner().some(i => i.id === 'remisen' && i.loeftet)"));
+        await page.Mouse.UpAsync();
+        Assert.Null(await page.EvaluateAsync<string?>("() => stjaerKort.nedEgn()"));
+        Assert.Equal("by", await page.EvaluateAsync<string?>("() => stjaerKort.egn()"));
+        // Kortet flyver: fingeren rammer igen, dér hvor ikonet er på vej hen. Intet åbner. Trykket laves inde på siden, mens flyvningen
+        // er helt ny, så en travl testmaskine ikke kommer for sent
+        await page.EvaluateAsync("() => stjaerKort.vis(null)");
+        Assert.True(await page.EvaluateAsync<bool>("""
+            () => {
+              const kort = document.getElementById('kort'), p = stjaerKort.punkt('hallen');
+              const tryk = q => { for (const navn of ['pointerdown', 'pointerup']) kort.dispatchEvent(new PointerEvent(navn, { pointerId: 7, isPrimary: true, bubbles: true, clientX: q.x, clientY: q.y })); };
+              tryk(p);
+              const flyver = stjaerKort.flyver();
+              tryk({ x: innerWidth / 2, y: innerHeight / 2 }); tryk(p);
+              return flyver;
+            }
+            """));
+        await page.WaitForFunctionAsync("() => !stjaerKort.flyver()");
+        Assert.False(await page.EvaluateAsync<bool>("() => stjaerKort.aabner()"));
+        Assert.Contains("ind", await page.EvaluateAsync<string[]>("() => stjaerKort.lyde()"));
+        Assert.EndsWith("/", page.Url);
+        Assert.Empty(errors);
+    }
+
+    /// <summary>Slippes kortet i fart, glider det videre og falder til ro inden for øen. Trækkes det ud over kanten, fjedrer det tilbage.</summary>
+    [Fact]
+    public async Task Map_glides_after_a_flick_and_springs_back_from_the_edge()
+    {
+        var (context, page, errors) = await OpenAsync("iPad (gen 7) landscape", reducedMotion: false);
+        await using var _ = context;
+        await KlarAsync(page);
+        await page.EvaluateAsync("() => stjaerKort.vis('by')");
+        var size = page.ViewportSize!;
+        float mx = size.Width / 2f, my = size.Height / 2f;
+
+        var foer = await page.EvaluateAsync<float[]>("() => stjaerKort.udsnit()");
+        // Svirpet laves inde på siden, så farten ikke afhænger af, hvor travlt testmaskinen har det
+        var sluppet = await page.EvaluateAsync<float[]>(Svirp);
+        Assert.True(await page.EvaluateAsync<bool>("() => stjaerKort.glider()"), "Kortet glider ikke videre");
+        await page.WaitForFunctionAsync("() => !stjaerKort.glider()", null, new() { Timeout = 5000 });
+        var efter = await page.EvaluateAsync<float[]>("() => stjaerKort.udsnit()");
+        Assert.True(sluppet[0] > foer[0] && efter[0] > sluppet[0], $"Kortet gled ikke videre: {foer[0]} {sluppet[0]} {efter[0]}");
+        Assert.EndsWith("/", page.Url);
+
+        // Langt ud over kanten: mens fingeren holder, er kortet uden for øen, og når den slipper, kommer det tilbage
+        await page.Mouse.MoveAsync(mx, my);
+        await page.Mouse.DownAsync();
+        await page.Mouse.MoveAsync(mx + 1200, my + 900, new() { Steps = 4 });
+        Assert.True(await page.EvaluateAsync<bool>("() => stjaerKort.udsnit()[0] < -1610 && stjaerKort.udsnit()[1] < -860"), "Kanten giver ikke efter");
+        await page.Mouse.UpAsync();
+        await page.WaitForFunctionAsync("() => !stjaerKort.flyver() && stjaerKort.udsnit()[0] >= -1610 && stjaerKort.udsnit()[1] >= -860", null, new() { Timeout = 5000 });
+        Assert.Empty(errors);
+    }
+
+    /// <summary>Intet tryk er dødt: ringe i vandet, en delfin, der springer, og en figur, der svarer, i det samme fingeren rammer.</summary>
+    [Fact]
+    public async Task Taps_beside_the_games_get_an_answer_and_figures_react()
+    {
+        var (context, page, errors) = await OpenAsync("iPad (gen 7) landscape", reducedMotion: false);
+        await using var _ = context;
+        await KlarAsync(page);
+        await page.EvaluateAsync("() => stjaerKort.vis('havn')");
+        Assert.Equal("havn", await page.EvaluateAsync<string?>("() => stjaerKort.egn()"));
+
+        // Ude i vandet
+        var (vx, vy) = await PunktAsync(page, "stjaerKort.skaerm(24, 31)");
+        await page.Touchscreen.TapAsync(vx, vy);
+        Assert.Equal("plask", await page.EvaluateAsync<string>("() => stjaerKort.lyde().at(-1)"));
+        await page.WaitForFunctionAsync("() => stjaerKort.svar() === 0");
+        // En delfin
+        var (dx, dy) = await PunktAsync(page, "stjaerKort.skaerm(30, 27)");
+        await page.Touchscreen.TapAsync(dx, dy - 8);
+        Assert.Equal("pip", await page.EvaluateAsync<string>("() => stjaerKort.lyde().at(-1)"));
+        Assert.Equal("havn", await page.EvaluateAsync<string?>("() => stjaerKort.egn()"));
+
+        // Bæveren går på stranden. Den svarer på finger nede, også fra hele øen, og trykket zoomer ikke ind
+        await page.EvaluateAsync("() => stjaerKort.vis(null)");
+        await page.WaitForFunctionAsync("() => stjaerKort.figurer().some(f => f.id === 'vbaever' && f.x > 0)");
+        Assert.Equal(4, await page.EvaluateAsync<int>("() => stjaerKort.figurer().length"));
+        var (bx, by) = await PunktAsync(page, "stjaerKort.figurer().find(f => f.id === 'vbaever')");
+        await page.Mouse.MoveAsync(bx, by);
+        await page.Mouse.DownAsync();
+        Assert.Equal("boing", await page.EvaluateAsync<string>("() => stjaerKort.lyde().at(-1)"));
+        await page.Mouse.UpAsync();
+        Assert.Null(await page.EvaluateAsync<string?>("() => stjaerKort.egn()"));
+        await page.WaitForFunctionAsync("() => !stjaerKort.figurer().some(f => f.svarer)");
+        Assert.EndsWith("/", page.Url);
+        Assert.Empty(errors);
+    }
+
+    /// <summary>Et spil åbner gennem en cirkel, der vokser ud fra ikonet. Efter ni sekunders stilhed gør et ikon mere ud af sig.</summary>
+    [Fact]
+    public async Task Game_opens_through_the_circle_and_an_icon_calls_louder_after_silence()
+    {
+        var (context, page, errors) = await OpenAsync("iPad (gen 7) landscape", reducedMotion: false);
+        await using var _ = context;
+        await KlarAsync(page);
+        await page.EvaluateAsync("() => stjaerKort.seSted('hallen')");
+        Assert.False(await page.EvaluateAsync<bool>("() => stjaerKort.ikoner().some(i => i.stor)"));
+        await page.EvaluateAsync("() => stjaerKort.stille(10000)");
+        await page.WaitForFunctionAsync("() => stjaerKort.ikoner().some(i => i.stor && i.gor)", null, new() { Timeout = 8000 });
+        // Bagefter er der ro igen
+        await page.WaitForFunctionAsync("() => !stjaerKort.ikoner().some(i => i.stor)");
+
+        var (x, y) = await PunktAsync(page, "stjaerKort.punkt('hallen')");
+        await page.Touchscreen.TapAsync(x, y);
+        Assert.Equal("aabn", await page.EvaluateAsync<string>("() => stjaerKort.lyde().at(-1)"));
+        // Mens spillet åbner, gør et tryk mere ingenting
+        await page.Touchscreen.TapAsync(x + 200, y);
+        await page.WaitForURLAsync("**/privatliv");
+        await page.GoBackAsync();
+        await KlarAsync(page);
+        await page.WaitForFunctionAsync("() => !stjaerKort.aabner()");
+        Assert.Equal("by", await page.EvaluateAsync<string?>("() => stjaerKort.egn()"));
+        Assert.Empty(errors);
+    }
+
+    /// <summary>Med "reducer bevægelse" er det nye slået fra: kortet glider ikke, intet ikon hopper af sig selv, og spillet åbner uden cirklen.</summary>
+    [Fact]
+    public async Task Reduced_motion_turns_the_new_motion_off()
+    {
+        var (context, page, errors) = await OpenAsync("iPad (gen 7) landscape", reducedMotion: true);
+        await using var _ = context;
+        await KlarAsync(page);
+        await page.EvaluateAsync("() => stjaerKort.vis('by')");
+        await page.EvaluateAsync<float[]>(Svirp);
+        Assert.False(await page.EvaluateAsync<bool>("() => stjaerKort.glider()"));
+        await page.EvaluateAsync("() => stjaerKort.stille(10000)");
+        await page.WaitForTimeoutAsync(400);
+        Assert.False(await page.EvaluateAsync<bool>("() => stjaerKort.ikoner().some(i => i.stor || i.gor)"));
+        await TapAsync(page, "hallen");
+        Assert.False(await page.EvaluateAsync<bool>("() => stjaerKort.aabner()"));
+        await page.WaitForURLAsync("**/privatliv");
+        Assert.Empty(errors);
+    }
+
     [Fact]
     public async Task Cars_and_tractors_drive_on_the_roads()
     {
@@ -335,6 +497,21 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
         await lyd.TapAsync();
         await Assertions.Expect(html).ToHaveAttributeAsync("data-lyd", "spiller");
         await Assertions.Expect(lyd).ToContainTextAsync("Lyd er tændt");
+
+        // Kortets egne lyde er de ni, kortet kan bede om, og de kan tegnes til en fil (det gør appen).
+        Assert.Equal(new[] { "ned", "ind", "ud", "aabn", "laast", "boing", "pip", "pling", "plask" }, await page.EvaluateAsync<string[]>("() => StjaerLandsby.kortlyde"));
+        Assert.True(await page.EvaluateAsync<bool>("""
+            async () => {
+              for (const navn of StjaerLandsby.kortlyde) {
+                const c = new OfflineAudioContext(1, 22050, 44100);
+                StjaerLandsby.kortlyd(c, c.destination, 0, navn);
+                const d = (await c.startRendering()).getChannelData(0);
+                if (!d.some(v => Math.abs(v) > .01)) return false;
+              }
+              stjaerKortLyd('findes-ikke');
+              return true;
+            }
+            """));
 
         Assert.Empty(errors);
     }

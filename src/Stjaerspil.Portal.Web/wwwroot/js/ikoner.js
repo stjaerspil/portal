@@ -1,7 +1,8 @@
 /* Spillenes ikoner på forsidens kort: tegner dem, bevæger dem og finder det, en finger rammer. Bruges af kort.js.
    Tegningerne og deres bevægelser ligger i kort-data.js og /kort/ikon-*.webp, tegnet på forhånd af tools/kort/ikoner.js.
    Finger nede: ikonet skifter til sin egen stilling med det samme, for et tryk varer kun brøkdele af et sekund.
-   Af sig selv: ét åbent spil ad gangen viser, hvad man laver i det. Låste spil står i gråt bag et hegn. */
+   Af sig selv: ét åbent spil ad gangen viser, hvad man laver i det, og alle åbne ånder en anelse, så øen aldrig står helt stille.
+   Har ingen rørt skærmen længe, gør det næste ikon mere ud af sig: det hopper, og en ring breder sig. Låste spil står i gråt bag et hegn. */
 (() => {
 'use strict';
 const NED = 50, MINDST = 120, TILBAGE = 140, PAUSE = 2500;   // ms: ned i stillingen, vises mindst, fjedrer tilbage, mellem to animationer
@@ -23,7 +24,8 @@ const IRO = [0, 0, 0, 1, 1, 0];
 window.StjaerIkoner = ({ data, version, adresser, aabne, laaste, roligt, skift }) => {
   const steder = data.steder, baevere = new Set(BAEVERSTEDER.filter(id => laaste.includes(id)).slice(0, HOEJST_BAEVERE));
   const alle = [...aabne.map(id => [id, false]), ...laaste.map(id => [id, true])].filter(([id]) => steder[id])
-    .map(([id, laast]) => ({ id, laast, x: steder[id].x, y: steder[id].y, ned: 0, slip: 0, gor: 0 })).sort((a, b) => a.y - b.y);
+    .map(([id, laast]) => ({ id, laast, x: steder[id].x, y: steder[id].y, ned: 0, slip: 0, gor: 0, stor: false, l0: 0, lm: 0, lt: 0 })).sort((a, b) => a.y - b.y);
+  alle.forEach((o, n) => { o.fase = n * 2.4; });
   const ved = {};
   alle.forEach(o => { ved[o.id] = o; });
 
@@ -33,7 +35,12 @@ window.StjaerIkoner = ({ data, version, adresser, aabne, laaste, roligt, skift }
     const a = ark[navn] || (ark[navn] = []);
     if (a[n]) return;
     const i = a[n] = { img: new Image(), klar: false };
-    i.img.onload = () => { i.klar = true; skift(); };
+    const klar = () => { i.klar = true; skift(); };
+    // Billedet gøres klar ved siden af, så det ikke giver et hak, første gang det tegnes
+    i.img.onload = () => {
+      if (window.createImageBitmap) createImageBitmap(i.img).then(b => { i.img = b; klar(); }, klar);
+      else if (i.img.decode) i.img.decode().then(klar, klar); else klar();
+    };
     i.img.onerror = () => { i.fejl = (i.fejl || 0) + 1; if (i.fejl < 3) setTimeout(() => { a[n] = undefined; skift(); }, 2000); };
     const fil = `${navn}-${NIVEAUER[n][0]}`;
     i.img.src = adresser[fil] || `/kort/${fil}.webp?v=${version}`;
@@ -99,14 +106,16 @@ window.StjaerIkoner = ({ data, version, adresser, aabne, laaste, roligt, skift }
   const stoerrelse = (o, p) => o.laast ? (240 * p < 80 ? .9 : .8) : 1;   // p = punkter på skærmen pr. enhed på kortet
   const synlige = vb => alle.filter(o => o.x > vb[0] + 40 && o.x < vb[0] + vb[2] - 40 && o.y > vb[1] + 80 && o.y < vb[1] + vb[3]);
 
+  // hvor meget ikonet er løftet, fordi en finger hviler på dets egn: 0..1
+  const loeftet = (o, nu) => roligt || !o.lt ? o.lm : o.l0 + (o.lm - o.l0) * Math.min(1, (nu - o.lt) / 90);
   let naeste = 0, tur = -1, levende = false;
-  function kald(vb, nu) {
-    if (roligt) return;
+  function kald(vb, nu, stor) {
+    if (roligt) return false;
     if (!naeste) naeste = nu + PAUSE / 2;
-    if (nu < naeste) return;
+    if (nu < naeste) return false;
     naeste = nu + PAUSE;
     const mulige = synlige(vb).filter(o => !o.laast && !o.ned);
-    if (!mulige.length) return;
+    if (!mulige.length) return false;
     // ikke naboen hver gang: spring et stykke frem i rækken. Springet og antallet må ikke have en fælles faktor, for så vinker nogle aldrig
     const faelles = (a, b) => b ? faelles(b, a % b) : a;
     let spring = Math.max(1, Math.floor(mulige.length * .38));
@@ -114,24 +123,31 @@ window.StjaerIkoner = ({ data, version, adresser, aabne, laaste, roligt, skift }
     tur = (tur + spring) % mulige.length;
     if (mulige[tur].id === kald.sidst) tur = (tur + 1) % mulige.length;
     kald.sidst = mulige[tur].id;
-    mulige[tur].gor = nu;
+    mulige[tur].gor = nu; mulige[tur].stor = !!stor;
+    return true;
   }
 
-  function tegn(c, vb, k, dpr, nu, iRo) {
+  function tegn(c, vb, k, dpr, nu, iRo, stor) {
     levende = false;
-    if (iRo && !alle.some(o => o.ned)) kald(vb, nu); else naeste = nu + PAUSE;
+    let startet = false;
+    if (iRo && !alle.some(o => o.ned)) startet = kald(vb, nu, stor); else naeste = nu + PAUSE;
     for (const o of alle) {
       // også uden for skærmen, ellers bliver et ikon, der trækkes væk, ved med at være nede
       const p = nede(o, nu), s = stoerrelse(o, k / dpr);
       if (o.x + 170 < vb[0] || o.x - 170 > vb[0] + vb[2] || o.y + 60 < vb[1] || o.y - 330 > vb[1] + vb[3]) continue;
       const d = steder[o.id][o.laast ? 'laast' : 'aaben'], a = vaelg((o.laast ? 'laast-' : 'ikon-') + o.id, k * s);
       let sek = -1;
-      if (o.gor) { sek = Math.max(0, (nu - o.gor) / 1000); if (sek > (o.laast ? VINK / 1000 : varighed(d.t))) { o.gor = 0; sek = -1; } }
+      const laengde = o.laast ? VINK / 1000 : varighed(d.t);
+      if (o.gor) { sek = Math.max(0, (nu - o.gor) / 1000); if (sek > laengde) { o.gor = 0; o.stor = false; sek = -1; } }
       if (p) sek = -1;
-      if (p || sek >= 0) levende = true;
+      const l = loeftet(o, nu);
+      if (p || sek >= 0 || (l > 0 && l < 1) || (o.lt && nu - o.lt < 120)) levende = true;
       if (!a) continue;
+      // i hvile ånder et åbent ikon; på sin store tur hopper det to gange
+      const aand = roligt || o.laast ? 0 : Math.sin(nu / 3200 * 2 * Math.PI + o.fase);
+      const hop = o.stor && sek >= 0 ? Math.abs(Math.sin(sek / laengde * 2 * Math.PI)) * 34 : 0;
       c.save();
-      c.translate(o.x, o.y); c.scale(s * (1 + .05 * p), s * (1 - .07 * p)); c.translate(-120, -219);
+      c.translate(o.x, o.y - (14 * l + hop) * s); c.scale(s * (1 + .05 * p + .08 * l + .012 * aand), s * (1 - .07 * p + .08 * l + .028 * aand)); c.translate(-120, -219);
       if (!o.laast && !p && sek < 0) stempel(c, a, d.r[d.hv]);
       else if (!o.laast) {
         if (d.sk !== undefined) stempel(c, a, d.r[d.sk]);
@@ -149,13 +165,26 @@ window.StjaerIkoner = ({ data, version, adresser, aabne, laaste, roligt, skift }
         }
       }
       c.restore();
+      if (o.stor && sek >= 0) {
+        const f = Math.min(1, sek / 1.1);
+        c.globalAlpha = 1 - f; c.lineWidth = 7; c.strokeStyle = '#fff'; c.beginPath(); c.arc(o.x, o.y - 105 * s, (70 + 120 * f) * s, 0, 7); c.stroke(); c.globalAlpha = 1;
+      }
     }
+    return startet;
+  }
+  // ét ikon i hvile, tegnet for sig: det, der åbner, ligger oven på alt andet
+  function tegnEn(c, id, k) {
+    const o = ved[id], d = steder[id].aaben, a = vaelg('ikon-' + id, k);
+    if (!a) return;
+    c.save(); c.translate(o.x - 120, o.y - 219); stempel(c, a, d.r[d.hv]); c.restore();
   }
 
   return {
     har: id => !!ved[id],
     sted: id => ved[id],
-    tegn,
+    tegn, tegnEn,
+    // de ikoner, der skal løfte sig, fordi en finger hviler på deres egn
+    loeft(ids) { const nu = performance.now(); for (const o of alle) { const m = ids.includes(o.id) ? 1 : 0; if (o.lm !== m) { o.l0 = loeftet(o, nu); o.lm = m; o.lt = nu; } } skift(); },
     levende: () => levende || alle.some(o => o.ned || o.gor),
     midte: id => [ved[id].x, ved[id].y - 105],
     kasse: id => [ved[id].x - 120, ved[id].y - 219, 240, 240],
@@ -172,7 +201,7 @@ window.StjaerIkoner = ({ data, version, adresser, aabne, laaste, roligt, skift }
     // Løft fingeren. Svarer med, hvor mange ms stillingen stadig skal ses
     slip(id) { const o = ved[id], nu = performance.now(); if (!o.ned) return 0; if (!o.slip) o.slip = Math.max(nu, o.ned + MINDST); skift(); return Math.max(0, o.slip - nu); },
     vink(id) { if (!roligt) ved[id].gor = performance.now() + MINDST + TILBAGE; skift(); },
-    status: () => alle.map(o => ({ id: o.id, laast: o.laast, ned: !!o.ned, gor: !!o.gor })),
+    status: () => alle.map(o => ({ id: o.id, laast: o.laast, ned: !!o.ned, gor: !!o.gor, stor: o.stor, loeftet: o.lm === 1 })),
   };
 };
 })();
