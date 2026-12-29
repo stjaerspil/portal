@@ -7,21 +7,24 @@ public class GameShelfTests
     private static readonly string[] Published =
     [
         "/spil/aoe1/", "/spil/aoe2/", "/spil/fabrikken/", "/spil/tog/", "/spil/expressen/", "/spil/grand-prix/", "/spil/bondegaarden/", "/spil/vovsen-bella/",
-        "/spil/ormen/", "/spil/braetspil/", "/spil/hovedbrud/", "/spil/ryd-op/", "/spil/pizza/", "/spil/dj/", "/spil/hullet/", "/spil/mini/fiskeren/",
+        "/spil/ormen/", "/spil/braetspil/", "/spil/hovedbrud/", "/spil/ryd-op/", "/spil/pizza/", "/spil/dj/", "/spil/hullet/", "/spil/dinokamp/", "/spil/dyrefrisoeren/", "/spil/mini/fiskeren/",
     ];
 
     private static IReadOnlyList<GameRow> Rows(params IEnumerable<string> urls) =>
         GameShelf.Rows([.. urls.Select(u => new GameLink { Place = "kirken", Name = $"Navn {u}", Url = u })]);
 
     [Fact]
-    public void All_published_games_fill_three_places_of_each_kind()
+    public void All_published_games_have_a_picture_and_fill_the_front()
     {
         var rows = Rows(Published);
 
         Assert.Equal(["byg", "koer", "dyr", "taenk", "leg"], rows.Select(r => r.Kind.Id));
-        Assert.All(rows, r => { Assert.Equal(GameShelf.SlotsPerKind, r.Slots); Assert.Empty(r.More); });
+        Assert.All(rows, r => { Assert.Equal(GameShelf.SlotsPerKind, r.OnFront.Sum(c => c.Slots)); Assert.All(r.OnFront.Concat(r.More).SelectMany(c => c.Parts), p => Assert.NotNull(p.Icon)); });
+        // Dyrene er der flest af: de nyeste er på forsiden, og to ældre er bag knappen.
+        Assert.Equal(["Bondegården", "Dinokamp", "Dyrefrisøren"], rows[2].OnFront.Select(c => c.Title));
+        Assert.Equal(["Vovsen Bella", "Ormen"], rows[2].More.Select(c => c.Title));
         // Hvert spil er med én gang, og de små spil er ikke med.
-        var urls = rows.SelectMany(r => r.OnFront).SelectMany(c => c.Parts).Select(p => p.Url);
+        var urls = rows.SelectMany(r => r.OnFront.Concat(r.More)).SelectMany(c => c.Parts).Select(p => p.Url);
         Assert.Equal(Published.Where(u => !u.Contains("/mini/")).Order(), urls.Order());
     }
 

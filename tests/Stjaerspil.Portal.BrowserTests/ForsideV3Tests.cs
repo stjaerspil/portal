@@ -7,7 +7,7 @@ namespace Stjaerspil.Portal.BrowserTests;
 public sealed class ForsideV3Fixture : BrowserFixture
 {
     public static readonly string[] Games =
-        ["aoe1", "aoe2", "fabrikken", "tog", "expressen", "grand-prix", "bondegaarden", "vovsen-bella", "ormen", "braetspil", "hovedbrud", "ryd-op", "pizza", "dj", "hullet", "nyt"];
+        ["aoe1", "aoe2", "fabrikken", "tog", "expressen", "grand-prix", "bondegaarden", "vovsen-bella", "ormen", "braetspil", "hovedbrud", "ryd-op", "pizza", "dj", "hullet", "dinokamp", "dyrefrisoeren", "nyt"];
 
     protected override void ConfigurePortal(IWebHostBuilder builder)
     {
@@ -62,13 +62,18 @@ public class ForsideV3Tests(ForsideV3Fixture fx) : IClassFixture<ForsideV3Fixtur
         await Assertions.Expect(page).ToHaveURLAsync(fx.BaseUrl + "/forside-v3?slags=leg");
         Assert.Empty(await page.EvaluateAsync<string[]>(Check, Targets + ", .v3-hjem"));
 
+        // Dyrene har to mere.
+        await page.Locator(".v3-knap[data-slags=dyr]").TapAsync();
+        await Assertions.Expect(visible).ToHaveCountAsync(5);
+        Assert.Empty(await page.EvaluateAsync<string[]>(Check, Targets + ", .v3-hjem"));
+
         await page.Locator(".v3-knap[data-slags=byg]").TapAsync();
         await Assertions.Expect(visible).ToHaveCountAsync(2);
         Assert.Empty(await page.EvaluateAsync<string[]>(Check, Targets + ", .v3-hjem"));
 
         // Browserens tilbage-knap går et skridt, og huset går til hele forsiden.
         await page.GoBackAsync();
-        await Assertions.Expect(visible).ToHaveCountAsync(4);
+        await Assertions.Expect(visible).ToHaveCountAsync(5);
         await page.GetByTestId("v3-hjem").TapAsync();
         await Assertions.Expect(visible).ToHaveCountAsync(14);
         Assert.Empty(errors);
