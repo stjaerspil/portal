@@ -27,6 +27,6 @@ Find den her: `$STJAER_VAULT`, `../vault` eller `~/GIT/StjaerSpillet`. Ellers: `
 
 ```bash
 dotnet run --project src/Stjaerspil.Portal.Web   # kræver PostgreSQL, se README; SMS'er ses på /dev/sms
-dotnet test                                      # integrationstests kræver Docker, browsertests Chromium
+dotnet test                                      # integrationstests kræver Docker, browsertests Chromium og WebKit
 dotnet run tools/license-check.cs
 ```

@@ -1,5 +1,6 @@
 /* Developer mode på bykortet (games#295): en voksen taster en firecifret kode og kan så se og åbne spil under udvikling.
-   Koden tjekkes på serveren. Fanen får en nøgle, der ligger i sessionStorage, så den forsvinder med fanen. Filen skal ligge før kort.js. */
+   Koden tjekkes på serveren. Fanen får en nøgle, der ligger i sessionStorage, så den forsvinder med fanen, og som fornyes ved hvert svar.
+   Filen skal ligge før kort.js. */
 (() => {
 'use strict';
 const NOEGLE = 'stjaer:udvikler', SPIL = 'stjaer:udvikler-spil', LIGE = 'stjaer:udvikler-lige', API = '/api/v1/developer', TIME = 3600000, DUG = 500;
@@ -27,6 +28,7 @@ if (noegle) {
   let svar = 0;
   try { x.open('GET', API, false); x.setRequestHeader('X-Stjaer-Udvikler', noegle); x.send(); svar = x.status; } catch { /* uden net: kun de udgivne spil */ }
   if (svar === 200) {
+    lager.setItem(NOEGLE, x.getResponseHeader('X-Stjaer-Udvikler') || noegle);
     const spil = JSON.parse(x.responseText).games, nav = document.getElementById('spil');
     const liste = nav.querySelector('ul') || nav.appendChild(document.createElement('ul'));
     for (const g of spil) {
@@ -53,7 +55,7 @@ if (lager.getItem(NOEGLE)) {
   fra.addEventListener('click', () => {
     if (slut) return;
     fra.disabled = true;
-    fetch(API, { method: 'DELETE', headers: { 'X-Stjaer-Udvikler': noegle } }).catch(() => {}).then(luk);
+    fetch(API, { method: 'DELETE', headers: { 'X-Stjaer-Udvikler': lager.getItem(NOEGLE) || noegle } }).catch(() => {}).then(luk);
   });
   window.stjaerUdviklerSlut = luk;   // serveren siger, at timen er gået (sdk/udvikler.js)
   // Har kortet ligget fremme i over en time, må det første tryk ikke åbne noget

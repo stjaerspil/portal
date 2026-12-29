@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
@@ -13,8 +14,11 @@ public class DeveloperModeTests
     private const string Wrong = "1111";
     private readonly FakeTimeProvider _clock = new(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero));
 
+    // De samme nøgler hver gang, som når portalen genstarter og læser dem fra databasen.
+    private readonly IDataProtectionProvider _keys = new EphemeralDataProtectionProvider();
+
     private DeveloperMode Mode(string? code = Code) =>
-        new(Options.Create(new DeveloperModeOptions { Code = code }), _clock, NullLogger<DeveloperMode>.Instance);
+        new(Options.Create(new DeveloperModeOptions { Code = code }), _clock, _keys, NullLogger<DeveloperMode>.Instance);
 
     [Theory]
     [InlineData(null)]
@@ -30,7 +34,7 @@ public class DeveloperModeTests
         Assert.False(mode.IsEnabled);
         Assert.Equal(DeveloperStart.WrongCode, mode.Start("a", code, out var key));
         Assert.Null(key);
-        Assert.False(mode.Touch(key));
+        Assert.Null(mode.Touch(key));
     }
 
     [Fact]
@@ -43,11 +47,43 @@ public class DeveloperModeTests
         for (var i = 0; i < 3; i++)
         {
             _clock.Advance(TimeSpan.FromMinutes(60));
-            Assert.True(mode.Touch(key));
+            Assert.NotNull(key = mode.Touch(key));
         }
         _clock.Advance(TimeSpan.FromMinutes(60) + TimeSpan.FromSeconds(1));
-        Assert.False(mode.Touch(key));
-        Assert.False(mode.Touch(key));
+        Assert.Null(mode.Touch(key));
+        Assert.Null(mode.Touch(key));
+    }
+
+    [Fact]
+    public void Survives_a_restart_but_the_hour_goes_on()
+    {
+        Mode().Start("a", Code, out var key);
+        _clock.Advance(TimeSpan.FromMinutes(50));
+        key = Mode().Touch(key);
+        Assert.NotNull(key);
+        _clock.Advance(TimeSpan.FromMinutes(60));
+        Assert.NotNull(Mode().Touch(key));
+        _clock.Advance(TimeSpan.FromSeconds(1));
+        Assert.Null(Mode().Touch(key));
+    }
+
+    [Fact]
+    public void A_new_code_or_none_ends_old_keys()
+    {
+        Mode().Start("a", Code, out var key);
+        Assert.Null(Mode("2222").Touch(key));
+        Assert.Null(Mode(null).Touch(key));
+        Assert.NotNull(Mode().Touch(key));
+    }
+
+    [Fact]
+    public void Only_this_servers_keys_count_and_the_code_cannot_be_read_from_them()
+    {
+        var mode = Mode();
+        mode.Start("a", Code, out var key);
+        Assert.Null(mode.Touch(key![..^2]));
+        Assert.Null(mode.Touch(_keys.CreateProtector("noget andet").Protect($"{Code}|{Guid.NewGuid():N}|{_clock.GetUtcNow().UtcTicks}")));
+        Assert.DoesNotContain($"{Code}|", System.Text.Encoding.Latin1.GetString(Convert.FromBase64String(key.Replace('-', '+').Replace('_', '/').PadRight((key.Length + 3) / 4 * 4, '='))));
     }
 
     [Fact]
@@ -58,12 +94,14 @@ public class DeveloperModeTests
         mode.Start("a", Code, out var second);
         Assert.NotEqual(first, second);
 
+        var renewed = mode.Touch(first);
         mode.End(first);
 
-        Assert.False(mode.Touch(first));
-        Assert.True(mode.Touch(second));
-        Assert.False(mode.Touch("gæt"));
-        Assert.False(mode.Touch(null));
+        Assert.Null(mode.Touch(first));
+        Assert.Null(mode.Touch(renewed));
+        Assert.NotNull(mode.Touch(second));
+        Assert.Null(mode.Touch("gæt"));
+        Assert.Null(mode.Touch(null));
     }
 
     [Fact]
@@ -101,7 +139,7 @@ public class DeveloperModeTests
         for (var i = 0; i < DeveloperMode.MaxWrongPerDay; i++) Assert.Equal(DeveloperStart.WrongCode, mode.Start($"ip{i}", Wrong, out _));
 
         Assert.Equal(DeveloperStart.Paused, mode.Start("ny", Code, out _));
-        Assert.True(mode.Touch(key));   // den, der allerede er i gang, mærker det ikke
+        Assert.NotNull(mode.Touch(key));   // den, der allerede er i gang, mærker det ikke
 
         _clock.Advance(TimeSpan.FromDays(1));
         Assert.Equal(DeveloperStart.Started, mode.Start("ny", Code, out _));

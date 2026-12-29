@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
@@ -19,7 +21,32 @@ public sealed class DeveloperModeFixture : BrowserFixture
         builder.UseSetting("FrontPage:Games:0:Place", "hallen");
         builder.UseSetting("FrontPage:Games:0:Name", "Udgivet");
         builder.UseSetting("FrontPage:Games:0:Url", "/spil/udgivet/");
-        builder.ConfigureServices(s => s.Replace(ServiceDescriptor.Singleton<TimeProvider>(Clock)));
+        builder.ConfigureServices(s =>
+        {
+            s.Replace(ServiceDescriptor.Singleton<TimeProvider>(Clock));
+            s.AddSingleton<IStartupFilter>(new GameHost());
+        });
+    }
+
+    /// <summary>Tomme spil på /spil/ med de samme headers som spillenes egen vært (games: host/Games.Web/SecurityHeaders.cs).</summary>
+    private sealed class GameHost : IStartupFilter
+    {
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            app.Map("/spil", games => games.Run(http =>
+            {
+                var h = http.Response.Headers;
+                h.ContentSecurityPolicy = "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+                h["Cross-Origin-Opener-Policy"] = "same-origin";
+                h["Referrer-Policy"] = "strict-origin-when-cross-origin";
+                h.XContentTypeOptions = "nosniff";
+                h.CacheControl = "no-cache";
+                h.ContentType = "text/html; charset=utf-8";
+                return http.Response.WriteAsync("<!doctype html><head><meta name=\"viewport\" content=\"width=device-width\"><script src=\"/sdk/stjaer.js\"></script></head>"
+                    + "<body>Spil" + string.Concat(Enumerable.Repeat("<br>", 15)) + "<a href=\"/\" data-testid=\"home\">Til bykortet</a></body>");
+            }));
+            next(app);
+        };
     }
 }
 
@@ -28,16 +55,11 @@ public class DeveloperModeTests(DeveloperModeFixture fx) : IClassFixture<Develop
 {
     private static readonly string[] UnderDevelopment = [.. DeveloperGames.All.Select(g => g.Place)];
 
-    /// <summary>En browser, der ikke ligner en test, så besøg ville tælle. Spillene er tomme sider med SDK'en.</summary>
-    private async Task<(IBrowserContext Context, IPage Page, List<string> Calls, List<string> Errors)> OpenAsync(string device = "iPad (gen 7)")
+    /// <summary>En browser, der ikke ligner en test, så besøg ville tælle. Spillene er tomme sider med SDK'en (GameHost).</summary>
+    private async Task<(IBrowserContext Context, IPage Page, List<string> Calls, List<string> Errors)> OpenAsync(string device = "iPad (gen 7)", bool webKit = false)
     {
-        var context = await fx.Browser.NewContextAsync(new(fx.Playwright.Devices[device]) { ReducedMotion = ReducedMotion.Reduce });
+        var context = await (webKit ? await fx.WebKitAsync() : fx.Browser).NewContextAsync(new(fx.Playwright.Devices[device]) { ReducedMotion = ReducedMotion.Reduce });
         await context.AddInitScriptAsync("Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false })");
-        await context.RouteAsync("**/spil/**", r => r.FulfillAsync(new()
-        {
-            ContentType = "text/html; charset=utf-8",
-            Body = "<!doctype html><head><meta name=\"viewport\" content=\"width=device-width\"><script src=\"/sdk/stjaer.js\"></script></head><body>Spil</body>",
-        }));
         var (calls, errors) = (new List<string>(), new List<string>());
         context.Request += (_, r) =>
         {
@@ -62,15 +84,15 @@ public class DeveloperModeTests(DeveloperModeFixture fx) : IClassFixture<Develop
 
     private static async Task OpenKeypadAsync(IPage page)
     {
-        await page.Locator("#menu summary").ClickAsync();
-        await page.GetByTestId("udvikler").ClickAsync();
+        await page.Locator("#menu summary").TapAsync();
+        await page.GetByTestId("udvikler").TapAsync();
         await Assertions.Expect(page.Locator("#udvikler")).ToBeVisibleAsync();
         await page.WaitForTimeoutAsync(550);   // de første tryk bliver slugt med vilje
     }
 
     private static async Task TypeAsync(IPage page, string code)
     {
-        foreach (var digit in code) await page.Locator($"[data-ciffer='{digit}']").ClickAsync();
+        foreach (var digit in code) await page.Locator($"[data-ciffer='{digit}']").TapAsync();
     }
 
     private static async Task TurnOnAsync(IPage page)
@@ -208,6 +230,51 @@ public class DeveloperModeTests(DeveloperModeFixture fx) : IClassFixture<Develop
         await Assertions.Expect(Off(page)).ToHaveCountAsync(0);
         await ExpectPlacesAsync(page, ["hallen"]);
         Assert.Null(await page.EvaluateAsync<string?>("() => sessionStorage.getItem('stjaer:udvikler')"));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task In_and_out_of_games_keeps_it_on_also_when_the_portal_restarts(bool webKit)
+    {
+        var (context, page, _, _) = await OpenAsync("iPhone 13", webKit);
+        await using var _c = context;
+        await TurnOnAsync(page);
+
+        foreach (var restart in new[] { false, true })
+        {
+            await PlayAsync();
+            await page.GetByTestId("home").TapAsync();
+            await StillOnAsync();
+            await PlayAsync();
+            await page.GoBackAsync(new() { WaitUntil = WaitUntilState.Commit });
+            await StillOnAsync();
+
+            async Task PlayAsync()
+            {
+                await TapAsync(page, "tivoli");
+                await page.WaitForURLAsync("**/spil/tivoli/");
+                await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+                if (restart) await fx.RestartPortalAsync();
+                var reported = await page.RunAndWaitForResponseAsync(() => page.Touchscreen.TapAsync(50, 50), "**/api/v1/developer/activity");
+                Assert.Equal(204, reported.Status);
+            }
+        }
+
+        // Og den kan stadig slås fra.
+        await Off(page).TapAsync();
+        await Assertions.Expect(Off(page)).ToHaveCountAsync(0);
+        await ReadyAsync(page);
+        await ExpectPlacesAsync(page, ["hallen"]);
+
+        async Task StillOnAsync()
+        {
+            await page.WaitForURLAsync(fx.BaseUrl + "/");
+            await Assertions.Expect(Off(page)).ToBeVisibleAsync();
+            await ReadyAsync(page);
+            await ExpectPlacesAsync(page, ["hallen", .. UnderDevelopment]);
+            await Assertions.Expect(page.Locator(".udvikler-dug")).ToHaveCountAsync(0);
+        }
     }
 
     [Fact]

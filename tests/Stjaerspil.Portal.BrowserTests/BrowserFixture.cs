@@ -12,6 +12,7 @@ public class BrowserFixture : IAsyncLifetime
 {
     private readonly PostgreSqlContainer _db = new PostgreSqlBuilder("postgres:18-alpine").Build();
     private PortalApp? _app;
+    private IBrowser? _webKit;
 
     public IPlaywright Playwright { get; private set; } = null!;
     public IBrowser Browser { get; private set; } = null!;
@@ -56,8 +57,21 @@ public class BrowserFixture : IAsyncLifetime
         Port = new Uri(BaseUrl).Port;
     }
 
+    /// <summary>Samme motor som i alle browsere på iPhone og iPad. Startes kun af de tests, der bruger den.</summary>
+    public async Task<IBrowser> WebKitAsync() => _webKit ??= await Playwright.Webkit.LaunchAsync();
+
+    /// <summary>Som en udgivelse: en ny portal på den samme adresse og database.</summary>
+    public async Task RestartPortalAsync()
+    {
+        await _app!.DisposeAsync();
+        _app = new PortalApp(_db.GetConnectionString(), ConfigurePortal);
+        _app.UseKestrel(Port);
+        _app.StartServer();
+    }
+
     public async ValueTask DisposeAsync()
     {
+        if (_webKit is not null) await _webKit.DisposeAsync();
         if (Browser is not null) await Browser.DisposeAsync();
         Playwright?.Dispose();
         if (_app is not null) await _app.DisposeAsync();

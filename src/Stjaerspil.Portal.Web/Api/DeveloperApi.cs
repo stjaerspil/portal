@@ -6,7 +6,8 @@ namespace Stjaerspil.Portal.Web.Api;
 
 /// <summary>
 /// Developer mode: /api/v1/developer. Bruges kun af forsiden (js/udvikler.js) og af /sdk/udvikler.js, som melder aktivitet.
-/// Nøglen kommer altid i headeren <see cref="KeyHeader"/>, aldrig i en adresse, for adresser ender i logge. Er der ingen kode, svarer alt 404.
+/// Nøglen kommer altid i headeren <see cref="KeyHeader"/>, aldrig i en adresse, for adresser ender i logge. Ved hver aktivitet står en
+/// fornyet nøgle i svarets header af samme navn, og den bruger fanen fra da af. Er der ingen kode, svarer alt 404.
 /// </summary>
 public static class DeveloperApi
 {
@@ -21,7 +22,7 @@ public static class DeveloperApi
                 : ContentApi.Error(StatusCodes.Status404NotFound, "Findes ikke."));
         developer.MapPost("", Start);
         developer.MapGet("", Games);
-        developer.MapPost("/activity", (HttpContext http, DeveloperMode mode) => mode.Touch(Key(http)) ? Results.NoContent() : Ended());
+        developer.MapPost("/activity", (HttpContext http, DeveloperMode mode) => Renew(http, mode) ? Results.NoContent() : Ended());
         developer.MapDelete("", (HttpContext http, DeveloperMode mode) =>
         {
             mode.End(Key(http));
@@ -39,9 +40,16 @@ public static class DeveloperApi
 
     /// <summary>At åbne kortet er også aktivitet.</summary>
     private static IResult Games(HttpContext http, DeveloperMode mode, FrontPageGames published) =>
-        mode.Touch(Key(http))
+        Renew(http, mode)
             ? Results.Ok(new { games = DeveloperGames.NotOnMap(published.Get()).Select(g => new { place = g.Place, name = g.Name, url = g.Url }) })
             : Ended();
+
+    private static bool Renew(HttpContext http, DeveloperMode mode)
+    {
+        if (mode.Touch(Key(http)) is not { } key) return false;
+        http.Response.Headers[KeyHeader] = key;
+        return true;
+    }
 
     private static string? Key(HttpContext http) => http.Request.Headers[KeyHeader].ToString();
 

@@ -29,8 +29,8 @@ jobs:
       - name: Build
         run: dotnet build --no-restore -c Release
 
-      - name: Installér Chromium til browsertests
-        run: pwsh tests/Stjaerspil.Portal.BrowserTests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+      - name: Installér Chromium og WebKit til browsertests
+        run: pwsh tests/Stjaerspil.Portal.BrowserTests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium webkit
 
       - name: Test (unit, integration og browser; PostgreSQL i Testcontainers, falsk SMS)
         run: dotnet test --no-build --configuration Release

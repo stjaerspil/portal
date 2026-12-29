@@ -12,7 +12,12 @@
     try { noegle = global.sessionStorage.getItem("stjaer:udvikler"); } catch (e) { /* ingen adgang */ }
     if (!noegle) return;
     global.fetch("/api/v1/developer/activity", { method: "POST", keepalive: true, credentials: "omit", headers: { "X-Stjaer-Udvikler": noegle } })
-      .then(function (r) { if (r.status === 401 && global.stjaerUdviklerSlut) global.stjaerUdviklerSlut(); })
+      .then(function (r) {
+        var ny = r.headers.get("X-Stjaer-Udvikler");
+        // Er developer mode slået fra imens, må svaret ikke tænde den igen
+        if (ny && global.sessionStorage.getItem("stjaer:udvikler")) global.sessionStorage.setItem("stjaer:udvikler", ny);
+        if (r.status === 401 && global.stjaerUdviklerSlut) global.stjaerUdviklerSlut();
+      })
       .catch(function () { /* uden net */ });
   }
   function aktiv() {
