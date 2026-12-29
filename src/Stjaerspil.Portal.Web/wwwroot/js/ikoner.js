@@ -188,11 +188,11 @@ window.StjaerIkoner = ({ data, version, adresser, aabne, laaste, roligt, skift }
     levende: () => levende || alle.some(o => o.ned || o.gor),
     midte: id => [ved[id].x, ved[id].y - 105],
     kasse: id => [ved[id].x - 120, ved[id].y - 219, 240, 240],
-    // Det ikon, fingeren rammer: mindst 64 punkter bredt, og det nærmeste, når to ligger tæt
-    ramt(x, y, p) {
+    // Det ikon, fingeren rammer: mindst 64 punkter bredt, og det nærmeste, når to ligger tæt. luft: så langt ved siden af gælder også
+    ramt(x, y, p, luft = 0) {
       let bedst = null, afstand = 1;
       for (const o of alle) {
-        const s = stoerrelse(o, p), r = Math.max(100 * s, 32 / p), q = Math.max(Math.abs(x - o.x), Math.abs(y - o.y + 105 * s)) / r;
+        const s = stoerrelse(o, p), r = Math.max(100 * s, 32 / p) + luft, q = Math.max(Math.abs(x - o.x), Math.abs(y - o.y + 105 * s)) / r;
         if (q < afstand) { afstand = q; bedst = o.id; }
       }
       return bedst;
