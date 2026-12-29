@@ -252,12 +252,31 @@ public class DeveloperModeTests(DeveloperModeFixture fx) : IClassFixture<Develop
 
             async Task PlayAsync()
             {
-                await TapAsync(page, "tivoli");
-                await page.WaitForURLAsync("**/spil/tivoli/");
+                await OpenTivoliAsync();
                 await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
                 if (restart) await fx.RestartPortalAsync();
                 var reported = await page.RunAndWaitForResponseAsync(() => page.Touchscreen.TapAsync(50, 50), "**/api/v1/developer/activity");
                 Assert.Equal(204, reported.Status);
+            }
+        }
+
+        // Playwrights WebKit på Ubuntu 26.04 henter af og til spillet, får svaret og bliver alligevel stående på kortet. Så trykkes der igen.
+        // Kun når siden er hentet: åbner trykket ikke spillet, fejler testen som før.
+        async Task OpenTivoliAsync()
+        {
+            for (var attempt = 1; ; attempt++)
+            {
+                var fetched = false;
+                void OnRequest(object? _, IRequest r) => fetched |= r.IsNavigationRequest && r.Url.EndsWith("/spil/tivoli/", StringComparison.Ordinal);
+                page.Request += OnRequest;
+                try
+                {
+                    await TapAsync(page, "tivoli");
+                    await page.WaitForURLAsync("**/spil/tivoli/", new() { Timeout = webKit && attempt < 3 ? 10_000 : 30_000 });
+                    return;
+                }
+                catch (TimeoutException) when (webKit && attempt < 3 && fetched && page.Url == fx.BaseUrl + "/") { }
+                finally { page.Request -= OnRequest; }
             }
         }
 
