@@ -11,7 +11,7 @@ public enum DeveloperStart { Started, WrongCode, Paused }
 /// Koden er et værn mod børn, ikke en hemmelighed, der beskytter spillene: deres adresser er åbne for alle.
 /// Alt ligger i hukommelsen, så en genstart slår developer mode fra. Fanen får en tilfældig nøgle, og serveren holder selv øje med timen.
 /// </summary>
-public sealed class DeveloperMode(IOptions<DeveloperModeOptions> options, TimeProvider clock, ILogger<DeveloperMode> logger)
+public sealed class DeveloperMode
 {
     /// <summary>Så længe må der gå uden aktivitet.</summary>
     public static readonly TimeSpan IdleLimit = TimeSpan.FromHours(1);
@@ -22,11 +22,21 @@ public sealed class DeveloperMode(IOptions<DeveloperModeOptions> options, TimePr
     public const int MaxWrongPerDay = 100;
     private const int MaxSessions = 100;
 
-    private readonly byte[]? _code = options.Value.Code is { Length: 4 } code && code.All(char.IsAsciiDigit) ? Encoding.ASCII.GetBytes(code) : null;
+    private readonly TimeProvider _clock;
+    private readonly ILogger _logger;
+    private readonly byte[]? _code;
     private readonly Lock _lock = new();
     private readonly Dictionary<string, DateTimeOffset> _sessions = [];
     private readonly Dictionary<string, (int Wrong, DateTimeOffset Last)> _attempts = [];
     private (int Wrong, DateTimeOffset Since) _day;
+
+    public DeveloperMode(IOptions<DeveloperModeOptions> options, TimeProvider clock, ILogger<DeveloperMode> logger)
+    {
+        (_clock, _logger) = (clock, logger);
+        var code = options.Value.Code;
+        if (code is { Length: 4 } && code.All(char.IsAsciiDigit)) _code = Encoding.ASCII.GetBytes(code);
+        else if (!string.IsNullOrEmpty(code)) logger.LogWarning("DeveloperMode__Code er ikke fire cifre, så developer mode findes ikke");
+    }
 
     /// <summary>Er der sat en kode? Ellers findes hverken knappen eller API'et.</summary>
     public bool IsEnabled => _code is not null;
@@ -36,7 +46,7 @@ public sealed class DeveloperMode(IOptions<DeveloperModeOptions> options, TimePr
     {
         key = null;
         if (_code is null) return DeveloperStart.WrongCode;
-        var now = clock.GetUtcNow();
+        var now = _clock.GetUtcNow();
         lock (_lock)
         {
             foreach (var old in _attempts.Where(a => now - a.Value.Last >= Pause).Select(a => a.Key).ToList()) _attempts.Remove(old);
@@ -49,7 +59,7 @@ public sealed class DeveloperMode(IOptions<DeveloperModeOptions> options, TimePr
             {
                 _attempts[ipKey] = (wrong + 1, now);
                 _day.Wrong++;
-                if (_day.Wrong == MaxWrongPerDay) logger.LogWarning("Developer mode er lukket for alle resten af døgnet efter {Wrong} forkerte koder", MaxWrongPerDay);
+                if (_day.Wrong == MaxWrongPerDay) _logger.LogWarning("Developer mode er lukket for alle resten af døgnet efter {Wrong} forkerte koder", MaxWrongPerDay);
                 return wrong + 1 >= MaxWrongPerIp ? DeveloperStart.Paused : DeveloperStart.WrongCode;
             }
 
@@ -66,7 +76,7 @@ public sealed class DeveloperMode(IOptions<DeveloperModeOptions> options, TimePr
     public bool Touch(string? key)
     {
         if (string.IsNullOrEmpty(key)) return false;
-        var now = clock.GetUtcNow();
+        var now = _clock.GetUtcNow();
         lock (_lock)
         {
             if (!_sessions.TryGetValue(key, out var last)) return false;

@@ -54,6 +54,9 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment() && app.Services.GetService<FakeSmsGateway>() is null)
     throw new InvalidOperationException("Rigtig SMS-gateway er ikke tilladt i Development. Brug Sms__Provider=Fake.");
 
+// Laves ved start, så en forkert kode i miljøet ses i loggen med det samme.
+app.Services.GetRequiredService<DeveloperMode>();
+
 app.UseForwardedHeaders();
 app.Use(async (context, next) =>
 {

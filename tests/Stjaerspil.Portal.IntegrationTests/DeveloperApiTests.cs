@@ -145,6 +145,17 @@ public class DeveloperApiTests(PortalFactory factory) : IClassFixture<PortalFact
         Assert.Equal(HttpStatusCode.OK, (await StartAsync(client, Code, "203.0.113.7")).StatusCode);
     }
 
+    [Theory]
+    [InlineData("/sdk/stjaer.js")]
+    [InlineData("/sdk/udvikler.js")]
+    public async Task The_browser_asks_for_a_new_sdk_each_time(string path)
+    {
+        // Ellers kunne en gammel udgave i browseren tælle med i statistikken, selv om fanen er i developer mode.
+        var res = await Client().GetAsync(path, Ct);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.True(res.Headers.CacheControl!.NoCache);
+    }
+
     private sealed class ConnectionFrom(IPAddress address) : IStartupFilter
     {
         public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>

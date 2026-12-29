@@ -33,6 +33,8 @@ body.forside { background: #7fd3ee; overflow: hidden; -webkit-tap-highlight-colo
 
 /* Developer mode (js/udvikler.js): de fire cifre, mærket på kortet og laget, der tager et hurtigt tryk mere. */
 .udvikler { width: min(22rem, calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow-y: auto; padding: 1rem; border: 0; border-radius: 1.5rem; color: var(--ink); background: #fff; box-shadow: 0 8px 28px rgba(0, 0, 0, .28); touch-action: manipulation; }
+/* En gammel browser uden <dialog> må ikke vise tasterne på kortet. */
+.udvikler:not([open]) { display: none; }
 .udvikler::backdrop { background: rgba(29, 53, 87, .45); }
 .udvikler-prikker { display: flex; justify-content: center; gap: 1rem; padding: .5rem; }
 .udvikler-prikker i { width: 22px; height: 22px; border: 4px solid var(--ink); border-radius: 50%; }
