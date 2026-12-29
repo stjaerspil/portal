@@ -66,6 +66,9 @@ public static class GameCatalog
 {
     public static readonly IReadOnlyList<GameInfo> All =
     [
+        new("/spil/mine/", "Stjær Mine",
+            "Grav efter fund dybt under Stjær. Muldvarpe graver videre, elevatoren kører op, og mønterne giver bedre værktøj. Fem steder: Stjær, Nordpolen, pyramiderne, Månen og havbunden.",
+            Billeder("deep", 5), IsNew: true, InspiredBy: "Idle Miner Tycoon fra Kolibri Games") { Id = "deep", Released = new(2026, 12, 29) },
         new("/spil/dyrefrisoeren/", "Dyrefrisøren",
             "Dyrene viser, hvordan de vil se ud. Vask, føn, klip og farv pelsen, og giv dem hat og briller på. Tjen mønter til butikken. Syv dyr, og hver fjerde kunde er frit valg.",
             Billeder("pet-salon", 7), IsNew: true, InspiredBy: "Toca Hair Salon fra Toca Boca") { Id = "pet-salon", Released = new(2026, 12, 29) },
@@ -151,9 +154,6 @@ public static class GameCatalog
         new("/spil/expressen/", "Stjær Expressen",
             "Kør damptoget med bamsen. Kobl vogne på, fyld dem med havregryn og mælk, skift spor, og spræng stenene væk fra skinnerne.",
             Billeder("expressen", 2), Status: GameStatus.CanTry, InspiredBy: "Guldkorn Expressen fra SilverRock Productions") { Released = new(2026, 12, 24) },
-        new("/spil/mine/", "Stjær Mine",
-            "Grav efter fund dybt under Stjær. Muldvarpe graver videre, elevatoren kører op, og mønterne giver bedre værktøj. Fem steder: Stjær, Nordpolen, pyramiderne, Månen og havbunden.",
-            Billeder("deep", 4), Status: GameStatus.CanTry, InspiredBy: "Idle Miner Tycoon fra Kolibri Games") { Id = "deep" },
         new("/spil/tivoli/", "Stjær Tivoli",
             "Tegn din egen rutsjebane med fingeren, træk bakkerne op, sæt loop på, og kør selv med på forsædet.",
             Billeder("coaster", 2), Status: GameStatus.CanTry, InspiredBy: "RollerCoaster Tycoon af Chris Sawyer") { Id = "coaster" },
@@ -270,6 +270,11 @@ public static class GameCatalog
             new("rock-orgel.mp3", "Rock: orgel", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
             new("rock-klaver.mp3", "Rock: klaver", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
             new("rock-sax.mp3", "Rock: saxofon", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+        ],
+        ["deep"] =
+        [
+            new("marimba.mp3", "Marimba og pizzicato", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("kalimba.mp3", "Kalimba og klarinet", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
         ],
         ["pet-salon"] =
         [

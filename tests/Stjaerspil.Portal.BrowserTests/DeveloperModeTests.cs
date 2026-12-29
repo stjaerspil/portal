@@ -193,14 +193,14 @@ public class DeveloperModeTests(DeveloperModeFixture fx) : IClassFixture<Develop
         await Assertions.Expect(cards.Last.GetByTestId("kommer-snart")).ToBeVisibleAsync();
         await Assertions.Expect(cards.Last.Locator("a[href]")).ToHaveCountAsync(0);
 
-        var mine = page.Locator(".spilkort[data-url='/spil/mine/']");
-        Assert.True((await mine.Locator(".spilkort-spil").BoundingBoxAsync())!.Height >= 64);
-        await mine.Locator(".spilkort-prik").Nth(1).TapAsync();
-        await Assertions.Expect(mine.Locator(".spilkort-prik").Nth(1)).ToHaveClassAsync(new System.Text.RegularExpressions.Regex("aktiv"));
+        var tivoli = page.Locator(".spilkort[data-url='/spil/tivoli/']");
+        Assert.True((await tivoli.Locator(".spilkort-spil").BoundingBoxAsync())!.Height >= 64);
+        await tivoli.Locator(".spilkort-prik").Nth(1).TapAsync();
+        await Assertions.Expect(tivoli.Locator(".spilkort-prik").Nth(1)).ToHaveClassAsync(new System.Text.RegularExpressions.Regex("aktiv"));
         await ScreenshotAsync(page, device);
 
-        await mine.Locator(".spilkort-spil").TapAsync();
-        await page.WaitForURLAsync("**/spil/mine/");
+        await tivoli.Locator(".spilkort-spil").TapAsync();
+        await page.WaitForURLAsync("**/spil/tivoli/");
         Assert.Empty(errors);
 
         // Er timen gået, er siden som for alle andre.

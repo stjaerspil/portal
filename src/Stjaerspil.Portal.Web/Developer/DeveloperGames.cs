@@ -13,7 +13,6 @@ public static class DeveloperGames
     [
         new() { Place = "vulkanen", Name = "Bank på!", Url = "/spil/bank-paa/" },
         new() { Place = "tivoli", Name = "Stjær Tivoli", Url = "/spil/tivoli/" },
-        new() { Place = "minen", Name = "Stjær Mine", Url = "/spil/mine/" },
         new() { Place = "moellen", Name = "Eventyret", Url = "/spil/eventyr/" },
     ];
 

@@ -53,6 +53,24 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
     }
 
     [Fact]
+    public async Task Stjaer_mine_has_a_page_with_its_music_and_credits_the_original()
+    {
+        var app = factory.WithWebHostBuilder(b =>
+        {
+            b.UseSetting("FrontPage:Games:0:Place", "minen");
+            b.UseSetting("FrontPage:Games:0:Name", "Stjær Mine");
+            b.UseSetting("FrontPage:Games:0:Url", "/spil/mine/");
+        });
+        var client = app.CreateClient();
+
+        var html = await client.GetStringAsync("/alle-spil/mine", Ct);
+        Assert.Contains("src=\"/img/spil/deep-5.jpg\"", html);
+        Assert.Contains("Inspireret af <strong>Idle Miner Tycoon fra Kolibri Games</strong>", html);
+        Assert.Contains("<audio controls preload=\"none\" src=\"/musik/deep/marimba.mp3\"", html);
+        Assert.Equal(System.Net.HttpStatusCode.OK, (await client.GetAsync("/musik/deep/kalimba.mp3", Ct)).StatusCode);
+    }
+
+    [Fact]
     public async Task Menu_on_the_front_page_links_to_all_games()
     {
         var html = await factory.CreateClient().GetStringAsync("/", Ct);
