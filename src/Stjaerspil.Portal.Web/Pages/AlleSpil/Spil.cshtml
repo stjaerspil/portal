@@ -1,4 +1,5 @@
 @page "/alle-spil/{**navn}"
+@using Stjaerspil.Portal.Web.FrontPage
 @model Stjaerspil.Portal.Web.Pages.AlleSpil.SpilModel
 @{
     ViewData["Title"] = Model.Game.Title;
@@ -7,8 +8,8 @@
     if (Model.Game.Images.Count > 0) ViewData["Billede"] = Model.Game.Images[0];
     ViewData["JsonLd"] = Seo.GameJson(Seo.BaseUrl(HttpContext), Model.Game);
     ViewData["BodyClass"] = "side spilside";
-    ViewData["Tilbage"] = "/alle-spil";
-    ViewData["TilbageTekst"] = "Til alle spil";
+    ViewData["Tilbage"] = Model.Game.IsMini ? GameCatalog.MiniGamesUrl : "/alle-spil";
+    ViewData["TilbageTekst"] = Model.Game.IsMini ? "Til minispil" : "Til alle spil";
 }
 <article class="spilside-indhold" data-testid="spilside" data-spil="@Model.Game.Id">
     <h1 class="title title-small">@Model.Game.Title</h1>

@@ -25,6 +25,12 @@ public sealed record GameInfo(
     /// spillet får en ny adresse (så sættes det her, fx "orm" for "/spil/ormen/"). Udeladt: sidste del af adressen.
     /// </summary>
     public string Id { get => field ?? Slug.Split('/')[^1]; init; }
+
+    /// <summary>Et af de små spil under /spil/mini/. De står i ét fælles kort på "Alle spil", se <see cref="GameCatalog.GroupMiniGames"/>.</summary>
+    public bool IsMini => Slug.StartsWith("mini/", StringComparison.Ordinal);
+
+    /// <summary>Kortet er en samling af spil, og <see cref="Url"/> er siden med dem og ikke et spil.</summary>
+    public bool IsGroup { get; init; }
 }
 
 public enum GameStatus
@@ -264,6 +270,23 @@ public static class GameCatalog
             .Where(l => !catalog.Any(info => SameUrl(l.Url, info.Url)))
             .Select(l => new GameInfo(l.Url, l.Name, "", []));
         return [.. known, .. unknown];
+    }
+
+    /// <summary>Siden med de små spil. Deres egne sider ligger under den, fx /alle-spil/mini/fiskeren.</summary>
+    public const string MiniGamesUrl = "/alle-spil/mini";
+
+    /// <summary>
+    /// Samler de små spil i ét kort med det første billede fra hvert spil. Kortet står, hvor det første af dem stod.
+    /// Er der kun ét lille spil, beholder det sit eget kort.
+    /// </summary>
+    public static IReadOnlyList<GameInfo> GroupMiniGames(IReadOnlyList<GameInfo> games)
+    {
+        var minis = games.Where(g => g.IsMini).ToList();
+        if (minis.Count < 2) return games;
+        var group = new GameInfo(MiniGamesUrl, "Minispil",
+            $"{minis.Count} små spil samlet ét sted: {string.Join(", ", minis.SkipLast(1).Select(g => g.Title))} og {minis[^1].Title}.",
+            [.. minis.SelectMany(g => g.Images.Take(1))]) { IsGroup = true };
+        return [.. games.Where(g => !g.IsMini || g == minis[0]).Select(g => g.IsMini ? group : g)];
     }
 
     /// <summary>Spillene til "Undervejs". Et spil, der er kommet på kortet, står kun i oversigten.</summary>
