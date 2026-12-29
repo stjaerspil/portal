@@ -16,18 +16,7 @@
     }
 </ul>
 
-@if (Model.Upcoming.Count > 0)
-{
-    <section class="undervejs" aria-labelledby="undervejs-titel" data-testid="undervejs">
-        <h2 class="title title-small" id="undervejs-titel">Undervejs</h2>
-        <ul class="spilkort-liste">
-            @foreach (var game in Model.Upcoming)
-            {
-                <partial name="_Spilkort" model="game" />
-            }
-        </ul>
-    </section>
-}
+@* Sektionen "Undervejs" sættes ind her af alle-spil.js i developer mode. *@
 
 @section Head {
     <link rel="stylesheet" href="~/css/alle-spil.css" asp-append-version="true" />

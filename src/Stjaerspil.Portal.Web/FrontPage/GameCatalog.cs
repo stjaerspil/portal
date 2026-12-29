@@ -3,7 +3,7 @@ namespace Stjaerspil.Portal.Web.FrontPage;
 /// <summary>Et spil på siden "Alle spil": titel, kort beskrivelse til den voksne og skærmbilleder.</summary>
 /// <param name="Url">Samme sti som spillets FrontPage__Games__N__Url, fx "/spil/gaard/".</param>
 /// <param name="Images">Stier under wwwroot, fx "/img/spil/gaard-1.jpg". Flere billeder giver en karrusel.</param>
-/// <param name="IsNew">Vises øverst med mærket "Nyhed".</param>
+/// <param name="IsNew">Vises med mærket "Nyhed". Rækkefølgen følger <see cref="Released"/>.</param>
 /// <param name="Status">Styrer kortets knap: Spil, Prøv eller mærket "Kommer snart" uden link.</param>
 /// <param name="InspiredBy">Det originale spil og hvem der har lavet det. Krediteres på spillets side og på kortet, når spillet ikke har en side endnu.</param>
 public sealed record GameInfo(
@@ -28,6 +28,12 @@ public sealed record GameInfo(
 
     /// <summary>Et af de små spil under /spil/mini/. De står i ét fælles kort på "Alle spil", se <see cref="GameCatalog.GroupMiniGames"/>.</summary>
     public bool IsMini => Slug.StartsWith("mini/", StringComparison.Ordinal);
+
+    /// <summary>
+    /// Den dag spillet blev udgivet (kom på bykortet). "Alle spil" viser det nyeste først. Udeladt: under udvikling, eller lige sat på
+    /// kortet, og så står det øverst.
+    /// </summary>
+    public DateOnly? Released { get; init; }
 
     /// <summary>Den, der har fået idéen, når det ikke er et andet spil, fra <see cref="GameLink.IdeaBy"/>. Vises på kortet og på spillets side.</summary>
     public string? IdeaBy { get; init; }
@@ -62,88 +68,101 @@ public static class GameCatalog
     [
         new("/spil/dyrefrisoeren/", "Dyrefrisøren",
             "Dyrene viser, hvordan de vil se ud. Vask, føn, klip og farv pelsen, og giv dem hat og briller på. Tjen mønter til butikken. Syv dyr, og hver fjerde kunde er frit valg.",
-            Billeder("pet-salon", 7), IsNew: true, InspiredBy: "Toca Hair Salon fra Toca Boca") { Id = "pet-salon" },
+            Billeder("pet-salon", 7), IsNew: true, InspiredBy: "Toca Hair Salon fra Toca Boca") { Id = "pet-salon", Released = new(2026, 12, 29) },
         // Hvem der har tegnet, står kun i miljøvariablen FrontPage__Games__<n>__IdeaBy: repoet er offentligt
         new("/spil/dinokamp/", "Dinokamp",
             "Vær en dino, og find de andre dinoer. Den stærkeste vinder altid, så hvem tør du kæmpe mod? Med flyveøgler, vulkanudbrud og dinoernes rigtige navne.",
-            Billeder("dinos", 5), IsNew: true) { Id = "dinos", IdeaDrawing = "/img/spil/dinos-tegning.jpg" },
+            Billeder("dinos", 5), IsNew: true) { Id = "dinos", IdeaDrawing = "/img/spil/dinos-tegning.jpg", Released = new(2026, 12, 29) },
         new("/spil/ormen/", "Ormen",
             "Styr din orm rundt på banen, spis slik og voks dig lang. Fire eliksirer giver fart, skarpe sving, magnet og dobbelt slik. Pas på muren og de andre orme.",
-            Billeder("orm", 3), IsNew: true, InspiredBy: "Wormate.io af Oleksandr Godoba") { Id = "orm" },
-        new("/spil/hullet/", "Hullet",
-            "Styr et sort hul gennem ni baner: Stjær By, Landet, Pirat-øen, Dino-dalen, Juleland, Under havet, Månen, Slikland og Tivoli. Slug ting, dyr og huse, voks dig stor og vind pokaler.",
-            Billeder("hole", 9), IsNew: true, InspiredBy: "Hole.io fra Voodoo") { Id = "hole" },
+            Billeder("orm", 3), IsNew: true, InspiredBy: "Wormate.io af Oleksandr Godoba") { Id = "orm", Released = new(2026, 12, 18) },
         new("/spil/dj/", "DJ Stjær",
             "Leg DJ: otte store puder tænder og slukker trommer, bas, guitar og flere. Det lyder altid godt, og dyrene danser med. Nu med disco, jungle og rock.",
-            Billeder("dj", 4), IsNew: true),
+            Billeder("dj", 4), IsNew: true) { Released = new(2026, 12, 17) },
+        new("/spil/hullet/", "Hullet",
+            "Styr et sort hul gennem ni baner: Stjær By, Landet, Pirat-øen, Dino-dalen, Juleland, Under havet, Månen, Slikland og Tivoli. Slug ting, dyr og huse, voks dig stor og vind pokaler.",
+            Billeder("hole", 9), IsNew: true, InspiredBy: "Hole.io fra Voodoo") { Id = "hole", Released = new(2026, 12, 17) },
         new("/spil/bondegaarden/", "Bondegården",
             "Så og høst på din egen gård, pas dyrene og lav varer til ordrerne. Tjen mønter og lås nye marker, dyr og maskiner op, og byg landsbyen større.",
-            Billeder("gaard", 4), IsNew: true, InspiredBy: "Hay Day fra Supercell og FarmVille fra Zynga") { Id = "gaard" },
-        new("/spil/aoe2/", "Age Of Stjær 2",
-            "Byg en by med arbejdere, huse og borge, og forsvar den mod trolde og drager. Børnene kan også tegne deres egne baner og dele dem.",
-            Billeder("aos", 3), InspiredBy: "Age of Empires fra Ensemble Studios og Microsoft") { Id = "aos" },
+            Billeder("gaard", 4), IsNew: true, InspiredBy: "Hay Day fra Supercell og FarmVille fra Zynga") { Id = "gaard", Released = new(2026, 12, 10) },
         new("/spil/tog/", "Tog",
             "Læg skinner og veje, byg stationer og byer, og se togene køre gennem landskabet med dyr og både. En sandkasse uden mål.",
-            Billeder("tog", 3)),
+            Billeder("tog", 3)) { Released = new(2026, 12, 2) },
+        new("/spil/aoe2/", "Age Of Stjær 2",
+            "Byg en by med arbejdere, huse og borge, og forsvar den mod trolde og drager. Børnene kan også tegne deres egne baner og dele dem.",
+            Billeder("aos", 3), InspiredBy: "Age of Empires fra Ensemble Studios og Microsoft") { Id = "aos", Released = new(2026, 12, 1) },
         new("/spil/aoe1/", "Age Of Stjær 1",
             "Det første store spil: saml træ og guld, byg din borg og forsvar den mod fjenderne.",
-            Billeder("borg", 2), InspiredBy: "Age of Empires fra Ensemble Studios og Microsoft") { Id = "borg" },
+            Billeder("borg", 2), InspiredBy: "Age of Empires fra Ensemble Studios og Microsoft") { Id = "borg", Released = new(2026, 11, 30) },
         new("/spil/mini/klokkeringeren/", "Klokkeringeren",
             "Klokkerne spiller et mønster, og barnet spiller det efter. Et lys tændes for hver runde.",
-            Billeder("kirken", 1)) { Id = "kirken" },
+            Billeder("kirken", 1)) { Id = "kirken", Released = new(2026, 11, 30) },
         new("/spil/mini/fiskeren/", "Fiskeren",
             "Fang med krogen og sortér fangsten: fisk i spanden og skrald i skraldespanden.",
-            Billeder("soeen", 1)) { Id = "soeen" },
+            Billeder("soeen", 1)) { Id = "soeen", Released = new(2026, 11, 30) },
         new("/spil/mini/regnehelten/", "Regnehelten",
             "Tavlen viser en regneopgave. Læg det rigtige antal æbler i kurven.",
-            Billeder("skolen", 1)) { Id = "skolen" },
+            Billeder("skolen", 1)) { Id = "skolen", Released = new(2026, 11, 30) },
         new("/spil/mini/indkoebsturen/", "Indkøbsturen",
             "Sedlen viser, hvad der skal købes. Læg varerne i vognen og gå til kassen.",
-            Billeder("brugsen", 1)) { Id = "brugsen" },
+            Billeder("brugsen", 1)) { Id = "brugsen", Released = new(2026, 11, 30) },
         new("/spil/mini/saftbaren/", "Saftbaren",
             "Gæsten ønsker en farve. Bland saft fra to flasker, så farven passer.",
-            Billeder("tavernaen", 1)) { Id = "tavernaen" },
+            Billeder("tavernaen", 1)) { Id = "tavernaen", Released = new(2026, 12, 1) },
         new("/spil/mini/trampolinspring/", "Trampolinspring",
             "Tryk lige når gymnasten lander på trampolinen, så hopper hun højere og højere.",
-            Billeder("hallen", 1)) { Id = "hallen" },
+            Billeder("hallen", 1)) { Id = "hallen", Released = new(2026, 12, 1) },
         new("/spil/mini/hulebyggeren/", "Hulebyggeren",
             "Træk brikkerne op på pladsen med samme form og byg en hule.",
-            Billeder("boernehaven", 1)) { Id = "boernehaven" },
+            Billeder("boernehaven", 1)) { Id = "boernehaven", Released = new(2026, 12, 1) },
         new("/spil/mini/pixelmaleren/", "Pixelmaleren",
             "Mal felterne, så billedet ligner det på den store skærm.",
-            Billeder("bakkegaarden", 1)) { Id = "bakkegaarden" },
+            Billeder("bakkegaarden", 1)) { Id = "bakkegaarden", Released = new(2026, 12, 1) },
     ];
 
     /// <summary>
-    /// Spillene i sektionen "Undervejs" nederst på "Alle spil". Når et af dem kommer på kortet, flytter det selv op i
-    /// oversigten som nyhed med samme tekst, billeder og kreditering.
+    /// Spil uden egen side endnu. De, der ikke er på kortet, står i sektionen "Undervejs" nederst på "Alle spil", som kun ses i developer
+    /// mode. Når et af dem kommer på kortet, flytter det selv op i oversigten som nyhed med samme tekst, billeder og kreditering.
+    /// Sæt da <see cref="GameInfo.Released"/>. Alle spil, der arbejdes på, skal stå her (Martin 29/12-2026).
     /// </summary>
     public static readonly IReadOnlyList<GameInfo> Upcoming =
     [
-        new("/spil/expressen/", "Stjær Expressen",
-            "Kør damptoget med bamsen. Kobl vogne på, fyld dem med havregryn og mælk, skift spor, og spræng stenene væk fra skinnerne.",
-            Billeder("expressen", 2), Status: GameStatus.CanTry, InspiredBy: "Guldkorn Expressen fra SilverRock Productions"),
-        new("/spil/fabrikken/", "Stjærfabrikken",
-            "Byg din egen legetøjsfabrik. Tegn samlebånd med fingeren, sæt maskiner på, og lav biler, tog, bamser og raketter.",
-            Billeder("factory", 2), Status: GameStatus.CanTry, InspiredBy: "Sandship fra Rockbite Games") { Id = "factory" },
-        new("/spil/grand-prix/", "Stjær Grand Prix",
-            "Kør ræs på seks baner gennem Stjær. Skub bilen med fingeren, saml kasser, tag ramperne, og vind pokaler. Tegn også din egen bane, og del den.",
-            Billeder("grandprix", 4), Status: GameStatus.CanTry, InspiredBy: "Mario Kart fra Nintendo og Micro Machines fra Codemasters") { Id = "grandprix" },
-        new("/spil/braetspil/", "Stjær Brætspil",
-            "Få fire på stribe, vend de andres brikker, eller find den andens skattekiste. Ti brætspil mod pindsvinet (let), ræven (mellem), ulven (svær) eller uglen (meget svær), de fleste også to sammen.",
-            Billeder("braetspil", 3), Status: GameStatus.CanTry, InspiredBy: "Othello, også kendt som Hamlet, Connect Four fra Milton Bradley, Stratego fra Jumbo, L'Attaque af Hermance Edan og det gamle brætspil mølle"),
-        new("/spil/hovedbrud/", "Stjær Hovedbrud",
-            "Seks slags hovedbrud: få bamsens bil ud, skub billedet på plads, find vej mellem figurerne, fyld rækker for kyllingerne, skub halmballer, og hæld saft på flasker. Med stjerner og top 100.",
-            Billeder("hovedbrud", 8), Status: GameStatus.CanTry, InspiredBy: "Rush Hour, opfundet af Nob Yoshigahara i 1970'erne, det klassiske 15-spil fra 1870'erne, Flow Free fra Big Duck Games, Block Blast fra Hungry Studio, Sokoban, opfundet af Hiroyuki Imabayashi, og Water Sort Puzzle fra IEC Global"),
         new("/spil/pizza/", "Stjær Pizza",
             "Dyrene siger, hvilken pizza de vil have. Læg fyldet på, bag den, skær den, og giv dem æsken. Tjen mønter til nyt fyld, et flottere pizzeria og et bud på scooter.",
-            Billeder("pizza", 6), Status: GameStatus.CanTry, InspiredBy: "Good Pizza, Great Pizza fra TapBlaze og Papa's Pizzeria fra Flipline Studios"),
-        new("/spil/vovsen-bella/", "Vovsen Bella",
-            "Vær den frække hund Bella. Gø, så gartneren hopper, løb med hatten, og grav støvlen ned. Fire steder med fem drillerier hver, vist som billeder. Man kan ikke tabe.",
-            Billeder("dog", 4), Status: GameStatus.CanTry, InspiredBy: "Untitled Goose Game fra House House") { Id = "dog" },
+            Billeder("pizza", 6), Status: GameStatus.CanTry, InspiredBy: "Good Pizza, Great Pizza fra TapBlaze og Papa's Pizzeria fra Flipline Studios") { Released = new(2026, 12, 29) },
+        new("/spil/hovedbrud/", "Stjær Hovedbrud",
+            "Seks slags hovedbrud: få bamsens bil ud, skub billedet på plads, find vej mellem figurerne, fyld rækker for kyllingerne, skub halmballer, og hæld saft på flasker. Med stjerner og top 100.",
+            Billeder("hovedbrud", 8), Status: GameStatus.CanTry, InspiredBy: "Rush Hour, opfundet af Nob Yoshigahara i 1970'erne, det klassiske 15-spil fra 1870'erne, Flow Free fra Big Duck Games, Block Blast fra Hungry Studio, Sokoban, opfundet af Hiroyuki Imabayashi, og Water Sort Puzzle fra IEC Global") { Released = new(2026, 12, 29) },
         new("/spil/ryd-op/", "Stjær Rydder Op",
             "Dyrene har brug for hjælp til at rydde op. Læg tingene i de rigtige kurve, til der er pænt igen. 32 baner i børneværelse, køkken, værksted og stue. Ingen tid, og stemmen hjælper.",
-            Billeder("ryd-op", 4), Status: GameStatus.CanTry, InspiredBy: "Tidy Room! fra Circle Games"),
+            Billeder("ryd-op", 4), Status: GameStatus.CanTry, InspiredBy: "Tidy Room! fra Circle Games") { Released = new(2026, 12, 28) },
+        new("/spil/braetspil/", "Stjær Brætspil",
+            "Få fire på stribe, vend de andres brikker, eller find den andens skattekiste. Ti brætspil mod pindsvinet (let), ræven (mellem), ulven (svær) eller uglen (meget svær), de fleste også to sammen.",
+            Billeder("braetspil", 3), Status: GameStatus.CanTry, InspiredBy: "Othello, også kendt som Hamlet, Connect Four fra Milton Bradley, Stratego fra Jumbo, L'Attaque af Hermance Edan og det gamle brætspil mølle") { Released = new(2026, 12, 28) },
+        new("/spil/vovsen-bella/", "Vovsen Bella",
+            "Vær den frække hund Bella. Gø, så gartneren hopper, løb med hatten, og grav støvlen ned. Fire steder med fem drillerier hver, vist som billeder. Man kan ikke tabe.",
+            Billeder("dog", 4), Status: GameStatus.CanTry, InspiredBy: "Untitled Goose Game fra House House") { Id = "dog", Released = new(2026, 12, 26) },
+        new("/spil/grand-prix/", "Stjær Grand Prix",
+            "Kør ræs på seks baner gennem Stjær. Skub bilen med fingeren, saml kasser, tag ramperne, og vind pokaler. Tegn også din egen bane, og del den.",
+            Billeder("grandprix", 4), Status: GameStatus.CanTry, InspiredBy: "Mario Kart fra Nintendo og Micro Machines fra Codemasters") { Id = "grandprix", Released = new(2026, 12, 24) },
+        new("/spil/fabrikken/", "Stjærfabrikken",
+            "Byg din egen legetøjsfabrik. Tegn samlebånd med fingeren, sæt maskiner på, og lav biler, tog, bamser og raketter.",
+            Billeder("factory", 2), Status: GameStatus.CanTry, InspiredBy: "Sandship fra Rockbite Games") { Id = "factory", Released = new(2026, 12, 24) },
+        new("/spil/expressen/", "Stjær Expressen",
+            "Kør damptoget med bamsen. Kobl vogne på, fyld dem med havregryn og mælk, skift spor, og spræng stenene væk fra skinnerne.",
+            Billeder("expressen", 2), Status: GameStatus.CanTry, InspiredBy: "Guldkorn Expressen fra SilverRock Productions") { Released = new(2026, 12, 24) },
+        new("/spil/mine/", "Stjær Mine",
+            "Grav efter fund dybt under Stjær. Muldvarpe graver videre, elevatoren kører op, og mønterne giver bedre værktøj. Fem steder: Stjær, Nordpolen, pyramiderne, Månen og havbunden.",
+            Billeder("deep", 4), Status: GameStatus.CanTry, InspiredBy: "Idle Miner Tycoon fra Kolibri Games") { Id = "deep" },
+        new("/spil/tivoli/", "Stjær Tivoli",
+            "Tegn din egen rutsjebane med fingeren, træk bakkerne op, sæt loop på, og kør selv med på forsædet.",
+            Billeder("coaster", 2), Status: GameStatus.CanTry, InspiredBy: "RollerCoaster Tycoon af Chris Sawyer") { Id = "coaster" },
+        new("/spil/bank-paa/", "Bank på!",
+            "Bank på klumpen, kør stumperne væk, hejs dem op, og sælg dem. Køb bedre hakker, større vogne og hjælpere, og find stedet, hvor det hober sig op. To baner: minen og mosteriet.",
+            Billeder("bank-paa", 3), Status: GameStatus.CanTry, InspiredBy: "Idle Miner Tycoon fra Kolibri Games og Cookie Clicker af Orteil"),
+        new("/spil/eventyr/", "Eventyret",
+            "Gå på eventyr i skovens lysning, kast ildkugler, og dril de klodsede skeletter. En prøve på en ny stil i 3D.",
+            Billeder("adventure", 2), Status: GameStatus.CanTry, InspiredBy: "stemningen i Hearthlight") { Id = "adventure" },
         new("/spil/matador/", "Stjær Rundt",
             "Et brætspil om Stjær. Slå med terningerne, kør rundt på pladen, og køb byens veje og steder. Alene eller sammen på samme skærm.",
             Billeder("rundt", 1), Status: GameStatus.ComingSoon, InspiredBy: "brætspillet Matador"),
@@ -282,7 +301,7 @@ public static class GameCatalog
         var known = catalog
             .Select((info, index) => (info, index, link: links.FirstOrDefault(l => SameUrl(l.Url, info.Url))))
             .Where(x => x.link is not null)
-            .OrderByDescending(x => x.info.IsNew)
+            .OrderByDescending(x => x.info.Released ?? DateOnly.MaxValue)
             .ThenBy(x => x.index)
             .Select(x => x.info with { Url = x.link!.Url, IdeaBy = string.IsNullOrWhiteSpace(x.link.IdeaBy) ? null : x.link.IdeaBy.Trim() });
         var unknown = links
@@ -308,11 +327,19 @@ public static class GameCatalog
         return [.. games.Where(g => !g.IsMini || g == minis[0]).Select(g => g.IsMini ? group : g)];
     }
 
-    /// <summary>Spillene til "Undervejs". Et spil, der er kommet på kortet, står kun i oversigten.</summary>
-    public static IReadOnlyList<GameInfo> ForUpcoming(IEnumerable<GameLink> onMap)
+    /// <summary>
+    /// Spillene til "Undervejs": alle, der ikke er på kortet. Et spil fra <paramref name="underDevelopment"/> uden en linje i
+    /// <see cref="Upcoming"/> kommer med alligevel med sit navn alene, så der altid er adgang til det herfra.
+    /// </summary>
+    public static IReadOnlyList<GameInfo> ForUpcoming(IEnumerable<GameLink> onMap, IEnumerable<GameLink> underDevelopment)
     {
         var links = onMap.ToList();
-        return [.. Upcoming.Where(info => !links.Any(l => SameUrl(l.Url, info.Url)))];
+        var unknown = underDevelopment
+            .Where(g => !Upcoming.Any(info => SameUrl(g.Url, info.Url)))
+            .Select(g => new GameInfo(g.Url, g.Name, "", [], Status: GameStatus.CanTry));
+        return [.. Upcoming.Concat(unknown)
+            .Where(info => !links.Any(l => SameUrl(l.Url, info.Url)))
+            .OrderBy(info => info.Status == GameStatus.ComingSoon)];
     }
 
     internal static bool SameUrl(string a, string b) =>

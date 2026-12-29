@@ -175,6 +175,49 @@ public class DeveloperModeTests(DeveloperModeFixture fx) : IClassFixture<Develop
         Assert.Empty(errors);
     }
 
+    [Theory]
+    [InlineData("iPhone 13")]
+    [InlineData("iPad (gen 7)")]
+    public async Task All_games_ends_with_the_games_under_development(string device)
+    {
+        var (context, page, _, errors) = await OpenAsync(device);
+        await using var _c = context;
+        await TurnOnAsync(page);
+
+        await page.GotoAsync(fx.BaseUrl + "/alle-spil");
+        var cards = page.GetByTestId("undervejs").GetByTestId("spilkort");
+        foreach (var game in DeveloperGames.All) await Assertions.Expect(cards.Locator($".spilkort-spil[href='{game.Url}']")).ToHaveCountAsync(1);
+        Assert.True(await page.EvaluateAsync<bool>("() => document.querySelector('[data-testid=alle-spil]').getBoundingClientRect().bottom <= document.querySelector('[data-testid=undervejs]').getBoundingClientRect().top"));
+        Assert.True(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= innerWidth"));
+        // Stjær Rundt kan ikke spilles endnu.
+        await Assertions.Expect(cards.Last.GetByTestId("kommer-snart")).ToBeVisibleAsync();
+        await Assertions.Expect(cards.Last.Locator("a[href]")).ToHaveCountAsync(0);
+
+        var mine = page.Locator(".spilkort[data-url='/spil/mine/']");
+        Assert.True((await mine.Locator(".spilkort-spil").BoundingBoxAsync())!.Height >= 64);
+        await mine.Locator(".spilkort-prik").Nth(1).TapAsync();
+        await Assertions.Expect(mine.Locator(".spilkort-prik").Nth(1)).ToHaveClassAsync(new System.Text.RegularExpressions.Regex("aktiv"));
+        await ScreenshotAsync(page, device);
+
+        await mine.Locator(".spilkort-spil").TapAsync();
+        await page.WaitForURLAsync("**/spil/mine/");
+        Assert.Empty(errors);
+
+        // Er timen gået, er siden som for alle andre.
+        fx.Clock.Advance(TimeSpan.FromMinutes(61));
+        await page.GotoAsync(fx.BaseUrl + "/alle-spil", new() { WaitUntil = WaitUntilState.NetworkIdle });
+        await Assertions.Expect(page.GetByTestId("undervejs")).ToHaveCountAsync(0);
+    }
+
+    private static async Task ScreenshotAsync(IPage page, string device)
+    {
+        if (Environment.GetEnvironmentVariable("SCREENSHOT_DIR") is not { Length: > 0 } dir) return;
+        Directory.CreateDirectory(dir);
+        await page.EvaluateAsync("() => document.querySelectorAll('img').forEach(i => i.loading = 'eager')");
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await page.ScreenshotAsync(new() { Path = Path.Combine(dir, $"undervejs-{(device.StartsWith("iPad", StringComparison.Ordinal) ? "ipad" : "telefon")}.png"), FullPage = true });
+    }
+
     [Fact]
     public async Task A_tab_without_developer_mode_is_as_before()
     {

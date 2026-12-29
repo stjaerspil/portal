@@ -56,13 +56,8 @@ public class AlleSpilTests(AlleSpilFixture fx) : IClassFixture<AlleSpilFixture>
         var knap = await kort.Nth(0).Locator(".spilkort-spil").BoundingBoxAsync();
         Assert.NotNull(knap);
         Assert.True(knap.Height >= 64, $"Knappen er {knap.Height} høj");
-        // Sektionen "Undervejs" ligger under spillene; Prøv-knapperne er lige så store, og det sidste spil har ingen links.
-        var undervejs = page.GetByTestId("undervejs").GetByTestId("spilkort");
-        await Assertions.Expect(undervejs).ToHaveCountAsync(9);
-        await Assertions.Expect(undervejs.Locator(".spilkort-spil")).ToHaveCountAsync(8);
-        Assert.True((await undervejs.Nth(0).Locator(".spilkort-spil").BoundingBoxAsync())!.Height >= 64);
-        await Assertions.Expect(undervejs.Nth(8).GetByTestId("kommer-snart")).ToBeVisibleAsync();
-        await Assertions.Expect(undervejs.Nth(8).Locator("a[href]")).ToHaveCountAsync(0);
+        // Spil under udvikling ses kun i developer mode (DeveloperModeTests).
+        await Assertions.Expect(page.GetByTestId("undervejs")).ToHaveCountAsync(0);
         await Screenshot(page, device, "alle-spil");
 
         // Tryk på den anden prik: karrusellen skifter billede, og prikken bliver aktiv.

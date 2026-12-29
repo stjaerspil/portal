@@ -1,0 +1,11 @@
+@using Stjaerspil.Portal.Web.FrontPage
+@model IReadOnlyList<GameInfo>
+<section class="undervejs" aria-labelledby="undervejs-titel" data-testid="undervejs">
+    <h2 class="title title-small" id="undervejs-titel">Undervejs</h2>
+    <ul class="spilkort-liste">
+        @foreach (var game in Model)
+        {
+            <partial name="_Spilkort" model="game" />
+        }
+    </ul>
+</section>

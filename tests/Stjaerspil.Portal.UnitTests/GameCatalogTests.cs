@@ -1,3 +1,4 @@
+using Stjaerspil.Portal.Web.Developer;
 using Stjaerspil.Portal.Web.FrontPage;
 
 namespace Stjaerspil.Portal.UnitTests;
@@ -7,7 +8,7 @@ public class GameCatalogTests
     private static GameLink Link(string url, string name = "Spil") => new() { Place = "kirken", Name = name, Url = url };
 
     [Fact]
-    public void Only_games_on_the_map_are_shown_and_news_come_first()
+    public void Only_games_on_the_map_are_shown_and_the_newest_come_first()
     {
         var games = GameCatalog.ForOverview([Link("/spil/mini/klokkeringeren/"), Link("/spil/tog/"), Link("/spil/bondegaarden/")]);
 
@@ -38,7 +39,8 @@ public class GameCatalogTests
         Assert.Equal(games.Count - 7, cards.Count);
         Assert.DoesNotContain(cards, g => g.IsMini);
         var group = Assert.Single(cards, g => g.IsGroup);
-        Assert.Same(group, cards[^1]);
+        // Kortet står, hvor det nyeste af dem ville stå.
+        Assert.Equal("Age Of Stjær 2", cards[cards.ToList().IndexOf(group) - 1].Title);
         Assert.Equal("Minispil", group.Title);
         Assert.Equal("/alle-spil/mini", group.Url);
         Assert.Equal(minis.Select(g => g.Images[0]), group.Images);
@@ -76,19 +78,58 @@ public class GameCatalogTests
     }
 
     [Fact]
+    public void The_overview_follows_the_release_date_across_both_lists()
+    {
+        var games = GameCatalog.ForOverview([Link("/spil/ormen/"), Link("/spil/ryd-op/"), Link("/spil/aoe1/"), Link("/spil/dyrefrisoeren/"), Link("/spil/tog/"), Link("/spil/expressen/")]);
+
+        Assert.Equal(["Dyrefrisøren", "Stjær Rydder Op", "Stjær Expressen", "Ormen", "Tog", "Age Of Stjær 1"], games.Select(g => g.Title));
+    }
+
+    [Fact]
+    public void A_game_just_put_on_the_map_is_first_until_it_gets_a_date()
+    {
+        var games = GameCatalog.ForOverview([Link("/spil/a/"), Link("/spil/b/")],
+            [new("/spil/a/", "A", "", []) { Released = new(2026, 12, 29) }, new("/spil/b/", "B", "", [])]);
+
+        Assert.Equal(["B", "A"], games.Select(g => g.Title));
+    }
+
+    [Fact]
+    public void Every_game_with_a_page_has_a_release_date() =>
+        Assert.All(GameCatalog.All, g => Assert.NotNull(g.Released));
+
+    [Fact]
     public void Upcoming_games_leave_the_section_when_they_are_on_the_map()
     {
-        Assert.Equal(["Stjær Expressen", "Stjærfabrikken", "Stjær Grand Prix", "Stjær Brætspil", "Stjær Hovedbrud", "Stjær Pizza", "Vovsen Bella", "Stjær Rydder Op", "Stjær Rundt"], GameCatalog.ForUpcoming([]).Select(g => g.Title));
-        Assert.Equal(["Stjærfabrikken", "Stjær Grand Prix", "Stjær Brætspil", "Stjær Hovedbrud", "Stjær Pizza", "Vovsen Bella", "Stjær Rydder Op", "Stjær Rundt"], GameCatalog.ForUpcoming([Link("/spil/expressen")]).Select(g => g.Title));
+        var released = GameCatalog.Upcoming.Where(g => g.Released is not null).Select(g => Link(g.Url)).ToList();
+
+        Assert.Equal(["Stjær Mine", "Stjær Tivoli", "Bank på!", "Eventyret", "Stjær Rundt"], GameCatalog.ForUpcoming(released, DeveloperGames.All).Select(g => g.Title));
+        Assert.DoesNotContain(GameCatalog.ForUpcoming([.. released, Link("/spil/mine")], DeveloperGames.All), g => g.Title == "Stjær Mine");
         Assert.All(GameCatalog.Upcoming, g => Assert.NotEqual(GameStatus.Ready, g.Status));
     }
+
+    [Fact]
+    public void A_game_under_development_without_a_catalog_line_can_still_be_tried()
+    {
+        var games = GameCatalog.ForUpcoming([], [Link("/spil/helt-nyt/", "Helt nyt")]);
+
+        var game = Assert.Single(games, g => g.Url == "/spil/helt-nyt/");
+        Assert.Equal(("Helt nyt", GameStatus.CanTry), (game.Title, game.Status));
+        Assert.Equal(GameStatus.ComingSoon, games[^1].Status);
+    }
+
+    /// <summary>Ellers sender spillet point fra developer mode, og det mangler på kortet.</summary>
+    [Fact]
+    public void Every_unreleased_game_that_can_be_tried_is_in_developer_mode() =>
+        Assert.All(GameCatalog.Upcoming.Where(g => g is { Released: null, Status: GameStatus.CanTry }),
+            g => Assert.Contains(DeveloperGames.All, d => d.Url == g.Url));
 
     [Fact]
     public void An_upcoming_game_on_the_map_moves_to_the_overview_with_its_text_and_credit()
     {
         var games = GameCatalog.ForOverview([Link("/spil/mini/klokkeringeren/"), Link("/spil/grand-prix/"), Link("/spil/fabrikken")]);
 
-        Assert.Equal(["Stjærfabrikken", "Stjær Grand Prix", "Klokkeringeren"], games.Select(g => g.Title));
+        Assert.Equal(["Stjær Grand Prix", "Stjærfabrikken", "Klokkeringeren"], games.Select(g => g.Title));
         Assert.All(games.Take(2), g =>
         {
             Assert.True(g.IsNew);
