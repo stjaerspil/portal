@@ -267,6 +267,47 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
         Assert.Empty(errors);
     }
 
+    /// <summary>
+    /// Kortet flyver direkte mod egnen: midten af skærmen flytter sig i takt med zoomet hele vejen. Før blev den holdt på midten af øen, til kortet
+    /// var zoomet et stykke ind, og først derefter gled den ud til egnen.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Devices))]
+    public async Task Map_flies_straight_to_the_tapped_region_and_back(string device)
+    {
+        var (context, page, errors) = await OpenAsync(device, reducedMotion: false);
+        await using var _ = context;
+        await KlarAsync(page);
+
+        foreach (var egn in new[] { "bjerg", "havn", "station" })
+        {
+            var skaevt = await page.EvaluateAsync<float[]>("""
+                async egn => {
+                  const kort = document.getElementById('kort'), p = stjaerKort.egnPunkt(egn);
+                  const flyv = async start => {
+                    const spor = [stjaerKort.udsnit()];
+                    start();
+                    if (!stjaerKort.flyver()) throw new Error('kortet flyver ikke');
+                    while (stjaerKort.flyver()) { await new Promise(requestAnimationFrame); spor.push(stjaerKort.udsnit()); }
+                    // Hvor langt midten er fra den lige vej, målt i skærmbredder
+                    const [a, b] = [spor[0], spor.at(-1)], midt = u => [u[0] + u[2] / 2, u[1] + u[3] / 2];
+                    if (spor.length < 5) throw new Error('for få billeder til at måle');
+                    const vej = Math.hypot(midt(a)[0] - midt(b)[0], midt(a)[1] - midt(b)[1]);
+                    if (vej < 100) throw new Error(`${egn}: egnen ligger midt på øen (${Math.round(vej)})`);
+                    return Math.max(...spor.map(u => {
+                      const del = (u[2] - a[2]) / (b[2] - a[2]);
+                      return Math.hypot(...[0, 1].map(n => midt(u)[n] - midt(a)[n] - (midt(b)[n] - midt(a)[n]) * del)) / u[2];
+                    }));
+                  };
+                  const tryk = () => { for (const navn of ['pointerdown', 'pointerup']) kort.dispatchEvent(new PointerEvent(navn, { pointerId: 7, isPrimary: true, bubbles: true, clientX: p.x, clientY: p.y })); };
+                  return [await flyv(tryk), await flyv(() => stjaerKort.vis(null, false))];
+                }
+                """, egn);
+            Assert.All(skaevt, v => Assert.True(v < 0.001, $"{egn}: midten er {v:P1} af skærmen fra den lige vej"));
+        }
+        Assert.Empty(errors);
+    }
+
     /// <summary>Finger nede på hele øen viser, hvad trykket gør: egnen lyser, og dens ikoner løfter sig. Det andet tryk i et dobbelttryk sluges.</summary>
     [Fact]
     public async Task Region_lights_up_under_the_finger_and_a_double_tap_opens_nothing()

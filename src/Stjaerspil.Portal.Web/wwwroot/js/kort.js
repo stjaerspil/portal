@@ -103,7 +103,7 @@ function vis(e, straks, id) {
   if (id && egnNu) medIkon(til, id);
   glid.paa = false;
   // slug: et tryk, mens kortet flyver, gør ingenting. Børn trykker tit to gange, og det andet tryk ramte før et ikon og åbnede et spil
-  if (straks || roligt) { flyvning = null; vb = til; klem(); } else { flyvning = { fra: vb.slice(), til, t0: performance.now(), ms: 650, slug: true }; lyd(egnNu ? 'ind' : 'ud'); }
+  if (straks || roligt) { flyvning = null; vb = til; klem(); } else { flyvning = { fra: vb.slice(), til: klemt(til), t0: performance.now(), ms: 650, slug: true }; lyd(egnNu ? 'ind' : 'ud'); }
   skift();
 }
 function passSkaerm() {
@@ -592,7 +592,10 @@ function tegn(nu) {
   let stille = true;
   if (flyvning) {
     const f = Math.min(1, (nu - flyvning.t0) / flyvning.ms), u = blidt(f);
-    vb = flyvning.fra.map((v, n) => v + (flyvning.til[n] - v) * u); klem();
+    // Bredden ændres lige meget i forhold til sig selv hele vejen, og stedet følger bredden, så kortet flyver direkte derhen. Udsnittet klemmes ikke
+    // undervejs: så længe hele øen er smallere end skærmen, ville det blive holdt på midten og først flytte sig til sidst
+    const { fra, til } = flyvning, b = fra[2] * (til[2] / fra[2]) ** u, del = til[2] === fra[2] ? u : (b - fra[2]) / (til[2] - fra[2]);
+    vb = f < 1 ? fra.map((v, n) => v + (til[n] - v) * del) : til.slice();
     if (f >= 1) flyvning = null;
     stille = false;
   }
