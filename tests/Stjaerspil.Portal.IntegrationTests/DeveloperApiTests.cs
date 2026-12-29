@@ -101,12 +101,28 @@ public class DeveloperApiTests(PortalFactory factory) : IClassFixture<PortalFact
         var key = await KeyAsync(client);
 
         factory.Clock.Advance(TimeSpan.FromMinutes(59));
-        Assert.Equal(HttpStatusCode.NoContent, (await SendAsync(client, HttpMethod.Post, Url + "/activity", key)).StatusCode);
+        var active = await SendAsync(client, HttpMethod.Post, Url + "/activity", key);
+        Assert.Equal(HttpStatusCode.NoContent, active.StatusCode);
+        key = Renewed(active);
         factory.Clock.Advance(TimeSpan.FromMinutes(59));
-        Assert.Equal(HttpStatusCode.OK, (await SendAsync(client, HttpMethod.Get, Url, key)).StatusCode);
+        var games = await SendAsync(client, HttpMethod.Get, Url, key);
+        Assert.Equal(HttpStatusCode.OK, games.StatusCode);
+        key = Renewed(games);
         factory.Clock.Advance(TimeSpan.FromMinutes(61));
         Assert.Equal(HttpStatusCode.Unauthorized, (await SendAsync(client, HttpMethod.Post, Url + "/activity", key)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await SendAsync(client, HttpMethod.Get, Url, key)).StatusCode);
+    }
+
+    private static string Renewed(HttpResponseMessage res) => Assert.Single(res.Headers.GetValues("X-Stjaer-Udvikler"));
+
+    [Fact]
+    public async Task A_restart_keeps_the_key_and_a_new_code_ends_it()
+    {
+        var key = await KeyAsync(Client());
+
+        // Hver Client() er en ny portal på den samme database, som efter en udgivelse.
+        Assert.Equal(HttpStatusCode.OK, (await SendAsync(Client(), HttpMethod.Get, Url, key)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await SendAsync(Client(code: "2222"), HttpMethod.Get, Url, key)).StatusCode);
     }
 
     [Fact]

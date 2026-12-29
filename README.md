@@ -31,7 +31,7 @@ dotnet ef migrations add <Navn> -p src/Stjaerspil.Portal.Infrastructure -s src/S
 ## Test og licenstjek
 
 ```bash
-dotnet test                         # browsertests kræver Chromium: pwsh tests/Stjaerspil.Portal.BrowserTests/bin/Debug/net10.0/playwright.ps1 install chromium
+dotnet test                         # browsertests kræver Chromium og WebKit: pwsh tests/Stjaerspil.Portal.BrowserTests/bin/Debug/net10.0/playwright.ps1 install chromium webkit
 dotnet run tools/license-check.cs   # efter restore; afviser pakker der ikke er gratis/open source
 ```
 
@@ -64,8 +64,9 @@ En voksen kan se og åbne spil under udvikling på kortet: menuen → "Developer
   når det kommer i `FrontPage__Games`; indtil da vises det kun én gang.
 - Koden holder børn ude. Den beskytter ikke spillene: deres adresser er åbne for alle, der kender dem.
 - Koden tjekkes på serveren. Fem forkerte fra samme IP giver et kvarters pause, og efter 100 forkerte i alt er der lukket i et døgn.
-- Den gælder kun fanen og slutter, når fanen lukkes, efter mere end en time uden aktivitet, eller når portalen genstarter (også ved udgivelse).
-- Nøgler, forsøg og IP-adresser ligger kun i hukommelsen. Spil i fanen tæller ikke i statistikken.
+- Den gælder kun fanen og slutter, når fanen lukkes, efter mere end en time uden aktivitet, eller når koden skiftes.
+  En genstart eller udgivelse af portalen mærkes ikke: fanens nøgle er en billet, serveren selv kan læse.
+- Forsøg, IP-adresser og nøgler, der er slået fra, ligger kun i hukommelsen. Spil i fanen tæller ikke i statistikken.
 
 ## Lokal login uden rigtige SMS'er
 
