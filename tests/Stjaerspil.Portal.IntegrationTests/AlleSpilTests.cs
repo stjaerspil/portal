@@ -30,6 +30,26 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
     }
 
     [Fact]
+    public async Task Pet_salon_has_a_page_with_its_music_and_credits_the_original()
+    {
+        var app = factory.WithWebHostBuilder(b =>
+        {
+            b.UseSetting("FrontPage:Games:0:Place", "engsoeen");
+            b.UseSetting("FrontPage:Games:0:Name", "Dyrefrisøren");
+            b.UseSetting("FrontPage:Games:0:Url", "/spil/dyrefrisoeren/");
+        });
+        var client = app.CreateClient();
+
+        Assert.Contains("href=\"/alle-spil/dyrefrisoeren\"", await client.GetStringAsync("/alle-spil", Ct));
+
+        var html = await client.GetStringAsync("/alle-spil/dyrefrisoeren", Ct);
+        Assert.Contains("src=\"/img/spil/pet-salon-1.jpg\"", html);
+        Assert.Contains("Inspireret af <strong>Toca Hair Salon fra Toca Boca</strong>", html);
+        Assert.Contains("<audio controls preload=\"none\" src=\"/musik/pet-salon/bossa-nova.mp3\"", html);
+        Assert.Contains("href=\"/spil/dyrefrisoeren/\"", html);
+    }
+
+    [Fact]
     public async Task Menu_on_the_front_page_links_to_all_games()
     {
         var html = await factory.CreateClient().GetStringAsync("/", Ct);
