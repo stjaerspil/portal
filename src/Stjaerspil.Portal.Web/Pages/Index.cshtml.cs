@@ -1,12 +1,16 @@
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Stjaerspil.Portal.Web.Auth;
+using Stjaerspil.Portal.Web.Developer;
 using Stjaerspil.Portal.Web.FrontPage;
 
 namespace Stjaerspil.Portal.Web.Pages;
 
-public sealed class IndexModel(CurrentUser user, FrontPageGames games, IWebHostEnvironment env) : PageModel
+public sealed class IndexModel(CurrentUser user, FrontPageGames games, DeveloperMode developer, IWebHostEnvironment env) : PageModel
 {
     public bool IsLoggedIn => user.IsLoggedIn;
+
+    /// <summary>Kan en voksen slå developer mode til? Kun når serveren har en kode.</summary>
+    public bool HasDeveloperMode => developer.IsEnabled;
 
     /// <summary>Spillene på kortet (fra konfigurationen).</summary>
     public IReadOnlyList<GameLink> Games { get; } = games.Get();

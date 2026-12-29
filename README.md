@@ -44,6 +44,7 @@ dotnet run tools/license-check.cs   # efter restore; afviser pakker der ikke er 
 | `Portal__RedirectHosts__0..n` | Værter der omdirigeres dertil (standard www.stjaerspillet.dk, stjaerspil.dk, www.stjaerspil.dk) |
 | `Portal__CookieDomain` | Cookie-domæne for login (standard `.stjaerspillet.dk`) |
 | `FrontPage__Games__0..n__Place` / `__Name` / `__Url` | Spil på forsidens kort. `Place` er et sted på kortet (`id` i `wwwroot/js/verden.js`, fx `kirken`, `stationen`, `minen`, `racerbanen`; hele listen står i `FrontPage/FrontPageGames.cs`). `Url` er `https://<navn>.stjaerspillet.dk/…` eller en lokal sti |
+| `DeveloperMode__Code` | Fire cifre, der slår developer mode til på forsidens kort (kun i Coolify, aldrig i repoet). Uden den findes knappen ikke. Se "Developer mode" |
 | `Content__AdminNoticeInterval` | Højst én admin-SMS om ventende indhold pr. interval (standard `01:00:00`) |
 | `Content__MaxNewPerProfilePerDay` | Højst så mange nye ting pr. spiller pr. døgn (standard 30) |
 | `Play__MaxGreetingsPerShowcasePerDay` | Højst så mange hilsner fra én spiller til ét vindue pr. døgn (standard 1) |
@@ -54,6 +55,17 @@ dotnet run tools/license-check.cs   # efter restore; afviser pakker der ikke er 
 | `Login__MaxSmsPerPhonePerDay` | Højst så mange kode-SMS pr. nummer pr. døgn (standard 10, admin undtaget) |
 
 Hemmeligheder ligger kun i Coolify, aldrig i repoet.
+
+## Developer mode
+
+En voksen kan se og åbne spil under udvikling på kortet: menuen → "Developer mode" → fire cifre (`DeveloperMode__Code`).
+
+- Listen over spillene står i `Developer/DeveloperGames.cs` og sendes kun til en browser med en gyldig nøgle. Tag spillet ud af listen,
+  når det kommer i `FrontPage__Games`; indtil da vises det kun én gang.
+- Koden holder børn ude. Den beskytter ikke spillene: deres adresser er åbne for alle, der kender dem.
+- Koden tjekkes på serveren. Fem forkerte fra samme IP giver et kvarters pause, og efter 100 forkerte i alt er der lukket i et døgn.
+- Den gælder kun fanen og slutter, når fanen lukkes, efter mere end en time uden aktivitet, eller når portalen genstarter (også ved udgivelse).
+- Nøgler, forsøg og IP-adresser ligger kun i hukommelsen. Spil i fanen tæller ikke i statistikken.
 
 ## Lokal login uden rigtige SMS'er
 

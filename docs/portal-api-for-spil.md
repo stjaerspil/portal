@@ -460,6 +460,8 @@ Statistikken skal kun vise, hvad børnene spiller. SDK'en sender hverken besøg 
 - automatiske browsere (`navigator.webdriver`) og søgerobotter
 - en browser, der er meldt fra. Åbn et spil med `?tael=nej`, fx på en voksens egen telefon eller i en browser, en agent styrer. Det
   gælder alle spil i den browser, til et spil åbnes med `?tael=ja`. Brug det ikke på en enhed, børn også spiller på
+- en fane i developer mode (se portalens README). Her afviser `sendPoint` også med status 401 i spil under udvikling, så de ikke
+  får en rangliste, før de er udgivet. Spillet skal ikke gøre noget
 
 `sendRunde` svarer som ellers, så spillet ikke prøver igen. Resten af API'et virker som før.
 

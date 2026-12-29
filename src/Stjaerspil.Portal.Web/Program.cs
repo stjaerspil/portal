@@ -8,6 +8,7 @@ using Stjaerspil.Portal.Infrastructure;
 using Stjaerspil.Portal.Infrastructure.Sms;
 using Stjaerspil.Portal.Web.Api;
 using Stjaerspil.Portal.Web.Auth;
+using Stjaerspil.Portal.Web.Developer;
 using Stjaerspil.Portal.Web.Figurer;
 using Stjaerspil.Portal.Web.FrontPage;
 using Stjaerspil.Portal.Web.Hosting;
@@ -21,6 +22,8 @@ builder.Services.AddPortalAuth(builder.Configuration, builder.Environment);
 builder.Services.AddGameApi();
 builder.Services.Configure<FrontPageOptions>(builder.Configuration.GetSection(FrontPageOptions.SectionName));
 builder.Services.AddSingleton<FrontPageGames>();
+builder.Services.Configure<DeveloperModeOptions>(builder.Configuration.GetSection(DeveloperModeOptions.SectionName));
+builder.Services.AddSingleton<DeveloperMode>();
 builder.Services.AddSingleton<FigurTegner>();
 builder.Services.AddRazorPages();
 // Skriv æ, ø og å direkte i HTML i stedet for &#xE6; osv.
