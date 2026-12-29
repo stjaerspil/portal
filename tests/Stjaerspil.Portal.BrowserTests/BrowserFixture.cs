@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Playwright;
+using Npgsql;
 using Stjaerspil.Portal.Infrastructure.Sms;
 using Testcontainers.PostgreSql;
 
@@ -10,7 +11,18 @@ namespace Stjaerspil.Portal.BrowserTests;
 /// <summary>Kører portalen på en rigtig Kestrel-port med falsk SMS og PostgreSQL, og en headless Chromium.</summary>
 public class BrowserFixture : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _db = new PostgreSqlBuilder("postgres:18-alpine").Build();
+    // Én container til alle testklasserne, og den er startet, før den første browser åbner. Starter eller stopper Docker en container imens,
+    // skifter maskinens netværk, og Chromium afbryder sidens scripts med ERR_NETWORK_CHANGED. Testcontainers fjerner den, når testene er slut.
+    private static readonly Lazy<Task<PostgreSqlContainer>> Postgres = new(async () =>
+    {
+        var container = new PostgreSqlBuilder("postgres:18-alpine").Build();
+        await container.StartAsync();
+        return container;
+    });
+
+    /// <summary>Hver testklasse har sin egen database. Portalen opretter den selv ved start.</summary>
+    private readonly string _database = $"portal_{Guid.NewGuid():N}";
+    private string _connectionString = "";
     private PortalApp? _app;
     private IBrowser? _webKit;
 
@@ -32,8 +44,8 @@ public class BrowserFixture : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        await _db.StartAsync();
-        _app = new PortalApp(_db.GetConnectionString(), ConfigurePortal);
+        _connectionString = new NpgsqlConnectionStringBuilder((await Postgres.Value).GetConnectionString()) { Database = _database }.ConnectionString;
+        _app = new PortalApp(_connectionString, ConfigurePortal);
         _app.UseKestrel(0);
         _app.StartServer();
         BaseUrl = _app.ClientOptions.BaseAddress.ToString().TrimEnd('/');
@@ -64,7 +76,7 @@ public class BrowserFixture : IAsyncLifetime
     public async Task RestartPortalAsync()
     {
         await _app!.DisposeAsync();
-        _app = new PortalApp(_db.GetConnectionString(), ConfigurePortal);
+        _app = new PortalApp(_connectionString, ConfigurePortal);
         _app.UseKestrel(Port);
         _app.StartServer();
     }
@@ -75,7 +87,6 @@ public class BrowserFixture : IAsyncLifetime
         if (Browser is not null) await Browser.DisposeAsync();
         Playwright?.Dispose();
         if (_app is not null) await _app.DisposeAsync();
-        await _db.DisposeAsync();
     }
 
     private sealed class PortalApp(string connectionString, Action<IWebHostBuilder> configure) : WebApplicationFactory<Program>

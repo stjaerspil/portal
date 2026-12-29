@@ -60,6 +60,9 @@ public static class GameCatalog
 {
     public static readonly IReadOnlyList<GameInfo> All =
     [
+        new("/spil/dyrefrisoeren/", "Dyrefrisøren",
+            "Dyrene viser, hvordan de vil se ud. Vask, føn, klip og farv pelsen, og giv dem hat og briller på. Tjen mønter til butikken. Syv dyr, og hver fjerde kunde er frit valg.",
+            Billeder("pet-salon", 7), IsNew: true, InspiredBy: "Toca Hair Salon fra Toca Boca") { Id = "pet-salon" },
         // Hvem der har tegnet, står kun i miljøvariablen FrontPage__Games__<n>__IdeaBy: repoet er offentligt
         new("/spil/dinokamp/", "Dinokamp",
             "Vær en dino, og find de andre dinoer. Den stærkeste vinder altid, så hvem tør du kæmpe mod? Med flyveøgler, vulkanudbrud og dinoernes rigtige navne.",
@@ -248,6 +251,12 @@ public static class GameCatalog
             new("rock-orgel.mp3", "Rock: orgel", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
             new("rock-klaver.mp3", "Rock: klaver", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
             new("rock-sax.mp3", "Rock: saxofon", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+        ],
+        ["pet-salon"] =
+        [
+            new("bossa-nova.mp3", "Bossa nova (guitar og vibrafon)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("retro-radio.mp3", "Retro radio (guitar og saxofon)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("fransk-cafe.mp3", "Fransk café (harmonika og violin)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
         ],
         ["grandprix"] =
         [
