@@ -249,7 +249,7 @@ const PLADS={haven:['orm',-12.2,17.2],gaasedammen:['dog',-18.5,10],bakkegaarden:
  stationen:['tog',1.2,20],remisen:['express',9.8,25.7],fabrikken:['fabrik',-4.1,24.3],hullet:['hul',-2.3,-12.3],scenen:['dj',21,-10.1],racerbanen:['race',25.9,.3],
  pizzeriaet:['pizza',23,18.5],minen:['mine',-17.8,-2.8],baalhytten:['rydop',7.1,-3.5],legepladsen:['braet',18.1,30],brandstationen:['hovedbrud',15.8,-3.6],gamleskole:['rundt',25.2,12.3],vulkanen:['bank',1.5,-17.3],
  // Under udvikling: ses kun i developer mode
- tivoli:['bane',16.2,-20.6],moellen:['eventyr',-8.3,12.3]};
+ tivoli:['bane',16.2,-20.6],moellen:['eventyr',-7.4,14]};
 
 /* ---------- Fra tegning og bevægelse til et træ af dele, som ark.js kan måle ---------- */
 const splitDele=s=>{const ud=[];let i=0;while(i<s.length){if(s[i]!=='<'){i++;continue}let d=0,j=i;do{const a=s.indexOf('<',j),k=s.indexOf('>',j),t=s.slice(a,k+1);if(t[1]==='/')d--;else if(!t.endsWith('/>'))d++;j=k+1}while(d>0);ud.push(s.slice(i,j));i=j}return ud};
