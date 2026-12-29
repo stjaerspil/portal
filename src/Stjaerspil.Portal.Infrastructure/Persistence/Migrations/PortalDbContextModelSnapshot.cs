@@ -562,6 +562,33 @@ namespace Stjaerspil.Portal.Infrastructure.Persistence.Migrations
                     b.ToTable("showcases", (string)null);
                 });
 
+            modelBuilder.Entity("Stjaerspil.Portal.Domain.Play.StarCount", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Game")
+                        .IsRequired()
+                        .HasMaxLength(63)
+                        .HasColumnType("character varying(63)");
+
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Stars")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProfileId", "Game")
+                        .IsUnique();
+
+                    b.ToTable("star_counts", (string)null);
+                });
+
             modelBuilder.Entity("Stjaerspil.Portal.Domain.Accounts.Profile", b =>
                 {
                     b.HasOne("Stjaerspil.Portal.Domain.Accounts.Account", null)
@@ -635,6 +662,15 @@ namespace Stjaerspil.Portal.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("Stjaerspil.Portal.Domain.Play.Showcase", b =>
+                {
+                    b.HasOne("Stjaerspil.Portal.Domain.Accounts.Profile", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Stjaerspil.Portal.Domain.Play.StarCount", b =>
                 {
                     b.HasOne("Stjaerspil.Portal.Domain.Accounts.Profile", null)
                         .WithMany()

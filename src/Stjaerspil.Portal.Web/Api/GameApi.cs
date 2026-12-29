@@ -45,6 +45,7 @@ public static class GameApi
         api.MapSavedStateApi();
         api.MapShowcaseApi();
         api.MapScoreApi();
+        api.MapStarApi();
         api.MapRoundApi();
         api.MapVisitApi();
         api.MapDeveloperApi();

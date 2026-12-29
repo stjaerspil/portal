@@ -1,0 +1,46 @@
+@page "/mine-stjerner"
+@model Stjaerspil.Portal.Web.Pages.MineStjerner.IndexModel
+@{
+    ViewData["Title"] = "Mine stjerner";
+    var figur = Avatars.Get(Model.Player.Avatar);
+}
+@functions {
+    static string Stjerner(int antal) => antal == 1 ? "1 stjerne" : $"{antal} stjerner";
+}
+@section Head {
+    <link rel="stylesheet" href="~/css/mine-stjerner.css" asp-append-version="true" />
+}
+@* Børnene kan ikke læse: siden er billeder og tal. Teksterne er til skærmlæsere. *@
+<h1 class="stjerner-sum" data-testid="stjerner-i-alt" aria-label="@Model.Player.FirstName har @Stjerner(Model.Total)">
+    <img class="avatar stjerner-figur" src="@Avatars.Url(Model.Player.Avatar)" alt="@figur.Name" width="120" height="120" />
+    <span class="stjerner-tal"><partial name="_Stjerne" />@Model.Total</span>
+</h1>
+@if (Model.Cards.Count == 0)
+{
+    <a class="button" href="/" aria-label="Find et spil">▶</a>
+}
+else
+{
+    <ul class="stjerner-spil">
+        @foreach (var c in Model.Cards)
+        {
+            var navn = c.Title + (c.Rank is { } r ? $", plads nummer {r}" : "") + (c.Stars is { } n ? $", {Stjerner(n)}" : "");
+            <li>
+                <a class="stjerner-kort" href="@c.Url" aria-label="@navn" data-testid="stjerner-kort">
+                    @if (c.Image is { } billede)
+                    {
+                        <img src="@billede" alt="" width="320" height="320" />
+                    }
+                    @if (c.Rank is { } plads)
+                    {
+                        <span class="stjerner-plads @(plads <= 3 ? $"plads-{plads}" : null)" data-testid="plads">@plads</span>
+                    }
+                    @if (c.Stars is { } antal)
+                    {
+                        <span class="stjerner-antal" data-testid="antal"><partial name="_Stjerne" />@antal</span>
+                    }
+                </a>
+            </li>
+        }
+    </ul>
+}

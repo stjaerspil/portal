@@ -191,6 +191,12 @@
     },
     hentRangliste: function (level) { return api("/leaderboard" + (level ? "?level=" + encodeURIComponent(level) : "")); },
 
+    // Barnets stjerner i spillet lagt sammen, til siden "Mine stjerner". Portalen husker det højeste tal. Kræver login.
+    sendStjerner: function (antal) {
+      if (underUdvikling) return Promise.resolve(null);
+      return api("/stars", { method: "POST", body: { stars: antal } });
+    },
+
     // Spillede runder: hver færdig runde, også uden login, til statistik. Kun tal og enhedens tilfældige id.
     // Tæller browseren ikke med, får spillet samme svar som ellers, så det ikke prøver igen.
     sendRunde: function (runde) {

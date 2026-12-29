@@ -15,10 +15,11 @@
             @if (Model.Profile is { } profile)
             {
                 var avatar = Avatars.Get(profile.Avatar);
-                <div class="menu-hvem" data-testid="active-profile">
+                <a class="menu-hvem" href="/mine-stjerner" data-testid="active-profile" aria-label="@profile.FirstName, mine stjerner">
                     <img class="avatar" src="@Avatars.Url(profile.Avatar)" alt="@avatar.Name" width="52" height="52" />
                     <span class="who-name">@profile.FirstName</span>
-                </div>
+                    <svg class="menu-stjerne" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5L7 14.3l-5.3-5 7.2-.9z" /></svg>
+                </a>
             }
             @if (!Model.IsHere("/alle-spil"))
             {
