@@ -582,4 +582,36 @@ def frisoer():
     return dict(midt=(.1, 0, 1.6), bredde=4.55, hoejde=12, drej=-4)
 
 
-ALLE = ['aoe1', 'aoe2', 'fabrik', 'tog', 'expressen', 'grandprix', 'gaard', 'bella', 'orm', 'dinokamp', 'frisoer', 'braetspil', 'hovedbrud', 'rydop', 'pizza', 'dj', 'hullet']
+def mine():
+    # muldvarpen med hjelm og bor har gravet dinosaurens kranie frem; guld og ædelsten rundt om
+    M, MM, R = farve('#5b5673', .6, blod=.08), farve('#8d88a8', .6, blod=.08), farve('#ffa9b4', .4, blod=.2)
+    GU, S = farve('#ffc21f', .25, lak=.8), farve('#dfe5ec', .2, .95)
+    krop = ler([kugle((.72, .6, .8), None, (0, 0, .86)), kugle((.62, .54, .56), None, (0, -.04, 1.55))]
+               + [ror([(s * .55, -.1, 1.2), (s * .86, -.4, 1.05), (s * .74, -.74, 1.02)], [.2, .17, .16], None) for s in (-1, 1)], M)
+    mave = kugle((.5, .3, .54), MM, (0, -.37, .8))
+    poter = [[kugle((.23, .2, .19), R, (x, y, 1.0)), [ror([(x + d, y - .12, 1.06), (x + d * 1.25, y - .26, 1.0)], [.05, .02], farve('#fffaf0', .3)) for d in (-.12, 0, .12)]] for x, y in ((-.68, -1.2), (.74, -.86))]
+    foedder = [[kugle((.27, .36, .13), R, (s * .36, -.34, .13)), [kugle((.055, .09, .05), farve('#fffaf0', .3), (s * .36 + d, -.68, .1)) for d in (-.13, 0, .13)]] for s in (-1, 1)]
+    ansigt = [ler([kugle((.36, .3, .24), None, (0, -.5, 1.4)), kugle((.2, .2, .17), None, (0, -.7, 1.44))], R), kugle((.13, .1, .1), farve('#e2607a', .2, lak=1), (0, -.89, 1.5)),
+              [oje((s * .27, -.5, 1.68), .1) for s in (-1, 1)], smil((0, -.79, 1.3), .15, .02, '#8a3448')]
+    hjelm = gruppe(drejet([(.72, 0), (.74, .05), (.64, .1), (.62, .28), (.5, .5), (.28, .64), (.001, .68)], GU, kant=0), kasse(.16, 1.0, .1, GU, (0, 0, .62), .05),
+                   cyl(.21, .16, farve('#8a8f99', .3, .7), (0, -.62, .3), drej=(90, 0, 0)), cyl(.165, .08, farve('#fff7c2', .2, lys=2.2), (0, -.71, .3), drej=(90, 0, 0)), sted=(0, .02, 1.84), drej=(-9, 0, 0))
+    # boret peger op mod venstre, og den ene pote holder om det
+    bor = gruppe(cyl(.26, .62, farve('#f0672f', .3, lak=.7), kant=.08), cyl(.3, .1, farve('#3a3f55', .4), (0, 0, .33)), cyl(.27, .85, S, (0, 0, .8), r2=.015, kant=.01),
+                 ror([((.275 * (1 - t / 40)) * math.cos(t * .62), (.275 * (1 - t / 40)) * math.sin(t * .62), .4 + .8 * t / 40) for t in range(39)], .028, farve('#8b95a5', .25, .9), blodt=False), sted=(-.62, -.92, .9), drej=(8, -42, 0), stor=.92)
+    gruppe(krop, mave, poter, foedder, ansigt, hjelm, bor, sted=(-.52, -.2, 0), drej=(0, 0, 4), stor=1.05)
+
+    K, KM, H = farve('#fff3d6', .5, blod=.1), farve('#d8c396', .6), farve('#4a2e1c', .8)
+    gruppe(ler([kugle((.62, .62, .56), None, (0, .2, .95)), kugle((.4, .8, .31), None, (0, -.62, .8)), kugle((.2, .16, .12), None, (-.3, -.05, 1.38)), kugle((.2, .16, .12), None, (.3, -.05, 1.38))], K),
+           ler([kugle((.36, .82, .13), None, (0, -.52, .3), (7, 0, 0)), kugle((.42, .3, .34), None, (0, .3, .45))], KM),
+           [kugle((.13, .2, .2), H, (s * .47, -.14, 1.06), (0, 0, s * -32)) for s in (-1, 1)], [kugle((.055, .05, .07), H, (s * .14, -1.33, .92)) for s in (-1, 1)],
+           [cyl(.07, .24, farve('#ffffff', .25, lak=.6), (.37 * math.cos(a), -.6 - .74 * math.sin(a), .52), r2=.01, kant=.01, drej=(180, 0, 0)) for a in [math.radians(q) for q in (0, 22, 44, 68, 90, 112, 136, 158, 180)]],
+           sted=(.98, .35, -.14), drej=(0, 0, 34), stor=1.08)
+
+    def sten(sted, r, f, drej=0):
+        return gruppe(cyl(r, r * .55, f, (0, 0, r * .95), r2=r * .6, kant=.012, sider=6), cyl(r * .3, r * .7, f, (0, 0, r * .33), r2=r, kant=.012, sider=6), sted=sted, drej=(14, 8, drej))
+    [sten(p, r, farve(f, .08, lak=1, blod=.1), v) for p, r, f, v in (((-1.45, -.95, 0), .27, '#22c3e6', 10), ((-1.0, -1.35, 0), .2, '#ff4f8b', 40), ((.55, -1.4, 0), .25, '#8a5cf0', 25), ((.12, -1.5, 0), .19, '#2fcf7a', 5))]
+    [kugle((r, r * .9, r * .8), farve('#ffc93c', **GULD), (x, y, r * .7), (0, 0, x * 50)) for x, y, r in ((-.42, -1.45, .15), (-.2, -1.35, .12), (.95, -1.5, .16), (1.2, -1.45, .12), (-1.75, -.65, .14))]
+    return dict(midt=(0, 0, 1.22), bredde=4.35, hoejde=12, drej=-3)
+
+
+ALLE = ['aoe1', 'aoe2', 'fabrik', 'mine', 'tog', 'expressen', 'grandprix', 'gaard', 'bella', 'orm', 'dinokamp', 'frisoer', 'braetspil', 'hovedbrud', 'rydop', 'pizza', 'dj', 'hullet']
