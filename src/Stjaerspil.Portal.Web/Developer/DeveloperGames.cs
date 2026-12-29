@@ -12,6 +12,7 @@ public static class DeveloperGames
         new() { Place = "tivoli", Name = "Stjær Tivoli", Url = "/spil/tivoli/" },
         new() { Place = "minen", Name = "Stjær Mine", Url = "/spil/mine/" },
         new() { Place = "moellen", Name = "Eventyret", Url = "/spil/eventyr/" },
+        new() { Place = "engsoeen", Name = "Dyrefrisøren", Url = "/spil/dyrefrisoeren/" },
     ];
 
     /// <summary>Dem, der ikke allerede er på kortet. Et udgivet spil vinder både over samme spil og over samme sted.</summary>
