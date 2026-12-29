@@ -50,6 +50,10 @@
         {
             <p class="spilkort-beskrivelse">@Model.Description</p>
         }
+        @if (Model.IdeaBy is { } idea)
+        {
+            <p class="spilkort-inspireret" data-testid="ide">Idé og tegning: @idea</p>
+        }
         @if (!hasPage && Model.InspiredBy is { } original)
         {
             <p class="spilkort-inspireret" data-testid="inspireret">Inspireret af @original</p>

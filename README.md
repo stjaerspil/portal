@@ -44,6 +44,7 @@ dotnet run tools/license-check.cs   # efter restore; afviser pakker der ikke er 
 | `Portal__RedirectHosts__0..n` | Værter der omdirigeres dertil (standard www.stjaerspillet.dk, stjaerspil.dk, www.stjaerspil.dk) |
 | `Portal__CookieDomain` | Cookie-domæne for login (standard `.stjaerspillet.dk`) |
 | `FrontPage__Games__0..n__Place` / `__Name` / `__Url` | Spil på forsidens kort. `Place` er et sted på kortet (`id` i `wwwroot/js/verden.js`, fx `kirken`, `stationen`, `minen`, `racerbanen`; hele listen står i `FrontPage/FrontPageGames.cs`). `Url` er `https://<navn>.stjaerspillet.dk/…` eller en lokal sti |
+| `FrontPage__Games__0..n__IdeaBy` | Valgfri: den, der har fået idéen til spillet. Vises på "Alle spil" ved spil, der er lavet efter en idé eller en tegning. Et barns navn må kun stå her, aldrig i repoet |
 | `DeveloperMode__Code` | Fire cifre, der slår developer mode til på forsidens kort (kun i Coolify, aldrig i repoet). Uden den findes knappen ikke. Se "Developer mode" |
 | `Content__AdminNoticeInterval` | Højst én admin-SMS om ventende indhold pr. interval (standard `01:00:00`) |
 | `Content__MaxNewPerProfilePerDay` | Højst så mange nye ting pr. spiller pr. døgn (standard 30) |

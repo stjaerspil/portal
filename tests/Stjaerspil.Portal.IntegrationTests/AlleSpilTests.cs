@@ -8,6 +8,28 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
     private CancellationToken Ct => TestContext.Current.CancellationToken;
 
     [Fact]
+    public async Task A_game_made_from_a_drawing_shows_the_idea_and_the_drawing()
+    {
+        var app = factory.WithWebHostBuilder(b =>
+        {
+            b.UseSetting("FrontPage:Games:0:Place", "oeen");
+            b.UseSetting("FrontPage:Games:0:Name", "Dinokamp");
+            b.UseSetting("FrontPage:Games:0:Url", "/spil/dinokamp/");
+            b.UseSetting("FrontPage:Games:0:IdeaBy", "Testbarn");
+        });
+        var client = app.CreateClient();
+
+        Assert.Contains("tegning: Testbarn", await client.GetStringAsync("/alle-spil", Ct));
+
+        var html = await client.GetStringAsync("/alle-spil/dinokamp", Ct);
+        Assert.Contains("data-testid=\"ide\"", html);
+        Assert.Contains("<strong>Testbarn</strong>", html);
+        Assert.Contains("src=\"/img/spil/dinos-tegning.jpg\"", html);
+        var image = await client.GetAsync("/img/spil/dinos-tegning.jpg", Ct);
+        Assert.Equal("image/jpeg", image.Content.Headers.ContentType?.MediaType);
+    }
+
+    [Fact]
     public async Task Menu_on_the_front_page_links_to_all_games()
     {
         var html = await factory.CreateClient().GetStringAsync("/", Ct);

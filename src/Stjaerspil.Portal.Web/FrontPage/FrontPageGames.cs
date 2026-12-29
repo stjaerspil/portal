@@ -41,7 +41,7 @@ public sealed class FrontPageGames(IOptionsMonitor<FrontPageOptions> options, Ga
                 rejected.Add(game);
                 continue;
             }
-            result.Add(new GameLink { Place = place, Name = name, Url = url });
+            result.Add(new GameLink { Place = place, Name = name, Url = url, IdeaBy = game.IdeaBy });
         }
         skipped = rejected;
         return result;
