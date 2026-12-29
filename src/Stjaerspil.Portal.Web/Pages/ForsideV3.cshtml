@@ -1,0 +1,87 @@
+@page "/forside-v3"
+@model ForsideV3Model
+@{
+    ViewData["BodyClass"] = "forside";
+    ViewData["Title"] = "Ny forside";
+    var valgt = Model.Chosen;
+    // Bredden på billedet i forhold til skærmen. forside-v3.js skifter til den store, når en slags vælges.
+    const string lille = "(orientation: landscape) 18vw, 28vw";
+    const string stor = "(orientation: landscape) 32vw, 80vw";
+}
+@functions {
+    static string Tegn(string kind) => kind switch
+    {
+        "byg" => "M4.6 9.2 10 3.8h7l3.4 3.4-3.2 3.2-2.1-2.1-2.3 2.3zM12.3 9.9l2.8 2.8-7.9 7.9-2.8-2.8z",
+        "koer" => "M1.8 16v-4l3.2-1.2L7.5 6h8l3.2 4.8 3.5 1V16h-2a3.3 3.3 0 0 0-6.5 0h-3.4a3.3 3.3 0 0 0-6.5 0zM7 14.6a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4zM17 14.6a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4z",
+        "dyr" => "M12 11.4c3 0 5.3 2.6 5.3 5.1 0 2.3-1.7 3.7-3.3 3.7-.8 0-1.3-.3-2-.3s-1.2.3-2 .3c-1.6 0-3.3-1.4-3.3-3.7 0-2.5 2.3-5.1 5.3-5.1zM4.6 8.3a2 2.7 0 1 1 0 5.4 2 2.7 0 0 1 0-5.4zM9.2 3.7a2 2.9 0 1 1 0 5.8 2 2.9 0 0 1 0-5.8zM14.8 3.7a2 2.9 0 1 1 0 5.8 2 2.9 0 0 1 0-5.8zM19.4 8.3a2 2.7 0 1 1 0 5.4 2 2.7 0 0 1 0-5.4z",
+        "taenk" => "M3.5 8h4.9a2.7 2.7 0 1 1 5 0h4.9v4.8a2.7 2.7 0 1 1 0 5V22H3.5v-4.6a2.5 2.5 0 1 0 0-4.8z",
+        _ => "M12 1.6c3.9 0 6.6 3 6.6 6.9 0 3.7-3 7-5.4 7.9l1 1.9h-1.7c-1 1.5.9 2.2-.2 4.3l-1.3-.7c.5-1.2-1.1-2 .1-3.6H9.8l1-1.9C8.4 15.5 5.4 12.2 5.4 8.5c0-3.9 2.7-6.9 6.6-6.9z",
+    };
+}
+@section Head {
+    <link rel="stylesheet" href="~/css/forside-v3.css" asp-append-version="true" />
+}
+<div class="v3" id="v3" data-testid="v3" @(valgt is null ? null : Html.Raw($"data-valgt=\"{valgt.Kind.Id}\" data-gitter=\"{ForsideV3Model.Grid(valgt)}\""))>
+    <header class="v3-top">
+        <a class="v3-hjem" href="/forside-v3" aria-label="Alle slags spil" data-testid="v3-hjem"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 2.5 11.5H5V20h5v-5.5h4V20h5v-8.5h2.5z" /></svg></a>
+        <h1 class="title v3-titel">Stjær Spillet</h1>
+    </header>
+    <nav class="v3-slags" aria-label="Slags spil">
+        @foreach (var row in Model.Rows)
+        {
+            <a class="v3-knap v3-@row.Kind.Id" href="/forside-v3?slags=@row.Kind.Id" aria-label="@row.Kind.Name" aria-current="@(row == valgt ? "true" : null)"
+               data-slags="@row.Kind.Id" data-gitter="@ForsideV3Model.Grid(row)" data-testid="v3-knap"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="@Tegn(row.Kind.Id)" /></svg>@if (row.More.Count > 0)
+                {
+                    <span class="v3-flere" aria-hidden="true">+@row.More.Count</span>
+                }</a>
+        }
+    </nav>
+    <ul class="v3-spil" aria-label="Spil" data-testid="v3-spil">
+        @foreach (var row in Model.Rows)
+        {
+            @foreach (var card in row.OnFront.Concat(row.More))
+            {
+                var ekstra = row.More.Contains(card);
+                <li class="v3-felt v3-@row.Kind.Id @(card.IsFamily ? "v3-familie" : null) @(ekstra ? "v3-ekstra" : null)" data-slags="@row.Kind.Id" data-testid="v3-felt">
+                    @if (card.IsFamily)
+                    {
+                        <div class="v3-kort">
+                            <div class="v3-dele">
+                                @foreach (var part in card.Parts)
+                                {
+                                    <a class="v3-del" href="@part.Url" aria-label="@part.Title">
+                                        <img src="@Model.Image(part.Icon!, 640)" srcset="@Model.Image(part.Icon!, 320) 320w, @Model.Image(part.Icon!, 640) 640w" sizes="@(row == valgt ? stor : lille)" data-stor="@stor" alt="" width="640" height="640" loading="@(ekstra ? "lazy" : null)" />
+                                        <span class="v3-nr" aria-hidden="true">@part.Mark</span>
+                                    </a>
+                                }
+                            </div>
+                            <span class="v3-navn">@card.Title</span>
+                        </div>
+                    }
+                    else
+                    {
+                        var part = card.Parts[0];
+                        <a class="v3-kort" href="@part.Url">
+                            @if (part.Icon is { } icon)
+                            {
+                                <img src="@Model.Image(icon, 640)" srcset="@Model.Image(icon, 320) 320w, @Model.Image(icon, 640) 640w" sizes="@(row == valgt ? stor : lille)" data-stor="@stor" alt="" width="640" height="640" loading="@(ekstra ? "lazy" : null)" />
+                            }
+                            else if (card.FallbackImage is { } billede)
+                            {
+                                <img class="v3-foto" src="@Url.Content("~" + billede)" alt="" width="800" height="600" loading="@(ekstra ? "lazy" : null)" />
+                            }
+                            <span class="v3-navn">@card.Title</span>
+                        </a>
+                    }
+                    @if (card.IsNew)
+                    {
+                        <svg class="v3-ny" viewBox="0 0 24 24" role="img" aria-label="Nyt spil"><path d="M12 1.8l3.1 6.4 7 1-5.1 4.9 1.2 7L12 17.8l-6.2 3.3 1.2-7-5.1-4.9 7-1z" /></svg>
+                    }
+                </li>
+            }
+        }
+    </ul>
+</div>
+@section Scripts {
+    <script src="~/js/forside-v3.js" asp-append-version="true" defer></script>
+}

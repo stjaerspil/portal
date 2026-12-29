@@ -1,0 +1,136 @@
+/* Den nye forside (/forside-v3): store billeder i fem farver, én farve pr. slags spil. Alt er på skærmen på én gang.
+   Bred skærm: slagsen er en kolonne med sin knap øverst. Høj skærm: slagsen er en række med sin knap til venstre. */
+.v3-byg { --lys: #ffe08a; --felt: #ffcf4d; --kant: #dd9c0c; --moerk: #c98300; }
+.v3-koer { --lys: #ffc0ab; --felt: #ff9a7a; --kant: #dd5f38; --moerk: #d9532b; }
+.v3-dyr { --lys: #c9ec98; --felt: #a2d862; --kant: #68a52c; --moerk: #4e8f1a; }
+.v3-taenk { --lys: #e0d0fc; --felt: #c5abf4; --kant: #9069d2; --moerk: #7e55c7; }
+.v3-leg { --lys: #ffd0e0; --felt: #ffa9c6; --kant: #dc5e8f; --moerk: #d1457b; }
+
+body { background: linear-gradient(#5cc3ec, #a4e2f5) fixed; }
+.page { display: block; padding: 0; min-height: 0; }
+.page::before, .page::after { content: none; }
+
+.v3 {
+    --mellem: clamp(8px, 1.3vmin, 14px);
+    --rund: clamp(16px, 3.2vmin, 30px);
+    --yder: clamp(10px, 2vmin, 22px);
+    --fane: clamp(64px, 10vmin, 88px);
+    display: grid;
+    box-sizing: border-box;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 330px;
+    gap: var(--mellem);
+    padding: calc(8px + env(safe-area-inset-top, 0px)) calc(var(--yder) + env(safe-area-inset-right, 0px)) calc(var(--yder) + env(safe-area-inset-bottom, 0px)) calc(var(--yder) + env(safe-area-inset-left, 0px));
+    grid-template: "top" 56px "slags" var(--fane) "spil" minmax(0, 1fr) / minmax(0, 1fr);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* ---------- Toppen. Menuen ligger fast til højre, så der holdes plads til den. ---------- */
+.v3-top { grid-area: top; display: flex; align-items: center; justify-content: center; gap: 12px; min-width: 0; padding: 0 60px; position: relative; }
+.v3-titel { font-size: clamp(1.6rem, 8vmin, 3.2rem); white-space: nowrap; }
+.v3-hjem { position: absolute; left: 0; display: none; place-items: center; width: 64px; height: 64px; margin: -4px 0 -4px -6px; border-radius: 50%; background: #fff; box-shadow: 0 3px 12px rgba(0, 0, 0, .18); }
+.v3[data-valgt] .v3-hjem { display: grid; }
+.v3-hjem svg { width: 40px; height: 40px; fill: var(--ink); }
+
+/* ---------- Knapperne for slags ---------- */
+.v3-slags { grid-area: slags; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--mellem); }
+.v3-knap {
+    position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; border-radius: var(--rund);
+    background: var(--moerk); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .28), 0 5px 0 color-mix(in srgb, var(--moerk) 72%, #000);
+    transition: transform .12s;
+}
+.v3-knap svg { width: min(72%, 58px); height: min(72%, 58px); fill: #fff; }
+/* Der er flere spil af slagsen, end der er plads til på forsiden. */
+.v3-flere { position: absolute; right: 6px; bottom: 8px; padding: .1em .45em; border-radius: 99px; background: #fff; color: var(--moerk); font: 800 clamp(.8rem, 2.4vmin, 1.25rem)/1.3 var(--rounded); }
+.v3[data-valgt] .v3-knap[aria-current] .v3-flere { display: none; }
+.v3-knap[aria-current] { outline: 5px solid #fff; outline-offset: -1px; }
+
+/* ---------- Spillene ---------- */
+.v3-spil { grid-area: spil; display: grid; min-height: 0; margin: 0; padding: 0 0 6px; list-style: none; gap: calc(var(--mellem) + 4px) var(--mellem); grid-auto-flow: column; grid-template: repeat(3, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr)); }
+.v3-felt { position: relative; min-width: 0; min-height: 0; }
+.v3-felt.v3-byg { grid-column: 1; }
+.v3-felt.v3-koer { grid-column: 2; }
+.v3-felt.v3-dyr { grid-column: 3; }
+.v3-felt.v3-taenk { grid-column: 4; }
+.v3-felt.v3-leg { grid-column: 5; }
+.v3-familie { grid-row: span 2; }
+.v3-ekstra { display: none; }
+
+.v3-kort {
+    display: flex; flex-direction: column; align-items: center; box-sizing: border-box; width: 100%; height: 100%; padding: 4px 4px 7px;
+    border-radius: var(--rund); background: radial-gradient(circle at 50% 38%, var(--lys), var(--felt) 72%);
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, .55), 0 6px 0 var(--kant); color: #14304d; text-decoration: none;
+    transition: transform .12s, box-shadow .12s;
+}
+.v3-kort > img, .v3-del > img { flex: 1; min-height: 0; width: 100%; height: 0; object-fit: contain; pointer-events: none; }
+.v3-kort > .v3-foto { margin: 5px 0; width: calc(100% - 10px); object-fit: cover; border-radius: calc(var(--rund) - 6px); }
+.v3-navn { flex: none; max-width: 100%; overflow: hidden; font: 700 clamp(.64rem, 2.9vmin, 1.2rem)/1.2 var(--rounded); text-overflow: ellipsis; white-space: nowrap; }
+
+/* Flere spil på ét kort: hvert billede er sin egen store knap. */
+.v3-dele { display: grid; flex: 1; align-self: stretch; min-height: 0; grid-auto-rows: minmax(0, 1fr); gap: 4px; }
+.v3-del { position: relative; display: flex; min-width: 0; min-height: 0; border-radius: calc(var(--rund) - 5px); background: rgba(255, 255, 255, .3); transition: transform .12s; }
+.v3-del > img { height: 100%; }
+.v3-nr { position: absolute; left: 6px; bottom: 6px; min-width: 1.9em; padding: .15em .35em; border-radius: 99px; background: #fff; box-shadow: 0 3px 0 var(--kant); color: #14304d; font: 800 clamp(.85rem, 2.8vmin, 1.5rem)/1.3 Georgia, "Times New Roman", serif; text-align: center; }
+.v3-ny { position: absolute; top: -9px; right: -6px; width: clamp(30px, 6vmin, 50px); height: clamp(30px, 6vmin, 50px); fill: #ffd21f; stroke: #fff; stroke-width: 2; stroke-linejoin: round; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .2)); pointer-events: none; }
+
+/* Svaret kommer, når fingeren rører. */
+a.v3-kort:active { transform: translateY(5px) scale(.98); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .55), 0 1px 0 var(--kant); }
+.v3-knap:active, .v3-hjem:active, .v3-del:active { transform: scale(.94); }
+.v3 a:focus-visible { outline: 5px solid var(--ink); outline-offset: 2px; }
+.v3-aabner > img { animation: v3-hop .5s ease-in-out infinite alternate; }
+@keyframes v3-hop { to { transform: translateY(-5%) scale(1.05); } }
+
+/* ---------- Én slags valgt: kun dens spil, og så store som muligt ---------- */
+.v3[data-valgt] .v3-felt { display: none; grid-column: auto; grid-row: auto; }
+.v3[data-valgt="byg"] .v3-felt.v3-byg, .v3[data-valgt="koer"] .v3-felt.v3-koer, .v3[data-valgt="dyr"] .v3-felt.v3-dyr,
+.v3[data-valgt="taenk"] .v3-felt.v3-taenk, .v3[data-valgt="leg"] .v3-felt.v3-leg { display: block; animation: v3-ind .22s ease-out; }
+@keyframes v3-ind { from { opacity: 0; transform: scale(.92); } }
+.v3[data-valgt] .v3-spil { grid-auto-flow: row; }
+.v3[data-valgt] .v3-familie { grid-column: span 2; }
+.v3[data-valgt] .v3-dele { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.v3[data-valgt] .v3-navn { font-size: clamp(1rem, 3.2vmin, 1.7rem); }
+.v3[data-gitter="3"] .v3-spil { grid-template: minmax(0, 40vw) / repeat(3, minmax(0, 1fr)); align-content: center; }
+.v3[data-gitter="6"] .v3-spil { grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); }
+/* Er der engang flere end 15 af en slags, kan der rulles. */
+.v3[data-gitter="15"] .v3-spil { grid-auto-rows: calc((100% - 2 * (var(--mellem) + 4px)) / 3); grid-template-rows: none; overflow-y: auto; padding-top: 9px; }
+
+/* ---------- Høj skærm (telefon og iPad på højkant): rækker ---------- */
+@media (orientation: portrait) {
+    .v3 { grid-template: "top top" 56px "slags spil" minmax(0, 1fr) / var(--fane) minmax(0, 1fr); }
+    .v3-slags { grid-template: repeat(5, minmax(0, 1fr)) / minmax(0, 1fr); gap: calc(var(--mellem) + 4px); padding-bottom: 6px; }
+    .v3-spil { grid-auto-flow: row; grid-template: repeat(5, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); }
+    .v3-felt.v3-byg { grid-area: 1 / auto; }
+    .v3-felt.v3-koer { grid-area: 2 / auto; }
+    .v3-felt.v3-dyr { grid-area: 3 / auto; }
+    .v3-felt.v3-taenk { grid-area: 4 / auto; }
+    .v3-felt.v3-leg { grid-area: 5 / auto; }
+    .v3-felt.v3-familie { grid-column: span 2; }
+    .v3-dele { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+    .v3[data-valgt] .v3-felt { grid-area: auto; }
+    .v3[data-gitter="3"] .v3-spil { grid-template: repeat(3, minmax(0, 1fr)) / minmax(0, 1fr); }
+    .v3[data-gitter="3"] .v3-felt.v3-familie { grid-area: span 2 / auto; }
+    .v3[data-gitter="3"] .v3-dele { grid-auto-flow: row; }
+    .v3[data-gitter="6"] .v3-spil { grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); }
+    .v3[data-gitter="6"] .v3-felt.v3-familie { grid-area: auto / span 2; }
+    .v3[data-gitter="15"] .v3-spil { grid-auto-rows: calc((100% - 4 * (var(--mellem) + 4px)) / 5); grid-template-rows: none; }
+}
+
+/* ---------- Telefon på langs: ingen titel, så knapperne og spillene får pladsen ---------- */
+@media (orientation: landscape) and (max-height: 520px) {
+    .v3 { grid-template: "slags" 64px "spil" minmax(0, 1fr) / minmax(0, 1fr); }
+    .v3-top { position: absolute; top: calc(8px + env(safe-area-inset-top, 0px)); left: calc(var(--yder) + env(safe-area-inset-left, 0px)); padding: 0; }
+    .v3-titel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .v3-hjem { top: 0; left: 0; margin: 0; }
+    .v3-slags { margin-right: 60px; }
+    .v3[data-valgt] .v3-slags { margin-left: 74px; }
+    .v3:not([data-valgt]) .v3-kort { padding: 2px 4px 3px; }
+    .v3:not([data-valgt]) .v3-navn { font-size: .7rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .v3 *, .v3[data-valgt] .v3-felt { animation: none !important; transition: none !important; }
+}
