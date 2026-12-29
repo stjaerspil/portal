@@ -74,6 +74,16 @@
     return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
   }
 
+  // Developer mode (kun i den fane, hvor en voksen har tastet koden på forsiden): spillet tæller ikke i statistikken, og et spil under
+  // udvikling sender ikke point. Uden nøglen i fanen er alt, som det plejer. Aktiviteten meldes af /sdk/udvikler.js.
+  var udvikler = false, underUdvikling = false;
+  try {
+    udvikler = sameOrigin && !!global.sessionStorage.getItem("stjaer:udvikler");
+    underUdvikling = udvikler && JSON.parse(global.sessionStorage.getItem("stjaer:udvikler-spil") || "[]").some(function (sti) {
+      return global.location.pathname.indexOf(sti) === 0;
+    });
+  } catch (e) { /* ingen adgang til sessionStorage */ }
+
   // Statistikken skal kun vise, hvad børnene spiller. Automatiske browsere og søgerobotter tæller ikke med, og en browser kan
   // meldes fra ved at åbne et spil med ?tael=nej (og til igen med ?tael=ja). Det huskes i localStorage for alle spil.
   var talt = (function () {
@@ -86,7 +96,7 @@
       else fra = global.localStorage.getItem(key) !== null;
     } catch (e) { /* uden localStorage gælder valget kun denne side */ }
     var n = global.navigator || {};
-    return !fra && !n.webdriver && !/bot[/-]|crawl|spider|headless|lighthouse/i.test(n.userAgent || "");
+    return !udvikler && !fra && !n.webdriver && !/bot[/-]|crawl|spider|headless|lighthouse/i.test(n.userAgent || "");
   })();
 
   // Besøget: meldes, når spillet åbnes, og derefter tiden, spillet har været fremme på skærmen. Fejl er uden betydning
@@ -171,6 +181,12 @@
 
     // Rangliste: hver profils bedste point i spillet, pr. bane (level; udeladt: hele spillet). Kun tal og figurer.
     sendPoint: function (point, level) {
+      if (underUdvikling) {
+        // Samme svar, som når ingen er logget ind
+        var e = new Error("Et spil under udvikling sender ikke point.");
+        e.status = 401;
+        return Promise.reject(e);
+      }
       return api("/leaderboard", { method: "POST", body: level ? { points: point, level: level } : { points: point } });
     },
     hentRangliste: function (level) { return api("/leaderboard" + (level ? "?level=" + encodeURIComponent(level) : "")); },
@@ -185,4 +201,9 @@
   };
 
   taelBesoeg();
+  if (udvikler) {
+    var aktiv = document.createElement("script");
+    aktiv.src = portal + "/sdk/udvikler.js";
+    document.head.appendChild(aktiv);
+  }
 })(window);

@@ -30,3 +30,21 @@ body.forside { background: #7fd3ee; overflow: hidden; -webkit-tap-highlight-colo
 .har-kort .spil-liste { display: none; }
 
 .kort-notice { position: fixed; top: calc(34vh); left: 50%; transform: translateX(-50%); z-index: 6; max-width: 90vw; box-shadow: 0 3px 12px rgba(0, 0, 0, .18); }
+
+/* Developer mode (js/udvikler.js): de fire cifre, mærket på kortet og laget, der tager et hurtigt tryk mere. */
+.udvikler { width: min(22rem, calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow-y: auto; padding: 1rem; border: 0; border-radius: 1.5rem; color: var(--ink); background: #fff; box-shadow: 0 8px 28px rgba(0, 0, 0, .28); touch-action: manipulation; }
+/* En gammel browser uden <dialog> må ikke vise tasterne på kortet. */
+.udvikler:not([open]) { display: none; }
+.udvikler::backdrop { background: rgba(29, 53, 87, .45); }
+.udvikler-prikker { display: flex; justify-content: center; gap: 1rem; padding: .5rem; }
+.udvikler-prikker i { width: 22px; height: 22px; border: 4px solid var(--ink); border-radius: 50%; }
+.udvikler-prikker i.fyldt { background: var(--ink); }
+.udvikler-besked { min-height: 1.5em; margin: 0 0 .5rem; font-weight: 700; text-align: center; }
+.udvikler-taster { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.udvikler-taster button { min-width: 64px; min-height: 64px; border: 0; border-radius: 1rem; background: #eef6fb; color: var(--ink); font: inherit; font-size: 1.8rem; font-weight: 700; cursor: pointer; }
+.udvikler-taster button:active { background: #cfe5f2; }
+.udvikler-taster button:focus-visible, .udvikler-til:focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; }
+/* Liggende telefon: to rækker, så alle taster kan ses på én gang. */
+@media (max-height: 480px) { .udvikler { width: min(32rem, calc(100vw - 16px)); } .udvikler-taster { grid-template-columns: repeat(6, 1fr); } }
+.udvikler-til { display: flex; align-items: center; gap: .6rem; position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 6; min-height: 64px; padding: 0 1.25rem; border: 4px solid #fff; border-radius: 2rem; background: #5b2a86; color: #fff; font: inherit; font-size: 1.1rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.udvikler-dug { position: fixed; inset: 0; z-index: 50; }

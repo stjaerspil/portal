@@ -46,7 +46,29 @@
     <p class="notice kort-notice" role="status" data-testid="notice">Kontoen er slettet. Tak fordi I spillede med.</p>
 }
 
+@if (Model.HasDeveloperMode)
+{
+    @* Koden til developer mode. Den tjekkes på serveren (Api/DeveloperApi.cs), og siden siger intet om spillene, før den er rigtig. *@
+    <dialog id="udvikler" class="udvikler" aria-label="Kode til developer mode">
+        <div class="udvikler-prikker" data-udvikler-prikker aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <p class="udvikler-besked" data-udvikler-besked role="status"></p>
+        <div class="udvikler-taster">
+            @foreach (var ciffer in "123456789")
+            {
+                <button type="button" data-ciffer="@ciffer">@ciffer</button>
+            }
+            <button type="button" aria-label="Luk" data-testid="udvikler-luk">✕</button>
+            <button type="button" data-ciffer="0">0</button>
+            <button type="button" aria-label="Slet" data-udvikler-slet>⌫</button>
+        </div>
+    </dialog>
+}
+
 @section Scripts {
+    @if (Model.HasDeveloperMode)
+    {
+        <script src="~/js/udvikler.js" asp-append-version="true" defer></script>
+    }
     <script src="~/js/verden.js" asp-append-version="true" defer></script>
     <script src="~/js/kort-data.js" asp-append-version="true" defer></script>
     <script src="~/js/ikoner.js" asp-append-version="true" defer></script>
