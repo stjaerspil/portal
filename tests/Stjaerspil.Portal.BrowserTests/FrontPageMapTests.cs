@@ -54,7 +54,7 @@ public class FrontPageMapTests(MapFixture fx) : IClassFixture<MapFixture>
         }
         """;
 
-    private static Task KlarAsync(IPage page) => Assertions.Expect(page.Locator("html")).ToHaveAttributeAsync("data-kort", "klar");
+    private static Task KlarAsync(IPage page) => BrowserFixture.MapReadyAsync(page);
 
     private static async Task<(float X, float Y)> PunktAsync(IPage page, string js)
     {

@@ -22,6 +22,11 @@ public class BrowserFixture : IAsyncLifetime
     protected virtual void ConfigurePortal(IWebHostBuilder builder) { }
 
     protected virtual string[] BrowserArgs => [];
+
+    /// <summary>Venter, til bykortet er tegnet. På en langsom maskine tager det mere end de 5 sekunder, Playwright ellers giver.</summary>
+    public static Task MapReadyAsync(IPage page) =>
+        Assertions.Expect(page.Locator("html")).ToHaveAttributeAsync("data-kort", "klar", new() { Timeout = 15_000 });
+
     public FakeSmsGateway Sms => _app!.Services.GetRequiredService<FakeSmsGateway>();
 
     public async ValueTask InitializeAsync()

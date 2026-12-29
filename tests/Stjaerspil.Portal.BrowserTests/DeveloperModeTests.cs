@@ -53,7 +53,7 @@ public class DeveloperModeTests(DeveloperModeFixture fx) : IClassFixture<Develop
         return (context, page, calls, errors);
     }
 
-    private static Task ReadyAsync(IPage page) => Assertions.Expect(page.Locator("html")).ToHaveAttributeAsync("data-kort", "klar");
+    private static Task ReadyAsync(IPage page) => BrowserFixture.MapReadyAsync(page);
     private static ILocator Off(IPage page) => page.GetByTestId("udvikler-fra");
     private static int Count(List<string> calls, string call) { lock (calls) return calls.Count(c => c == call); }
     private static Task<string[]> PlacesAsync(IPage page) => page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('#spil a[data-sted]')].map(a => a.dataset.sted)");
