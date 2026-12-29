@@ -21,6 +21,7 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
     public DbSet<Showcase> Showcases => Set<Showcase>();
     public DbSet<Greeting> Greetings => Set<Greeting>();
     public DbSet<Score> Scores => Set<Score>();
+    public DbSet<StarCount> StarCounts => Set<StarCount>();
     public DbSet<GameRound> GameRounds => Set<GameRound>();
     public DbSet<GameVisit> GameVisits => Set<GameVisit>();
 

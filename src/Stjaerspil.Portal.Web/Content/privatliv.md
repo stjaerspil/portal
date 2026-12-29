@@ -19,6 +19,7 @@ Alt er gratis, uden reklamer, og det bliver ved med at være sådan.
 - **Det barnet bygger og viser frem** (fx gården, som andre børn kan besøge). Andre ser kun figuren og det byggede, aldrig fri tekst. På "Min side" kan I for hver spiller slå fra, at andre må se det.
 - **Hilsner mellem spillere** (fx et hjerte til en andens gård). En hilsen er et fast billede uden tekst og slettes efter 14 dage.
 - **Point på ranglister** (fx bedste runde i Hullet). Andre ser kun figuren og pointtallet, og navnet kun hvis I har sagt ja til det.
+- **Stjerner i spillene.** Hvor mange stjerner barnet har i hvert spil. Kun barnet og I kan se tallet, på siden "Mine stjerner".
 - **Spillede runder.** Når en runde er slut, gemmer vi spillet, banen, pointtallet og en evt. pokal, så vi kan se, hvor meget spillene bruges, og om banerne er for svære. Det sker også uden login. Så følger et tilfældigt nummer for enheden med, som ikke kan føres tilbage til jer, og ingen IP-adresse. Runderne slettes efter 12 måneder.
 - **Besøg i spillene.** Når et spil åbnes, gemmer vi hvilket spil, hvornår, hvor længe det er fremme på skærmen, og om der er logget ind, men ikke hvem. Det sker også uden login. Det samme tilfældige nummer for enheden følger med, så vi kan se, hvor mange forskellige enheder der spiller. Ingen IP-adresse. Besøgene slettes efter 12 måneder.
 
@@ -32,7 +33,7 @@ Vi bruger kun nødvendige cookies: én som holder jer logget ind i 6 måneder, o
 
 ## Sletning
 
-Under "Min side" kan I slette kontoen. Så sletter vi mobilnummer, navn og figur med det samme. Gemte spil, det byggede, point og hilsner slettes også, og spillede runder mister koblingen til kontoen. Godkendte baner bliver liggende, men uden navn.
+Under "Min side" kan I slette kontoen. Så sletter vi mobilnummer, navn og figur med det samme. Gemte spil, det byggede, point, stjerner og hilsner slettes også, og spillede runder mister koblingen til kontoen. Godkendte baner bliver liggende, men uden navn.
 
 ## Dine rettigheder
 

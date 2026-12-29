@@ -78,6 +78,20 @@ internal sealed class ScoreConfiguration : IEntityTypeConfiguration<Score>
     }
 }
 
+internal sealed class StarCountConfiguration : IEntityTypeConfiguration<StarCount>
+{
+    public void Configure(EntityTypeBuilder<StarCount> b)
+    {
+        b.ToTable("star_counts");
+        b.HasKey(s => s.Id);
+        b.Property(s => s.Id).ValueGeneratedNever();
+        b.Property(s => s.Game).HasMaxLength(ContentItem.MaxGameLength).IsRequired();
+        // Ét tal pr. profil pr. spil.
+        b.HasIndex(s => new { s.ProfileId, s.Game }).IsUnique();
+        b.HasOne<Profile>().WithMany().HasForeignKey(s => s.ProfileId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
 internal sealed class GameRoundConfiguration : IEntityTypeConfiguration<GameRound>
 {
     public void Configure(EntityTypeBuilder<GameRound> b)

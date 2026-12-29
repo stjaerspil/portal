@@ -62,6 +62,9 @@ public static class GameShelf
     /// <summary>Alle billeder, hylden bruger.</summary>
     public static IEnumerable<string> Icons => Cards.SelectMany(c => c.Parts).Select(p => p.Icon!);
 
+    /// <summary>Billedet til et spil, eller null, når det ikke har fået et endnu.</summary>
+    public static string? IconFor(string url) => Cards.SelectMany(c => c.Parts).FirstOrDefault(p => GameCatalog.SameUrl(p.Url, url))?.Icon;
+
     public static GameKind? Find(string? kind) => Kinds.FirstOrDefault(k => k.Id == kind);
 
     /// <summary>De fem slags med de spil, der er udgivet (står i konfigurationen).</summary>

@@ -20,7 +20,7 @@ medmindre det står under "Findes IKKE endnu".
 | Rangliste: hver spillers bedste point i spillet eller pr. bane (top 100) | Ja | `/api/v1/leaderboard` / `Stjaer.sendPoint/hentRangliste` |
 | Statistik: hver spillet runde, også uden login | Ja | `POST /api/v1/rounds` / `Stjaer.sendRunde` |
 | Statistik: hvor mange der åbner spillet, og hvor længe | Ja | Sker af sig selv, når SDK'en er indlæst (`POST /api/v1/visits`) |
-| Point og trofæer på tværs af spil | **Nej** | Ikke implementeret. Se "Findes IKKE endnu" |
+| Stjerner på tværs af spil (siden "Mine stjerner") | Ja | `POST /api/v1/stars` / `Stjaer.sendStjerner` |
 | Privat gemt spiltilstand (savegame, fremskridt), som følger profilen til en anden enhed | Ja | `/api/v1/gemt` / `Stjaer.hentGemt/gemGemt/sletGemt/gemtListe` |
 | Offentligt "vindue" pr. profil (fx en gård, andre kan besøge), uden godkendelse | Ja | `/api/v1/vindue` / `Stjaer.gemVindue/hentVinduer/hentVindue/mitVindue/sletVindue` |
 | Hilsner mellem spillere (faste koder, ingen tekst) | Ja | `/api/v1/vindue/{id}/hilsen`, `/api/v1/hilsner` / `Stjaer.sendHilsen/hentHilsner` |
@@ -427,6 +427,20 @@ const { best, newBest, rank } = await Stjaer.sendPoint(1234, 2);   // bane 2
 const { items, mine } = await Stjaer.hentRangliste(2);
 ```
 
+## Stjerner: `POST /api/v1/stars`
+
+Barnets stjerner i spillet lagt sammen. De vises på `/mine-stjerner` sammen med barnets bedste plads på spillets ranglister, og summen for alle spil
+står øverst. Kræver login.
+
+- Body: `{ stars }`, et helt tal fra 0 til 10.000: hele summen og ikke kun de nye. Svar: 200 `{ stars }` med det tal, portalen husker.
+- Portalen beholder det højeste tal, så et barn aldrig mister stjerner.
+- Tæl noget, der har en ende (baner, pokaler, opgaver). Bronze, sølv og guld er 1, 2 og 3. Mønter og point hører ikke til her.
+- Andre kan ikke se tallet. Det slettes sammen med profilen.
+
+```js
+await Stjaer.sendStjerner(37);
+```
+
 ## Spillede runder: `POST /api/v1/rounds`
 
 Hver færdig runde, også uden login, så vi kan se, hvor meget et spil bruges, og hvor svære banerne er (statistik under
@@ -515,7 +529,6 @@ try {
 
 Disse ting har portalen ingen endpoints til i dag. Kald dem ikke, og opfind ikke adresser til dem.
 
-- **Point og trofæer på tværs af spil.** Planlagt som en senere fælles funktion i portalen, men ikke designet eller bygget.
 - **Bedømmelse, likes eller antal spilninger** på baner. Ikke bygget.
 - **Paginering, søgning og sortering** i indholdslisten. Kun de 100 nyeste.
 - **Log ud via API.** Sker kun på portalen.
