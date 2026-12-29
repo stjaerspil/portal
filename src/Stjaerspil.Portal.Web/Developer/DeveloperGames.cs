@@ -2,7 +2,10 @@ using Stjaerspil.Portal.Web.FrontPage;
 
 namespace Stjaerspil.Portal.Web.Developer;
 
-/// <summary>Spil under udvikling og deres plads på kortet. Sendes kun til browseren i developer mode.</summary>
+/// <summary>
+/// Spil under udvikling og deres plads på kortet. Sendes kun til browseren i developer mode, både til kortet og til "Undervejs" på "Alle spil".
+/// Tekst og billeder står i <see cref="GameCatalog.Upcoming"/>.
+/// </summary>
 public static class DeveloperGames
 {
     /// <summary>Stederne skal passe med <c>place</c> i spillenes game.json i repoet games. Tag linjen ud, når spillet står i FrontPage:Games.</summary>

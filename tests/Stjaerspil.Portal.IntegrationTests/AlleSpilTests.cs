@@ -1,5 +1,8 @@
 using System.Net;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
+using Stjaerspil.Portal.Web.Api;
+using Stjaerspil.Portal.Web.Developer;
 
 namespace Stjaerspil.Portal.IntegrationTests;
 
@@ -58,7 +61,7 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
     }
 
     [Fact]
-    public async Task All_games_shows_a_card_per_game_on_the_map_with_the_news_first()
+    public async Task All_games_shows_a_card_per_game_on_the_map_with_the_newest_first()
     {
         var app = factory.WithWebHostBuilder(b =>
         {
@@ -91,22 +94,46 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
     }
 
     [Fact]
-    public async Task Upcoming_games_have_their_own_section_below_the_games_and_only_link_to_games_that_can_be_tried()
+    public async Task Upcoming_games_are_only_shown_in_developer_mode_and_only_link_to_games_that_can_be_tried()
     {
-        var html = await factory.CreateClient().GetStringAsync("/alle-spil", Ct);
+        var app = factory.WithWebHostBuilder(b => b.UseSetting("DeveloperMode:Code", "0000"));
+        var client = app.CreateClient();
+        const string sectionUrl = "/alle-spil?handler=undervejs";
 
-        var start = html.IndexOf("data-testid=\"undervejs\"", StringComparison.Ordinal);
-        Assert.True(start > html.IndexOf("data-testid=\"alle-spil\"", StringComparison.Ordinal));
-        var section = html[start..];
-        Assert.Contains("Undervejs</h2>", section);
-        Assert.Contains("href=\"/spil/expressen/\" aria-label=\"Prøv Stjær Expressen\"", section);
-        Assert.Contains("href=\"/spil/fabrikken/\" aria-label=\"Prøv Stjærfabrikken\"", section);
-        Assert.Contains("Stjær Rundt", section);
-        Assert.Contains("Kommer snart", section);
+        var page = await client.GetStringAsync("/alle-spil", Ct);
+        Assert.DoesNotContain("Undervejs", page);
+        Assert.DoesNotContain("Stjær Rundt", page);
+
+        async Task<(string Html, string? Key)> SectionAsync(string? key)
+        {
+            var request = new HttpRequestMessage(HttpMethod.Get, sectionUrl);
+            if (key is not null) request.Headers.Add(DeveloperApi.KeyHeader, key);
+            var response = await client.SendAsync(request, Ct);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.True(response.Headers.CacheControl!.NoStore);
+            return (await response.Content.ReadAsStringAsync(Ct), response.Headers.TryGetValues(DeveloperApi.KeyHeader, out var v) ? v.Single() : null);
+        }
+
+        Assert.Equal(("", null), await SectionAsync(null));
+        Assert.Equal(("", null), await SectionAsync("forkert"));
+
+        app.Services.GetRequiredService<DeveloperMode>().Start("test", "0000", out var key);
+        var (html, renewed) = await SectionAsync(key);
+        Assert.NotNull(renewed);
+        Assert.StartsWith("<section", html.TrimStart());
+        Assert.Contains("Undervejs</h2>", html);
+        foreach (var game in DeveloperGames.All) Assert.Contains($"href=\"{game.Url}\"", html);
+        Assert.Contains("aria-label=\"Prøv Stjær Mine\"", html);
         // Spil uden egen side krediterer det originale spil på kortet.
-        Assert.Contains("Inspireret af Guldkorn Expressen fra SilverRock Productions</p>", section);
+        Assert.Contains("Inspireret af Idle Miner Tycoon fra Kolibri Games</p>", html);
+        Assert.Contains("Stjær Rundt", html);
+        Assert.Contains("Kommer snart", html);
         Assert.DoesNotContain("href=\"/spil/matador/\"", html);
     }
+
+    [Fact]
+    public async Task Without_a_developer_code_the_section_does_not_exist() =>
+        Assert.Equal(HttpStatusCode.NotFound, (await factory.CreateClient().GetAsync("/alle-spil?handler=undervejs", Ct)).StatusCode);
 
     [Fact]
     public async Task Each_game_has_a_page_with_title_image_details_and_music()

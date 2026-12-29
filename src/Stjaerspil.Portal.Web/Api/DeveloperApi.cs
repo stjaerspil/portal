@@ -5,7 +5,7 @@ using Stjaerspil.Portal.Web.FrontPage;
 namespace Stjaerspil.Portal.Web.Api;
 
 /// <summary>
-/// Developer mode: /api/v1/developer. Bruges kun af forsiden (js/udvikler.js) og af /sdk/udvikler.js, som melder aktivitet.
+/// Developer mode: /api/v1/developer. Bruges af forsiden (js/udvikler.js), "Alle spil" (js/alle-spil.js) og /sdk/udvikler.js, som melder aktivitet.
 /// Nøglen kommer altid i headeren <see cref="KeyHeader"/>, aldrig i en adresse, for adresser ender i logge. Ved hver aktivitet står en
 /// fornyet nøgle i svarets header af samme navn, og den bruger fanen fra da af. Er der ingen kode, svarer alt 404.
 /// </summary>
@@ -44,7 +44,8 @@ public static class DeveloperApi
             ? Results.Ok(new { games = DeveloperGames.NotOnMap(published.Get()).Select(g => new { place = g.Place, name = g.Name, url = g.Url }) })
             : Ended();
 
-    private static bool Renew(HttpContext http, DeveloperMode mode)
+    /// <summary>Er nøglen i headeren gyldig? Så får svaret en fornyet. Bruges også af "Alle spil".</summary>
+    public static bool Renew(HttpContext http, DeveloperMode mode)
     {
         if (mode.Touch(Key(http)) is not { } key) return false;
         http.Response.Headers[KeyHeader] = key;
