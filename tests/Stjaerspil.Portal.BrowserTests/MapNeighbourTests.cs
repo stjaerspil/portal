@@ -39,7 +39,7 @@ public class MapNeighbourTests(CrowdedMapFixture fx) : IClassFixture<CrowdedMapF
                 await route.FulfillAsync(new() { Response = svar, Body = (await svar.TextAsync()).Replace("data-sted=", "data-laast data-sted=") });
             });
         await page.GotoAsync(fx.BaseUrl + "/");
-        await Assertions.Expect(page.Locator("html")).ToHaveAttributeAsync("data-kort", "klar");
+        await BrowserFixture.MapReadyAsync(page);
 
         var (antal, galt) = await MaalAsync(page);
         Assert.True(antal > 15, $"Kun {antal} ikoner");
