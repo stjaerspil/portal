@@ -1,0 +1,59 @@
+using Stjaerspil.Portal.Web.FrontPage;
+
+namespace Stjaerspil.Portal.UnitTests;
+
+public class GameShelfTests
+{
+    private static readonly string[] Published =
+    [
+        "/spil/aoe1/", "/spil/aoe2/", "/spil/fabrikken/", "/spil/tog/", "/spil/expressen/", "/spil/grand-prix/", "/spil/bondegaarden/", "/spil/vovsen-bella/",
+        "/spil/ormen/", "/spil/braetspil/", "/spil/hovedbrud/", "/spil/ryd-op/", "/spil/pizza/", "/spil/dj/", "/spil/hullet/", "/spil/mini/fiskeren/",
+    ];
+
+    private static IReadOnlyList<GameRow> Rows(params IEnumerable<string> urls) =>
+        GameShelf.Rows([.. urls.Select(u => new GameLink { Place = "kirken", Name = $"Navn {u}", Url = u })]);
+
+    [Fact]
+    public void All_published_games_fill_three_places_of_each_kind()
+    {
+        var rows = Rows(Published);
+
+        Assert.Equal(["byg", "koer", "dyr", "taenk", "leg"], rows.Select(r => r.Kind.Id));
+        Assert.All(rows, r => { Assert.Equal(GameShelf.SlotsPerKind, r.Slots); Assert.Empty(r.More); });
+        // Hvert spil er med én gang, og de små spil er ikke med.
+        var urls = rows.SelectMany(r => r.OnFront).SelectMany(c => c.Parts).Select(p => p.Url);
+        Assert.Equal(Published.Where(u => !u.Contains("/mini/")).Order(), urls.Order());
+    }
+
+    [Fact]
+    public void Age_of_Stjaer_is_one_card_with_two_games()
+    {
+        var card = Assert.Single(Rows("/spil/aoe1/", "/spil/aoe2/")[0].OnFront);
+
+        Assert.True(card.IsFamily);
+        Assert.Equal("Age of Stjær I og II", card.Title);
+        Assert.Equal([("I", "/spil/aoe1/"), ("II", "/spil/aoe2/")], card.Parts.Select(p => (p.Mark!, p.Url)));
+    }
+
+    [Fact]
+    public void A_family_with_one_published_game_is_an_ordinary_card()
+    {
+        var card = Assert.Single(Rows("/spil/aoe2")[0].OnFront);
+
+        Assert.False(card.IsFamily);
+        Assert.Equal(("Age of Stjær II", "/spil/aoe2"), (card.Title, card.Parts[0].Url));
+    }
+
+    [Fact]
+    public void Unknown_games_are_kept_and_those_without_room_are_behind_the_kind()
+    {
+        var leg = Rows([.. Published, "/spil/nyt/", "/spil/andet/"])[^1];
+
+        Assert.Equal(3, leg.OnFront.Count);
+        Assert.Equal(["Navn /spil/nyt/", "Navn /spil/andet/"], leg.More.Select(c => c.Title));
+        Assert.All(leg.More, c => Assert.Null(c.Parts[0].Icon));
+    }
+
+    [Fact]
+    public void Without_games_the_kinds_are_empty() => Assert.All(Rows(), r => Assert.Equal(0, r.Slots));
+}

@@ -296,7 +296,7 @@ public static class GameCatalog
         return [.. Upcoming.Where(info => !links.Any(l => SameUrl(l.Url, info.Url)))];
     }
 
-    private static bool SameUrl(string a, string b) =>
+    internal static bool SameUrl(string a, string b) =>
         string.Equals(a.TrimEnd('/'), b.TrimEnd('/'), StringComparison.OrdinalIgnoreCase);
 
     private static string[] Billeder(string navn, int antal) =>

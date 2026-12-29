@@ -107,7 +107,7 @@ public partial class GameLoginTests(TestspilFixture fx) : IClassFixture<Testspil
             await r.FulfillAsync(new() { ContentType = "application/json", Body = "{}" });
         });
 
-        await page.GotoAsync(fx.PortalUrl + path);
+        await OpenWithSdkAsync(page, fx.PortalUrl + path);
 
         Assert.Equal(expected, await page.EvaluateAsync<string>("() => Stjaer.spil"));
         await page.EvaluateAsync("() => Stjaer.mig()");
@@ -127,7 +127,7 @@ public partial class GameLoginTests(TestspilFixture fx) : IClassFixture<Testspil
             ContentType = "text/html; charset=utf-8",
             Body = "<!doctype html><head><meta name=\"stjaer-spil\" content=\"orm\"><script src=\"/sdk/stjaer.js\"></script></head>",
         }));
-        var first = await page.RunAndWaitForResponseAsync(() => page.GotoAsync(fx.PortalUrl + "/spil/ormen/"), "**/api/v1/visits");
+        var first = await page.RunAndWaitForResponseAsync(() => OpenWithSdkAsync(page, fx.PortalUrl + "/spil/ormen/"), "**/api/v1/visits");
         Assert.Equal(204, first.Status);
         Assert.Equal("orm", first.Request.Headers["x-stjaer-spil"]);
         var start = first.Request.PostDataJSON()!.Value;
@@ -153,7 +153,7 @@ public partial class GameLoginTests(TestspilFixture fx) : IClassFixture<Testspil
         }));
         var calls = 0;
         page.Request += (_, r) => { if (IsStatistics(r.Url)) calls++; };
-        await page.GotoAsync(fx.PortalUrl + "/spil/ormen/", new() { WaitUntil = WaitUntilState.NetworkIdle });
+        await OpenWithSdkAsync(page, fx.PortalUrl + "/spil/ormen/", WaitUntilState.NetworkIdle);
         Assert.Equal("ormen", await page.EvaluateAsync<string>("() => Stjaer.spil"));
         // Spillet får samme svar som ellers, så det ikke prøver igen.
         Assert.True(await page.EvaluateAsync<bool>("async () => await Stjaer.sendRunde({ level: 1, points: 5 }) === null"));
@@ -201,7 +201,7 @@ public partial class GameLoginTests(TestspilFixture fx) : IClassFixture<Testspil
             if (IsStatistics(r.Request.Url)) calls++;
             return r.FulfillAsync(new() { Status = 204 });
         });
-        await page.GotoAsync(fx.PortalUrl + "/spil/ormen/" + query, new() { WaitUntil = WaitUntilState.NetworkIdle });
+        await OpenWithSdkAsync(page, fx.PortalUrl + "/spil/ormen/" + query, WaitUntilState.NetworkIdle);
         await page.EvaluateAsync("() => Stjaer.sendRunde({ level: 1, points: 5 })");
         // Lukkes siden med det samme, melder besøget sin tid en gang til, og det skal ikke tælles her.
         var seen = calls;
@@ -286,10 +286,19 @@ public partial class GameLoginTests(TestspilFixture fx) : IClassFixture<Testspil
     /// hentningen med ERR_NETWORK_CHANGED. Så mangler spillets script, og siden bliver stående på "Henter…". Kun i det
     /// tilfælde hentes siden igen (højst tre gange); alle andre fejl får testen til at fejle som før.
     /// </summary>
-    private async Task OpenGameAsync(IPage page)
+    private Task OpenGameAsync(IPage page) => OpenAsync(page, fx.GameUrl, WaitUntilState.Load, _ => true);
+
+    /// <summary>
+    /// Som <see cref="OpenGameAsync"/> for en side, der kun har portalens script. Den hentes kun igen, når det var scriptet,
+    /// der manglede: så er intet besøg talt endnu.
+    /// </summary>
+    private static Task OpenWithSdkAsync(IPage page, string url, WaitUntilState waitUntil = WaitUntilState.Load) =>
+        OpenAsync(page, url, waitUntil, r => r.Url.EndsWith("/sdk/stjaer.js", StringComparison.Ordinal));
+
+    private static async Task OpenAsync(IPage page, string url, WaitUntilState waitUntil, Func<IRequest, bool> needed)
     {
         var interrupted = false;
-        void OnFailed(object? _, IRequest r) => interrupted |= r.Failure?.Contains("ERR_NETWORK_CHANGED") == true;
+        void OnFailed(object? _, IRequest r) => interrupted |= needed(r) && r.Failure?.Contains("ERR_NETWORK_CHANGED") == true;
         page.RequestFailed += OnFailed;
         try
         {
@@ -298,7 +307,7 @@ public partial class GameLoginTests(TestspilFixture fx) : IClassFixture<Testspil
                 interrupted = false;
                 try
                 {
-                    await page.GotoAsync(fx.GameUrl);
+                    await page.GotoAsync(url, new() { WaitUntil = waitUntil });
                 }
                 catch (PlaywrightException e) when (attempt < 3 && e.Message.Contains("ERR_NETWORK_CHANGED"))
                 {
