@@ -46,6 +46,8 @@ public static class GameShelf
         Single("koer", "/spil/expressen/", "Expressen", "expressen"),
         Single("koer", "/spil/grand-prix/", "Grand Prix", "grandprix"),
         Single("dyr", "/spil/bondegaarden/", "Bondegården", "gaard"),
+        Single("dyr", "/spil/dinokamp/", "Dinokamp", "dinokamp", isNew: true),
+        Single("dyr", "/spil/dyrefrisoeren/", "Dyrefrisøren", "frisoer", isNew: true),
         Single("dyr", "/spil/vovsen-bella/", "Vovsen Bella", "bella"),
         Single("dyr", "/spil/ormen/", "Ormen", "orm"),
         Single("taenk", "/spil/braetspil/", "Brætspil", "braetspil"),
