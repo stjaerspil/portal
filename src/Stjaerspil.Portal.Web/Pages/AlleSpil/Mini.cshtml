@@ -1,0 +1,26 @@
+@page "/alle-spil/mini"
+@model Stjaerspil.Portal.Web.Pages.AlleSpil.MiniModel
+@{
+    ViewData["Title"] = "Minispil";
+    ViewData["Beskrivelse"] = $"{Model.Games.Count} små gratis børnespil på Stjær Spillet: "
+        + string.Join(", ", Model.Games.Select(g => g.Title)) + ".";
+    if (Model.Games[0].Images.Count > 0) ViewData["Billede"] = Model.Games[0].Images[0];
+    ViewData["BodyClass"] = "side alle-spil";
+    ViewData["Tilbage"] = "/alle-spil";
+    ViewData["TilbageTekst"] = "Til alle spil";
+}
+<h1 class="title title-small">Minispil</h1>
+
+<ul class="spilkort-liste" data-testid="minispil">
+    @foreach (var game in Model.Games)
+    {
+        <partial name="_Spilkort" model="game" />
+    }
+</ul>
+
+@section Head {
+    <link rel="stylesheet" href="~/css/alle-spil.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/alle-spil.js" asp-append-version="true" defer></script>
+}

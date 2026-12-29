@@ -10,7 +10,7 @@
 <h1 class="title title-small">Alle spil</h1>
 
 <ul class="spilkort-liste" data-testid="alle-spil">
-    @foreach (var game in Model.Games)
+    @foreach (var game in Model.Cards)
     {
         <partial name="_Spilkort" model="game" />
     }

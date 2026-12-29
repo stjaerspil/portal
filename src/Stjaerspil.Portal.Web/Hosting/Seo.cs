@@ -47,14 +47,19 @@ public static class Seo
     public static string Absolute(HttpContext context, string path) =>
         path.StartsWith("http", StringComparison.Ordinal) ? path : BaseUrl(context) + path;
 
-    /// <summary>De offentlige sider i sitemap.xml: forsiden, Alle spil, en side pr. spil på kortet og Om.</summary>
-    public static IReadOnlyList<string> SitemapPaths(IEnumerable<GameLink> onMap) =>
-    [
-        "/",
-        "/alle-spil",
-        .. GameCatalog.ForOverview(onMap).Where(g => SpilModel.HasPage(g)).Select(g => $"/alle-spil/{g.Slug}"),
-        "/privatliv",
-    ];
+    /// <summary>De offentlige sider i sitemap.xml: forsiden, Alle spil, Minispil, en side pr. spil på kortet og Om.</summary>
+    public static IReadOnlyList<string> SitemapPaths(IEnumerable<GameLink> onMap)
+    {
+        var games = GameCatalog.ForOverview(onMap);
+        return
+        [
+            "/",
+            "/alle-spil",
+            .. GameCatalog.GroupMiniGames(games).Where(g => g.IsGroup).Select(g => g.Url),
+            .. games.Where(g => SpilModel.HasPage(g)).Select(g => $"/alle-spil/{g.Slug}"),
+            "/privatliv",
+        ];
+    }
 
     public static string Sitemap(string baseUrl, IEnumerable<string> paths)
     {

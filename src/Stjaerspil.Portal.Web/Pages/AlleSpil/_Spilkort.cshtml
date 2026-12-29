@@ -33,7 +33,11 @@
             {
                 <span class="spilkort-nyhed" data-testid="nyhed">Nyhed</span>
             }
-            @if (hasPage)
+            @if (Model.IsGroup)
+            {
+                <a class="spilkort-titel-link" href="@Model.Url">@Model.Title</a>
+            }
+            else if (hasPage)
             {
                 <a class="spilkort-titel-link" href="/alle-spil/@Model.Slug">@Model.Title</a>
             }
@@ -51,7 +55,11 @@
             <p class="spilkort-inspireret" data-testid="inspireret">Inspireret af @original</p>
         }
         <div class="spilkort-knapper">
-            @if (canPlay)
+            @if (Model.IsGroup)
+            {
+                <a class="button spilkort-spil" href="@Model.Url" aria-label="Se alle @Model.Title.ToLowerInvariant()">Se alle</a>
+            }
+            else if (canPlay)
             {
                 <a class="button spilkort-spil" href="@Model.Url" aria-label="@play @Model.Title">▶ @play</a>
             }

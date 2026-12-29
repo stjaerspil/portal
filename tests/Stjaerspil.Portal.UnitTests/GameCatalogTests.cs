@@ -27,6 +27,34 @@ public class GameCatalogTests
     }
 
     [Fact]
+    public void Mini_games_share_one_card_with_a_picture_from_each()
+    {
+        var games = GameCatalog.ForOverview([.. GameCatalog.All.Select(g => Link(g.Url))]);
+
+        var cards = GameCatalog.GroupMiniGames(games);
+
+        var minis = games.Where(g => g.IsMini).ToList();
+        Assert.Equal(8, minis.Count);
+        Assert.Equal(games.Count - 7, cards.Count);
+        Assert.DoesNotContain(cards, g => g.IsMini);
+        var group = Assert.Single(cards, g => g.IsGroup);
+        Assert.Same(group, cards[^1]);
+        Assert.Equal("Minispil", group.Title);
+        Assert.Equal("/alle-spil/mini", group.Url);
+        Assert.Equal(minis.Select(g => g.Images[0]), group.Images);
+        Assert.All(minis, g => Assert.Contains(g.Title, group.Description));
+        Assert.InRange(group.Description.Length, 1, 200);
+    }
+
+    [Fact]
+    public void A_single_mini_game_keeps_its_own_card()
+    {
+        var games = GameCatalog.ForOverview([Link("/spil/tog/"), Link("/spil/mini/fiskeren/")]);
+
+        Assert.Equal(["Tog", "Fiskeren"], GameCatalog.GroupMiniGames(games).Select(g => g.Title));
+    }
+
+    [Fact]
     public void Without_games_on_the_map_the_overview_is_empty() =>
         Assert.Empty(GameCatalog.ForOverview([]));
 

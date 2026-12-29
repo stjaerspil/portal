@@ -151,7 +151,39 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
         Assert.Contains("<audio controls preload=\"none\" src=\"/musik/grandprix/surf.mp3\"", html);
     }
 
+    [Fact]
+    public async Task Mini_games_have_one_card_that_leads_to_a_page_with_links_to_each_game()
+    {
+        var app = factory.WithWebHostBuilder(b =>
+        {
+            b.UseSetting("FrontPage:Games:0:Place", "kirken");
+            b.UseSetting("FrontPage:Games:0:Name", "Klokkeringeren");
+            b.UseSetting("FrontPage:Games:0:Url", "/spil/mini/klokkeringeren/");
+            b.UseSetting("FrontPage:Games:1:Place", "soeen");
+            b.UseSetting("FrontPage:Games:1:Name", "Fiskeren");
+            b.UseSetting("FrontPage:Games:1:Url", "/spil/mini/fiskeren/");
+        });
+        var client = app.CreateClient();
+
+        var oversigt = await client.GetStringAsync("/alle-spil", Ct);
+        Assert.Contains("href=\"/alle-spil/mini\" aria-label=\"Se alle minispil\"", oversigt);
+        Assert.Contains("src=\"/img/spil/kirken-1.jpg\"", oversigt);
+        Assert.Contains("src=\"/img/spil/soeen-1.jpg\"", oversigt);
+        Assert.DoesNotContain("href=\"/spil/mini/", oversigt);
+
+        var html = await client.GetStringAsync("/alle-spil/mini", Ct);
+        Assert.Contains("Minispil</h1>", html);
+        Assert.Contains("href=\"/spil/mini/klokkeringeren/\"", html);
+        Assert.Contains("href=\"/alle-spil/mini/klokkeringeren\"", html);
+        Assert.Contains("href=\"/spil/mini/fiskeren/\"", html);
+        Assert.Contains("href=\"/alle-spil/mini/fiskeren\"", html);
+
+        // Spillets egen side fører tilbage til minispillene.
+        Assert.Contains("href=\"/alle-spil/mini\"", await client.GetStringAsync("/alle-spil/mini/fiskeren", Ct));
+    }
+
     [Theory]
+    [InlineData("/alle-spil/mini")]          // ingen små spil på kortet her
     [InlineData("/alle-spil/aoe2")]          // ikke på kortet her
     [InlineData("/alle-spil/findes-ikke")]
     [InlineData("/alle-spil/..%2Fprivatliv")]

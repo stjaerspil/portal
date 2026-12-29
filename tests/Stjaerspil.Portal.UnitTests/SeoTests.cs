@@ -34,6 +34,11 @@ public class SeoTests
     }
 
     [Fact]
+    public void Sitemap_lists_the_page_with_the_mini_games() =>
+        Assert.Equal(["/", "/alle-spil", "/alle-spil/mini", "/alle-spil/mini/klokkeringeren", "/alle-spil/mini/fiskeren", "/privatliv"],
+            Seo.SitemapPaths([Link("/spil/mini/fiskeren/"), Link("/spil/mini/klokkeringeren/")]));
+
+    [Fact]
     public void Sitemap_is_valid_xml_with_absolute_addresses()
     {
         var xml = XDocument.Parse(Seo.Sitemap("https://stjaerspillet.dk", ["/", "/alle-spil"]));
