@@ -29,6 +29,12 @@ public sealed record GameInfo(
     /// <summary>Et af de små spil under /spil/mini/. De står i ét fælles kort på "Alle spil", se <see cref="GameCatalog.GroupMiniGames"/>.</summary>
     public bool IsMini => Slug.StartsWith("mini/", StringComparison.Ordinal);
 
+    /// <summary>Den, der har fået idéen, når det ikke er et andet spil, fra <see cref="GameLink.IdeaBy"/>. Vises på kortet og på spillets side.</summary>
+    public string? IdeaBy { get; init; }
+
+    /// <summary>Tegningen, spillet er lavet efter. Vises på spillets side sammen med <see cref="IdeaBy"/>.</summary>
+    public string? IdeaDrawing { get; init; }
+
     /// <summary>Kortet er en samling af spil, og <see cref="Url"/> er siden med dem og ikke et spil.</summary>
     public bool IsGroup { get; init; }
 }
@@ -54,6 +60,10 @@ public static class GameCatalog
 {
     public static readonly IReadOnlyList<GameInfo> All =
     [
+        // Hvem der har tegnet, står kun i miljøvariablen FrontPage__Games__<n>__IdeaBy: repoet er offentligt
+        new("/spil/dinokamp/", "Dinokamp",
+            "Vær en dino, og find de andre dinoer. Den stærkeste vinder altid, så hvem tør du kæmpe mod? Med flyveøgler, vulkanudbrud og dinoernes rigtige navne.",
+            Billeder("dinos", 5), IsNew: true) { Id = "dinos", IdeaDrawing = "/img/spil/dinos-tegning.jpg" },
         new("/spil/ormen/", "Ormen",
             "Styr din orm rundt på banen, spis slik og voks dig lang. Fire eliksirer giver fart, skarpe sving, magnet og dobbelt slik. Pas på muren og de andre orme.",
             Billeder("orm", 3), IsNew: true, InspiredBy: "Wormate.io af Oleksandr Godoba") { Id = "orm" },
@@ -265,7 +275,7 @@ public static class GameCatalog
             .Where(x => x.link is not null)
             .OrderByDescending(x => x.info.IsNew)
             .ThenBy(x => x.index)
-            .Select(x => x.info with { Url = x.link!.Url });
+            .Select(x => x.info with { Url = x.link!.Url, IdeaBy = string.IsNullOrWhiteSpace(x.link.IdeaBy) ? null : x.link.IdeaBy.Trim() });
         var unknown = links
             .Where(l => !catalog.Any(info => SameUrl(l.Url, info.Url)))
             .Select(l => new GameInfo(l.Url, l.Name, "", []));

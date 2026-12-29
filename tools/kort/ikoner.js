@@ -41,6 +41,12 @@ const MOTIV={
   const b=sk(140,208,74)+l('M96 146 q-16 -10 -7 -40','#a8582c',12)+l('M106 172 L82 200 M118 174 L112 204','#e8dcc8',15)+l('M160 170 L184 198 M150 174 L158 206','#fffaf0',15)+r(84,128,92,54,'#fffaf0',27)+p('M96 130 q30 -8 40 6 q0 26 -26 24 q-20 -6 -14 -30z','#a8582c')+c(170,116,33,'#fffaf0')+p('M150 90 q14 -14 30 -7 q2 24 -12 34 q-18 -4 -18 -27z','#a8582c')+e(144,116,12,27,'#7d3d1c','transform="rotate(16 144 116)"')+oeje(181,108,5.5)+e(198,122,17,13,'#fffaf0')+l('M150 146 q18 10 36 -2','#e63b2e',7)+c(170,152,5,'#ffd23f');
   const hat=g(203,140,1,e(0,4,34,12,'#d9a53c')+p('M-19 2 q0 -26 19 -26 q19 0 19 26z','#f2c65a')+p('M-19 -1 q19 9 38 0 v6 q-19 9 -38 0z','#e63b2e'),-14)+e(208,113,7,6,'#2a2433');
   return gart+b+hat},
+ dino:()=>{const ben=(x,y,h,k,w=22)=>r(x,y,w,h,k,8)+l(`M${x+7} ${y+h-5} v4 M${x+w-7} ${y+h-5} v4`,'#2a2433',2.4);
+  const trike=ben(156,176,34,'#b9641f',19)+ben(204,176,34,'#b9641f',19)+p('M238 176 Q236 136 190 136 Q148 138 146 170 Q148 196 190 196 Q222 194 238 176z','#ef8a35')+l('M196 146 l-5 13 M212 151 l-4 13','#b9641f',5)+ben(170,180,32,'#f79a47',20)
+  +p('M150 122 L164 112 L172 120 L184 116 L184 130 L196 134 L188 146 L194 160 L178 166 L160 172z','#ffcf4a')+p('M176 146 Q174 124 154 130 Q130 138 122 162 Q122 174 140 178 Q172 180 176 146z','#f79a47')+p('M152 134 L132 104 L164 130z M136 150 L114 134 L124 158z','#fffaf0')+store(150,148,8,-2)+l('M144 138 l12 3','#8a4413',4)+l('M128 170 q8 3 14 -1','#8a4413',3);
+  const kaebe=p('M96 88 L148 92 Q148 106 130 108 L98 108z','#4c8f34')+p('M100 84 L144 88 L142 95 L102 96z','#8f1f2a')+p('M112 96 l5 -9 l5 9z M128 97 l5 -9 l5 9z','#fff');
+  const trex=ben(56,162,48,'#3f7a2c')+p('M2 164 Q36 150 50 120 Q56 88 76 70 Q82 36 118 36 Q154 38 156 62 Q156 76 150 80 L112 82 Q106 96 110 116 Q110 154 86 170 Q48 184 2 164z','#5fae43')+l('M34 150 l7 13 M50 134 l9 14 M58 112 l11 11','#3f7a2c',6)+p('M118 80 l5 11 l5 -11z M134 79 l5 11 l5 -11z','#fff')+store(122,54,9)+l('M110 41 l20 5','#2f5f20',5)+c(147,56,2.6,'#2f5f20')+l('M100 126 l20 5 l8 -5 M120 131 l6 6','#3f7a2c',6)+ben(78,160,50,'#6cc04e',24);
+  return sk(122,212,104)+g(0,0,1,trike)+kaebe+g(0,0,1,trex)+p('M196 26 l7 18 l19 -6 l-9 17 l17 11 l-20 4 l1 20 l-15 -13 l-15 13 l1 -20 l-20 -4 l17 -11 l-9 -17 l19 6z','#ffc21f')},
  pixel:()=>{const f=['#fff','#ffd23f','#fff','#ffd23f','#e63b2e','#ffd23f','#4caf50','#ffd23f','#fff'];let s=sk(112,210,84)+r(30,34,162,162,'#3a3f55',12)+r(186,42,8,146,'#2a2e40',4);
   f.forEach((k,n)=>s+=r(40+(n%3)*49,44+Math.floor(n/3)*49,44,44,k,4));
   s+=g(186,120,1,l('M10 -8 L44 -62','#c9954f',11)+l('M7 -4 L14 -15','#c9ced8',15)+p('M-16 26 q-2 -26 18 -34 l14 9 q0 22 -32 25z','#4caf50'));
@@ -226,6 +232,9 @@ const BEVAEGELSE={
   K('kurv','6',[124,212],'scale(1.05,.94)','0%,34%{transform:none}46%{transform:scale(1.06,.92)}60%{transform:scale(.98,1.03)}74%,100%{transform:none}')]},
  dog:{sky:'1',dele:[K('mand','0',[46,190],'translateY(-12px) rotate(-8deg)',hop(16,-8)),
   K('hund','2-16',[140,206],'translate(9px,-5px) rotate(-5deg)','0%,100%{transform:none}15%{transform:translate(-8px,3px)}40%{transform:translate(12px,-14px) rotate(-7deg)}60%{transform:translate(8px,2px) rotate(4deg)}78%{transform:translate(4px,-6px)}',{i:[K('hale','2',[96,146],'rotate(-24deg)',vift(26)),K('oere','9',[146,92],'rotate(26deg)',vift(-18))]})]},
+ dino:{dele:[K('trike','1',[190,208],'translate(-5px,0) rotate(-4deg)','0%,100%{transform:none}22%{transform:translateX(7px)}40%{transform:translate(-9px,-3px) rotate(-6deg)}56%{transform:translateX(6px) rotate(4deg)}76%{transform:rotate(-2deg)}'),
+  K('trex','2-3',[80,208],'translate(4px,0) rotate(3deg)','0%,100%{transform:none}22%{transform:translateX(-7px) rotate(-5deg)}40%{transform:translate(8px,-3px) rotate(5deg)}56%{transform:translateX(3px) rotate(2deg)}76%{transform:rotate(-1deg)}',{i:[K('kaebe','2',[100,92],'rotate(18deg)','0%,100%{transform:none}14%,34%{transform:rotate(20deg)}42%{transform:rotate(-4deg)}56%{transform:rotate(14deg)}')]}),
+  K('stjerne','4',[196,62],'scale(1.25) rotate(14deg)','0%,28%{transform:scale(0)}42%{transform:scale(1.35) rotate(18deg)}60%,100%{transform:none}')]},
  pixel:{saet:d=>d.splice(12,0,'<rect x="138" y="142" width="44" height="44" rx="4" fill="#4caf50"/>'),dele:[K('felt','12',[160,164],'opacity:1','0%,22%{opacity:0;transform:scale(.2)}48%,86%{opacity:1;transform:none}100%{opacity:0;transform:none}',{skjult:1}),
   K('pensel','13',[186,120],'translate(-14px,30px) rotate(-8deg)','0%,100%{transform:none}20%{transform:translate(-26px,24px)}32%{transform:translate(-4px,30px)}44%{transform:translate(-24px,38px)}58%{transform:translate(-8px,34px)}')]},
  saft:{dele:[K('hoved','2',[120,116],'translateY(4px) scale(1.05,.95)',vift(6)),K('fv','4',[58,108],'rotate(20deg)','0%,100%{transform:none}20%,60%{transform:rotate(22deg)}40%{transform:rotate(10deg)}'),K('fh','5',[184,108],'rotate(-20deg)','0%,100%{transform:none}20%,60%{transform:rotate(-22deg)}40%{transform:rotate(-10deg)}'),
@@ -259,7 +268,7 @@ const BEVAEGELSE={
 const PLADS={haven:['orm',-12.2,17.2],gaasedammen:['dog',-18.5,10],bakkegaarden:['pixel',13.8,20.3],tavernaen:['saft',-1,12.9],hallen:['trampolin',8,4.7],boernehaven:['hule',-.3,4.7],
  skolen:['regn',.9,-2.5],kirken:['klokker',14.4,13.1],brugsen:['indkoeb',17.9,8.3],soeen:['fisk',6.7,12.5],bondegaarden:['gaard',-12.9,7.6],borgen:['borg',-10.5,-4.3],ridderlejren:['aos',-7,5.2],
  stationen:['tog',1.2,20],remisen:['express',9.8,25.7],fabrikken:['fabrik',-4.1,24.3],hullet:['hul',-2.3,-12.3],scenen:['dj',21,-10.1],racerbanen:['race',25.9,.3],
- pizzeriaet:['pizza',23,18.5],minen:['mine',-17.8,-2.8],baalhytten:['rydop',7.1,-3.5],legepladsen:['braet',18.1,30],brandstationen:['hovedbrud',15.8,-3.6],gamleskole:['rundt',25.2,12.3],vulkanen:['bank',1.5,-17.3],
+ pizzeriaet:['pizza',23,18.5],minen:['mine',-17.8,-2.8],baalhytten:['rydop',7.1,-3.5],legepladsen:['braet',18.1,30],brandstationen:['hovedbrud',15.8,-3.6],gamleskole:['rundt',25.2,12.3],vulkanen:['bank',1.5,-17.3],oeen:['dino',21.6,35.2],
  // Under udvikling: ses kun i developer mode
  tivoli:['bane',16.2,-20.6],moellen:['eventyr',-7.4,14],engsoeen:['frisoer',9.6,-9.8]};
 

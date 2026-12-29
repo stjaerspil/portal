@@ -20,4 +20,7 @@ public sealed class GameLink
 
     /// <summary>Lokal sti til spillet, fx "/spil/kirken/" (med skråstreg til sidst). Et gammelt spil-subdomæne (https://navn.stjaerspillet.dk) virker også.</summary>
     public string Url { get; set; } = "";
+
+    /// <summary>Den, der har fået idéen til spillet og skal nævnes på "Alle spil". Et barns navn må kun stå her og aldrig i repoet, der er offentligt.</summary>
+    public string? IdeaBy { get; set; }
 }
