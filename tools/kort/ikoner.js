@@ -122,6 +122,13 @@ const MOTIV={
   return s+c(132,30,20,'#e63b2e')+c(132,30,12,'#ff7466')+l('M132 54 v10','#fff',6)+g(212,172,1,p('M-22 36 q0 -12 8 -16 q2 -22 -6 -32 l-14 6 l-6 -10 q16 -26 34 -26 l4 -8 l8 10 q18 22 10 60 q8 4 8 16z','#fff')+p('M4 -40 q18 24 10 60 q8 4 8 16 h-16z','#cfd6e2')+oeje(-6,-20,3.4)+r(-26,34,52,11,'#cfd6e2',4))},
  hovedbrud:()=>{const bil=(x,y,b,h,k,m)=>r(x+3,y+4,b,h,'#17324a',11,'opacity=".25"')+r(x,y,b,h,k,11)+(b>h?r(x+b*.22,y+6,b*.5,h-12,m,6)+r(x+b*.62,y+7,b*.13,h-14,'#dff3fb',3)+r(x+b*.17,y+7,b*.1,h-14,'#dff3fb',3):r(x+6,y+h*.22,b-12,h*.5,m,6)+r(x+7,y+h*.18,b-14,h*.12,'#dff3fb',3)+r(x+7,y+h*.66,b-14,h*.1,'#dff3fb',3));
   return r(10,20,204,196,'#5b6070',16)+r(20,30,184,176,'#8d93a1',9)+r(200,96,30,46,'#8d93a1')+l('M66 34 V202 M112 34 V202 M158 34 V202','#a9aebb',3)+bil(118,84,40,58,'#3d7fd9','#2b60ad')+bil(24,34,86,38,'#ffd23f','#e0ab10')+bil(24,152,40,50,'#9d4edd','#7b34b8')+bil(72,160,126,38,'#3fae55','#2c8a40')+bil(164,34,36,56,'#ff8fab','#e46f8d')+bil(24,97,90,44,'#e63b2e','#b8261c')+g(66,119,.5,F.bjoern)+l('M174 119 H222 M208 104 L224 119 L208 134','#fff',9)},
+ bank:()=>{const gem=(x,y,s,ro=0)=>g(x,y,s,p('M-13 -6 L-6 -15 H6 L13 -6 L0 13z','#8fe3ff')+p('M0 -15 H6 L13 -6 L0 13z','#4fb6e6')+l('M-12 -6 H12','#fff',2.4),ro);
+  return sk(124,212,104)
+  +g(84,214,1,p('M-72 0 L-60 -72 L-20 -116 L34 -104 L68 -50 L62 0z','#9aa3bf')+p('M34 -104 L68 -50 L62 0 H8 L22 -62z','#6f7890')+p('M-20 -116 L34 -104 L22 -62 L-32 -74z','#c3cadb')+gem(-34,-40,1.25,-12)+gem(30,-28,1,10)+gem(-2,-84,.85)+l('M-6 -60 l10 16 l-12 14 l8 16','#4a5166',4))
+  +g(112,74,1,p('M0 -22 L5 -6 L22 -8 L9 3 L16 19 L0 10 L-16 19 L-9 3 L-22 -8 L-5 -6z','#ffd23f')+c(0,0,5,'#fff'))
+  +g(120,34,1,c(0,0,25,'#e0a110')+c(0,0,20,'#ffc21f')+c(0,0,13,'#ffe06a')+l('M-10 -13 q6 -6 13 -6','#fff',3.5))
+  +g(184,138,1.08,r(-18,24,36,46,'#3d7fd9',13)+F.barn+p('M-28 -6 Q-27 -36 0 -35 Q27 -36 28 -6z','#ffc21f')+r(-33,-10,66,8,'#e0a110',4))
+  +g(160,150,1,l('M0 0 L-34 -62','#8a5a2b',10)+l('M-62 -52 Q-44 -74 -10 -74','#6b7386',13)+l('M-58 -53 Q-44 -69 -16 -71','#aab3c7',4)+c(0,0,9,'#f6c9a0'))},
  rydop:()=>sk(124,212,90)+e(124,122,90,27,'#7a4b26')
   +g(82,98,1.25,F.bjoern)+g(166,98,1,p('M-24 -44 h44 q6 0 6 6 v74 h-50z','#3d7fd9')+p('M-24 -44 h9 v80 h-9z','#2b60ad')+c(6,-10,12,'#ffd23f'),12)
   +g(136,34,1,c(0,0,29,'#fff')+p('M0 0 L-29 0 A29 29 0 0 1 -14.5 -25.1z','#e63b2e')+p('M0 0 L14.5 -25.1 A29 29 0 0 1 29 0z','#3da9fc')+p('M0 0 L14.5 25.1 A29 29 0 0 1 -14.5 25.1z','#ffd23f')+c(0,0,6,'#fff')+l('M-16 -14 q5 -7 12 -9','#fff',4),-12)
@@ -182,6 +189,8 @@ const roeg='0%{transform:none;opacity:1}55%{transform:translate(8px,-26px) scale
 const vift=(a)=>`0%,100%{transform:none}18%{transform:rotate(${-a}deg)}40%{transform:rotate(${a}deg)}62%{transform:rotate(${-a*.6}deg)}82%{transform:rotate(${a*.3}deg)}`;
 const pop='0%,100%{transform:none}35%{transform:scale(1.4)}65%{transform:scale(.92)}';
 const BEVAEGELSE={
+ bank:{dele:[K('klump','1',[84,214],'scale(1.05,.94)','0%,34%,100%{transform:none}42%{transform:scale(1.06,.93)}56%{transform:scale(.98,1.02)}'),K('gnist','2',[112,74],'scale(1.6) rotate(20deg)','0%,100%{transform:none}30%{transform:scale(.3)}42%{transform:scale(1.7) rotate(25deg)}60%{transform:scale(.9)}'),
+  K('moent','3',[120,34],'scale(1.28)',pop,{d:.45}),K('barn','4',[184,214],'translateY(-5px) scale(1.04)',hop(8,-3),{d:.1}),K('hakke','5',[160,150],'rotate(-24deg)','0%,100%{transform:none}20%{transform:rotate(36deg)}38%{transform:rotate(-26deg)}52%{transform:rotate(8deg)}')]},
  rydop:{dele:[K('bamse','2',[82,130],'translateY(-7px) scale(1.06)',hop(12,-5),{d:.3}),K('bold','4',[136,34],'translate(-10px,62px)','0%{transform:none;opacity:1}12%{transform:translateY(-8px)}42%{transform:translate(-12px,118px) scale(.9);opacity:1}43%,70%{transform:translate(-12px,118px) scale(0);opacity:0}71%{transform:translateY(-14px) scale(0);opacity:1}88%{transform:scale(1.12)}100%{transform:none;opacity:1}'),K('aeble','5',[212,44],'translate(-40px,50px)','0%{transform:none;opacity:1}12%{transform:translateY(-8px)}42%{transform:translate(-56px,112px) scale(.9);opacity:1}43%,70%{transform:translate(-56px,112px) scale(0);opacity:0}71%{transform:translateY(-14px) scale(0);opacity:1}88%{transform:scale(1.12)}100%{transform:none;opacity:1}',{d:.12}),
   K('kurv','6',[124,212],'scale(1.05,.94)','0%,34%{transform:none}46%{transform:scale(1.06,.92)}60%{transform:scale(.98,1.03)}74%,100%{transform:none}')]},
  dog:{sky:'1',dele:[K('mand','0',[46,190],'translateY(-12px) rotate(-8deg)',hop(16,-8)),
@@ -213,7 +222,7 @@ const BEVAEGELSE={
 const PLADS={haven:['orm',-12.2,17.2],gaasedammen:['dog',-18.5,10],bakkegaarden:['pixel',13.8,20.3],tavernaen:['saft',-1,12.9],hallen:['trampolin',8,4.7],boernehaven:['hule',-.3,4.7],
  skolen:['regn',.9,-2.5],kirken:['klokker',14.4,13.1],brugsen:['indkoeb',17.9,8.3],soeen:['fisk',6.7,12.5],bondegaarden:['gaard',-12.9,7.6],borgen:['borg',-10.5,-4.3],ridderlejren:['aos',-7,5.2],
  stationen:['tog',1.2,20],remisen:['express',9.8,25.7],fabrikken:['fabrik',-4.1,24.3],hullet:['hul',-2.3,-12.3],scenen:['dj',21,-10.1],racerbanen:['race',25.9,.3],
- pizzeriaet:['pizza',23,18.5],minen:['mine',-17.8,-2.8],baalhytten:['rydop',7.1,-3.5],legepladsen:['braet',18.1,30],brandstationen:['hovedbrud',15.8,-3.6],gamleskole:['rundt',25.2,12.3]};
+ pizzeriaet:['pizza',23,18.5],minen:['mine',-17.8,-2.8],baalhytten:['rydop',7.1,-3.5],legepladsen:['braet',18.1,30],brandstationen:['hovedbrud',15.8,-3.6],gamleskole:['rundt',25.2,12.3],vulkanen:['bank',1.5,-17.3]};
 
 /* ---------- Fra tegning og bevægelse til et træ af dele, som ark.js kan måle ---------- */
 const splitDele=s=>{const ud=[];let i=0;while(i<s.length){if(s[i]!=='<'){i++;continue}let d=0,j=i;do{const a=s.indexOf('<',j),k=s.indexOf('>',j),t=s.slice(a,k+1);if(t[1]==='/')d--;else if(!t.endsWith('/>'))d++;j=k+1}while(d>0);ud.push(s.slice(i,j));i=j}return ud};
