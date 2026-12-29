@@ -700,7 +700,8 @@ function stedVed(x, y) {
     const b = D.billeder[o.b], dx = Math.max(o.x - x, 0, x - o.x - b[3]), dy = Math.max(o.y - y, 0, y - o.y - b[4]), d = Math.hypot(dx, dy);
     if (d < luft && d < afstand) { afstand = d; bedst = o.id; }
   }
-  if (bedst) return bedst;
+  // Står et ikon lige så tæt på fingeren, gælder det. Ellers åbnede et tryk ved siden af et låst ikon spillet i huset bagved
+  if (bedst) return ikoner.ramt(x, y, k / dpr, luft) || bedst;
   const flade = V.STEDER.find(s => s.felt && i >= s.felt[0] && i <= s.felt[2] && j >= s.felt[1] && j <= s.felt[3]);
   return flade ? flade.id : null;
 }
@@ -857,6 +858,7 @@ window.stjaerKort = {
   aabner: () => !!ind,
   glider: () => glid.paa,
   nedEgn: () => nedEgn ? nedEgn.e.id : null,
+  stedVed: (x, y) => stedVed(...tilKort(x, y)),
   figurer: () => VANDRERE.map(o => { const [x, y] = tilSkaerm(o.x || 0, (o.y || 0) - 44); return { id: o.f, x, y, svarer: o.pirk !== undefined && tid - o.pirk < .75 }; }),
   stille: ms => { roert -= ms; },
   skaerm(i, j) { const [x, y] = tilSkaerm(...P(i, j)); return { x, y }; },
