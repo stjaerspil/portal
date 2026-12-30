@@ -4,7 +4,7 @@ Denne fil beskriver præcist, hvad portalen `https://stjaerspillet.dk` tilbyder 
 Den er skrevet til en AI-agent, der bygger et spil. Alle spil ligger på portalens eget domæne under hver sin sti,
 fx Tog på `https://stjaerspillet.dk/spil/tog/`. Reglerne for det (relative stier, præfiks på `localStorage`,
 intet manifest, ingen service worker) står i `docs/game-rules.md` i `stjaerspil/games` og gælder alle spil.
-Alt herunder findes i koden (`src/Stjaerspil.Portal.Web/Api/GameApi.cs`, `ContentApi.cs`, `SavedStateApi.cs`, `ShowcaseApi.cs`,
+Alt herunder findes i koden (`src/Stjaerspil.Portal.Web/Api/GameApi.cs`, `StatedPlayer.cs`, `PlayerApi.cs`, `ContentApi.cs`, `SavedStateApi.cs`, `ShowcaseApi.cs`,
 `wwwroot/sdk/stjaer.js`),
 medmindre det står under "Findes IKKE endnu".
 
@@ -24,6 +24,8 @@ medmindre det står under "Findes IKKE endnu".
 | Privat gemt spiltilstand (savegame, fremskridt), som følger profilen til en anden enhed | Ja | `/api/v1/gemt` / `Stjaer.hentGemt/gemGemt/sletGemt/gemtListe` |
 | Offentligt "vindue" pr. profil (fx en gård, andre kan besøge), uden godkendelse | Ja | `/api/v1/vindue` / `Stjaer.gemVindue/hentVinduer/hentVindue/mitVindue/sletVindue` |
 | Hilsner mellem spillere (faste koder, ingen tekst) | Ja | `/api/v1/vindue/{id}/hilsen`, `/api/v1/hilsner` / `Stjaer.sendHilsen/hentHilsner` |
+| Et kald siger selv, hvilken spiller det gælder | Ja | headeren `X-Stjaer-Spiller` |
+| Kontoens spillere (til appens "Hvem spiller?") | Ja | `GET /api/v1/players` |
 | Log ud fra spillet | **Nej** | Kun på portalen |
 
 Grundregler:
@@ -156,6 +158,45 @@ if (mig.player) {
   loginKnap.onclick = () => (mig.loggedIn ? Stjaer.skiftSpiller() : Stjaer.logInd());
 }
 ```
+
+## Sig selv, hvilken spiller kaldet gælder: `X-Stjaer-Spiller`
+
+Uden headeren gælder kaldet den spiller, der er valgt på enheden (cookien `stj_profil`). Med den gælder kaldet præcis den spiller,
+du skriver. Så kan et barns ting ikke havne hos en søskende, hvis der skiftes spiller, mens kaldet er på vej.
+
+```js
+const mig = await Stjaer.mig();
+await Stjaer.api("/gemt/gaard", { method: "PUT", body: { data }, headers: { "X-Stjaer-Spiller": mig.player.id } });
+```
+
+- Værdien er spillerens id fra `/mig` eller `/players`. Den gælder kun det ene kald og ændrer ikke, hvem der er valgt på enheden.
+- Den virker på `/mig`, `/indhold`, `/gemt`, `/vindue`, `/hilsner`, `/leaderboard`, `/stars` og `/rounds`. `/visits` gemmer ingen spiller, men
+  afviser også en forkert. Portalens sider, `/players` og `/developer` ser ikke på den.
+- Portalen tjekker ved hvert kald, at spilleren hører til kontoen. Er den slettet eller en andens, er svaret `403` med
+  `{ "fejl": "...", "kode": "ukendt-spiller" }`, og intet gemmes. Portalen falder aldrig tilbage til en anden spiller. Hent `/players` igen.
+- En tom eller ugyldig værdi giver `400`.
+- Uden login giver headeren ingen adgang. Svaret er det samme som uden den.
+- **Den giver aldrig admin.** `roles` er tom, også når det er den voksnes egen profil. `isAdult` siger kun, hvis profil det er.
+  Den åbner heller ikke Min side. Vil et barn vælge den voksnes profil, skal appen selv have en voksen-spærre foran, for API'et stiller intet
+  regnestykke.
+- `<img src>` kan ikke sende headeren. Billeder, som kun spilleren selv må se, hentes med `fetch`.
+
+## Kontoens spillere: `GET /api/v1/players`
+
+Til appens egen "Hvem spiller?". Kræver login, ellers `401`. Spil på hjemmesiden skal bruge `Stjaer.skiftSpiller()`.
+
+```json
+{
+  "items": [
+    { "id": "0193f0d2-7c1e-7a55-9d0a-3f0e8b6c2a11", "name": "Voksen", "figur": "/figur/owl-0-0-0-0.svg", "isAdult": true },
+    { "id": "0193f0d2-9a44-7b10-8c3e-52a1d0f7e6b9", "name": "Barn", "figur": "/figur/fox-2-1-0-5.svg", "isAdult": false }
+  ]
+}
+```
+
+- Den voksne står først, og så børnene i den rækkefølge, de er oprettet. Er der ingen spillere endnu, er listen tom.
+- `name` er med, også når det ikke må vises for andre. **Brug det kun til valget.** I spillet gælder `player.name` fra `/mig`.
+- Der er aldrig fødselsår, mobilnummer eller indstillinger i svaret.
 
 ## Indholdslageret: `/api/v1/indhold`
 
@@ -489,6 +530,8 @@ Fejl fra API'et er JSON: `{ "fejl": "dansk tekst" }`. Teksten er skrevet til bru
 | 400 | Ugyldig `type`, `title`, `data` eller `preview`; eller døgnloftet for rettelser er nået | `{ fejl }` |
 | 401 | `POST`, `PUT` eller `DELETE` uden login eller uden aktiv profil | `{ fejl: "Log ind og vælg en spiller først." }` |
 | 403 | Skrivende kald med en anden `Origin` end portalens, eller body der ikke er `application/json` | tom |
+| 400 | `X-Stjaer-Spiller` er tom eller ikke et id | `{ fejl }` |
+| 403 | `X-Stjaer-Spiller` er slettet eller hører ikke til kontoen | `{ fejl, kode: "ukendt-spiller" }` |
 | 404 | Findes ikke, er ikke synligt, hører til et andet spil, eller er ikke dit (ved ret/slet) | `{ fejl }` |
 | 413 | Request over 1,5 MB | ikke nødvendigvis JSON |
 | 429 | Over 30 nye pr. profil pr. døgn | `{ fejl }` |

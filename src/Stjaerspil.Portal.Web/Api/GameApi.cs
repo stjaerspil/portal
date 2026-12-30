@@ -40,14 +40,20 @@ public static class GameApi
             return await next(ctx);
         });
 
-        api.MapGet("/mig", GetMeAsync);
-        api.MapContentApi();
-        api.MapSavedStateApi();
-        api.MapShowcaseApi();
-        api.MapScoreApi();
-        api.MapStarApi();
-        api.MapRoundApi();
-        api.MapVisitApi();
+        // Alt, der hører til en spiller, kan få at vide, hvem det gælder (X-Stjaer-Spiller).
+        var game = api.MapGroup("");
+        game.AddEndpointFilter(StatedPlayer.FilterAsync);
+        game.MapGet("/mig", GetMeAsync);
+        game.MapContentApi();
+        game.MapSavedStateApi();
+        game.MapShowcaseApi();
+        game.MapScoreApi();
+        game.MapStarApi();
+        game.MapRoundApi();
+        game.MapVisitApi();
+
+        // Uden for: listen skal kunne hentes, også når den spiller, appen husker, er slettet.
+        api.MapPlayerApi();
         api.MapDeveloperApi();
         return app;
     }
