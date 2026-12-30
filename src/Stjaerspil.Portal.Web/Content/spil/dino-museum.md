@@ -12,6 +12,8 @@ skete, da dinoerne levede. Spillet er lavet efter et barns idé og tegning. Der 
 
 Når alle ting i et rum er set, sker der noget særligt i rummet.
 
+I menuen er der et kort over museet på gammelt, brunt papir. Det viser, hvor man er, og hvad man mangler at se, og et tryk på et rum fører derhen.
+
 I værkstedet vælger man en af tre dinoer og trækker knoglerne hen på skyggen af skelettet. Er de alle på plads, får dinoen krop på og går en tur.
 
 ## Det kan man se
