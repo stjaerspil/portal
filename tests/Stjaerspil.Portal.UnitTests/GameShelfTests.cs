@@ -7,7 +7,7 @@ public class GameShelfTests
     private static readonly string[] Published =
     [
         "/spil/aoe1/", "/spil/aoe2/", "/spil/fabrikken/", "/spil/tog/", "/spil/expressen/", "/spil/grand-prix/", "/spil/bondegaarden/", "/spil/vovsen-bella/",
-        "/spil/ormen/", "/spil/braetspil/", "/spil/hovedbrud/", "/spil/ryd-op/", "/spil/pizza/", "/spil/dj/", "/spil/hullet/", "/spil/dinokamp/", "/spil/dyrefrisoeren/", "/spil/mine/", "/spil/mini/fiskeren/",
+        "/spil/ormen/", "/spil/braetspil/", "/spil/hovedbrud/", "/spil/ryd-op/", "/spil/pizza/", "/spil/dj/", "/spil/hullet/", "/spil/dinokamp/", "/spil/dyrefrisoeren/", "/spil/mine/", "/spil/tivoli/", "/spil/mini/fiskeren/",
     ];
 
     private static IReadOnlyList<GameRow> Rows(params IEnumerable<string> urls) =>
@@ -23,9 +23,9 @@ public class GameShelfTests
         // Dyrene er der flest af: de nyeste er på forsiden, og to ældre er bag knappen.
         Assert.Equal(["Bondegården", "Dinokamp", "Dyrefrisøren"], rows[2].OnFront.Select(c => c.Title));
         Assert.Equal(["Vovsen Bella", "Ormen"], rows[2].More.Select(c => c.Title));
-        // Age of Stjær fylder to pladser, så Fabrikken er bag knappen.
+        // Age of Stjær fylder to pladser, så Stjær Tivoli og Fabrikken er bag knappen.
         Assert.Equal(["Age of Stjær I og II", "Stjær Mine"], rows[0].OnFront.Select(c => c.Title));
-        Assert.Equal(["Fabrikken"], rows[0].More.Select(c => c.Title));
+        Assert.Equal(["Stjær Tivoli", "Fabrikken"], rows[0].More.Select(c => c.Title));
         // Hvert spil er med én gang, og de små spil er ikke med.
         var urls = rows.SelectMany(r => r.OnFront.Concat(r.More)).SelectMany(c => c.Parts).Select(p => p.Url);
         Assert.Equal(Published.Where(u => !u.Contains("/mini/")).Order(), urls.Order());

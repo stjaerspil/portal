@@ -75,6 +75,25 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
     }
 
     [Fact]
+    public async Task Stjaer_tivoli_has_a_page_with_its_music_and_credits_the_original()
+    {
+        var app = factory.WithWebHostBuilder(b =>
+        {
+            b.UseSetting("FrontPage:Games:0:Place", "tivoli");
+            b.UseSetting("FrontPage:Games:0:Name", "Stjær Tivoli");
+            b.UseSetting("FrontPage:Games:0:Url", "/spil/tivoli/");
+        });
+        var client = app.CreateClient();
+
+        var html = await client.GetStringAsync("/alle-spil/tivoli", Ct);
+        Assert.Contains("src=\"/img/spil/coaster-1.jpg\"", html);
+        Assert.Contains("Inspireret af <strong>RollerCoaster Tycoon af Chris Sawyer</strong>", html);
+        Assert.Contains("<audio controls preload=\"none\" src=\"/musik/coaster/karrusel.mp3\"", html);
+        foreach (var file in new[] { "musik/coaster/karrusel.mp3", "musik/coaster/surf.mp3", "musik/coaster/ragtime.mp3", "img/spil/coaster-5.jpg" })
+            Assert.Equal(System.Net.HttpStatusCode.OK, (await client.GetAsync($"/{file}", Ct)).StatusCode);
+    }
+
+    [Fact]
     public async Task Menu_on_the_front_page_links_to_all_games()
     {
         var html = await factory.CreateClient().GetStringAsync("/", Ct);
@@ -145,9 +164,9 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
         Assert.StartsWith("<section", html.TrimStart());
         Assert.Contains("Undervejs</h2>", html);
         foreach (var game in DeveloperGames.All) Assert.Contains($"href=\"{game.Url}\"", html);
-        Assert.Contains("aria-label=\"Prøv Stjær Tivoli\"", html);
+        Assert.Contains("aria-label=\"Prøv Eventyret\"", html);
         // Spil uden egen side krediterer det originale spil på kortet.
-        Assert.Contains("Inspireret af RollerCoaster Tycoon af Chris Sawyer</p>", html);
+        Assert.Contains("Inspireret af stemningen i Hearthlight</p>", html);
         Assert.Contains("Stjær Rundt", html);
         Assert.Contains("Kommer snart", html);
         Assert.DoesNotContain("href=\"/spil/matador/\"", html);
