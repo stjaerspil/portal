@@ -12,6 +12,8 @@ skete, da dinoerne levede. Spillet er lavet efter et barns idé og tegning. Der 
 
 Når alle ting i et rum er set, sker der noget særligt i rummet.
 
+I værkstedet trækker man knoglerne hen på skyggen af skelettet. Er de alle på plads, får dinoen krop på og går en tur.
+
 ## Det kan man se
 
 | Rum | Udstillinger |
@@ -19,6 +21,7 @@ Når alle ting i et rum er set, sker der noget særligt i rummet.
 | Den store sal | T. rex, Stegosaurus, tænder, dinoæg, en vulkan og et forstenet træ |
 | Det nye rum | Langhals, Triceratops, flyveøgle, havøgle, rav og dinolort |
 | Udgravningen | Spinosaurus, Ankylosaurus, Velociraptor, et kæmpe fodspor, en meteorit og en lille dino, man selv børster fri |
+| Værkstedet | Et skelet af en Triceratops, som man selv samler af store knogler |
 
 I butikken ved indgangen er der souvenirs, som figuren kan have på rundt i museet.
 
