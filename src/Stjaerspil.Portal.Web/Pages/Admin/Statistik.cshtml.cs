@@ -10,7 +10,7 @@ public sealed class StatistikModel(VisitService visits) : AdminPageModel
     public static readonly IReadOnlyList<(int Days, string Name)> Periods = [(1, "I dag"), (7, "7 dage"), (30, "30 dage"), (90, "90 dage")];
 
     private static readonly IReadOnlyList<GameInfo> Known =
-        [.. GameCatalog.All.Concat(GameCatalog.Upcoming).Where(g => g.Status != GameStatus.ComingSoon)];
+        [.. GameCatalog.All.Concat(GameCatalog.Upcoming).Where(g => !g.IsInsideAnother && g.Status != GameStatus.ComingSoon)];
 
     [BindProperty(SupportsGet = true, Name = "dage")]
     public int Days { get; set; } = 7;

@@ -103,7 +103,7 @@ public class GameCatalogTests
     {
         var released = GameCatalog.Upcoming.Where(g => g.Released is not null).Select(g => Link(g.Url)).ToList();
 
-        Assert.Equal(["Stjær Tivoli", "Bank på!", "Eventyret", "Stjær Rundt"], GameCatalog.ForUpcoming(released, DeveloperGames.All).Select(g => g.Title));
+        Assert.Equal(["Sænke slagskibe", "Stjær Tivoli", "Bank på!", "Eventyret", "Stjær Rundt"], GameCatalog.ForUpcoming(released, DeveloperGames.All).Select(g => g.Title));
         Assert.DoesNotContain(GameCatalog.ForUpcoming([.. released, Link("/spil/tivoli")], DeveloperGames.All), g => g.Title == "Stjær Tivoli");
         Assert.All(GameCatalog.Upcoming, g => Assert.NotEqual(GameStatus.Ready, g.Status));
     }
@@ -121,7 +121,7 @@ public class GameCatalogTests
     /// <summary>Ellers sender spillet point fra developer mode, og det mangler på kortet.</summary>
     [Fact]
     public void Every_unreleased_game_that_can_be_tried_is_in_developer_mode() =>
-        Assert.All(GameCatalog.Upcoming.Where(g => g is { Released: null, Status: GameStatus.CanTry }),
+        Assert.All(GameCatalog.Upcoming.Where(g => g is { Released: null, Status: GameStatus.CanTry, IsInsideAnother: false }),
             g => Assert.Contains(DeveloperGames.All, d => d.Url == g.Url));
 
     [Fact]
