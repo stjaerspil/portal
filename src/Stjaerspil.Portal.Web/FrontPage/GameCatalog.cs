@@ -41,6 +41,9 @@ public sealed record GameInfo(
     /// <summary>Tegningen, spillet er lavet efter. Vises på spillets side sammen med <see cref="IdeaBy"/>.</summary>
     public string? IdeaDrawing { get; init; }
 
+    /// <summary>Et spil inde i et spil, der allerede er udgivet, fx "/spil/braetspil/?proev=skibe". Det har ikke sin egen plads på kortet eller sin egen statistik.</summary>
+    public bool IsInsideAnother => Url.Contains('?');
+
     /// <summary>Kortet er en samling af spil, og <see cref="Url"/> er siden med dem og ikke et spil.</summary>
     public bool IsGroup { get; init; }
 }
@@ -154,6 +157,9 @@ public static class GameCatalog
         new("/spil/expressen/", "Stjær Expressen",
             "Kør damptoget med bamsen. Kobl vogne på, fyld dem med havregryn og mælk, skift spor, og spræng stenene væk fra skinnerne.",
             Billeder("expressen", 2), Status: GameStatus.CanTry, InspiredBy: "Guldkorn Expressen fra SilverRock Productions") { Released = new(2026, 12, 24) },
+        new("/spil/braetspil/?proev=skibe", "Sænke slagskibe",
+            "Nyt spil i Stjær Brætspil. Læg dine fire skibe, sigt med fingeren, og find dyrets skibe, før det finder dine. Mod pindsvinet, ræven, ulven eller uglen, med top 100.",
+            Billeder("skibe", 3), Status: GameStatus.CanTry, InspiredBy: "Battleship fra Milton Bradley, nu Hasbro, og det gamle spil med papir og blyant") { Id = "braetspil-skibe" },
         new("/spil/tivoli/", "Stjær Tivoli",
             "Tegn din egen rutsjebane med fingeren, træk bakkerne op, sæt loop på, og kør selv med på forsædet.",
             Billeder("coaster", 2), Status: GameStatus.CanTry, InspiredBy: "RollerCoaster Tycoon af Chris Sawyer") { Id = "coaster" },
