@@ -41,7 +41,7 @@ public sealed record GameInfo(
     /// <summary>Tegningen, spillet er lavet efter. Vises på spillets side sammen med <see cref="IdeaBy"/>.</summary>
     public string? IdeaDrawing { get; init; }
 
-    /// <summary>Et spil inde i et spil, der allerede er udgivet, fx "/spil/braetspil/?proev=skibe". Det har ikke sin egen plads på kortet eller sin egen statistik.</summary>
+    /// <summary>Et spil inde i et spil, der allerede er udgivet, fx "/spil/braetspil/?proev=fem". Det har ikke sin egen plads på kortet eller sin egen statistik.</summary>
     public bool IsInsideAnother => Url.Contains('?');
 
     /// <summary>Kortet er en samling af spil, og <see cref="Url"/> er siden med dem og ikke et spil.</summary>
@@ -143,8 +143,8 @@ public static class GameCatalog
             "Dyrene har brug for hjælp til at rydde op. Læg tingene i de rigtige kurve, til der er pænt igen. 32 baner i børneværelse, køkken, værksted og stue. Ingen tid, og stemmen hjælper.",
             Billeder("ryd-op", 4), Status: GameStatus.CanTry, InspiredBy: "Tidy Room! fra Circle Games") { Released = new(2026, 12, 28) },
         new("/spil/braetspil/", "Stjær Brætspil",
-            "Få fire på stribe, vend de andres brikker, eller find den andens skattekiste. Ti brætspil mod pindsvinet (let), ræven (mellem), ulven (svær) eller uglen (meget svær), de fleste også to sammen.",
-            Billeder("braetspil", 3), Status: GameStatus.CanTry, InspiredBy: "Othello, også kendt som Hamlet, Connect Four fra Milton Bradley, Stratego fra Jumbo, L'Attaque af Hermance Edan og det gamle brætspil mølle") { Released = new(2026, 12, 28) },
+            "Få fire på stribe, sænk den andens skibe, eller find skattekisten. Elleve brætspil mod pindsvinet (let), ræven (mellem), ulven (svær) eller uglen (meget svær), de fleste også to sammen.",
+            Billeder("braetspil", 4), Status: GameStatus.CanTry, InspiredBy: "Othello, også kendt som Hamlet, Connect Four fra Milton Bradley, Stratego fra Jumbo, L'Attaque af Hermance Edan, Battleship fra Milton Bradley og det gamle brætspil mølle") { Released = new(2026, 12, 28) },
         new("/spil/vovsen-bella/", "Vovsen Bella",
             "Vær den frække hund Bella. Gø, så gartneren hopper, løb med hatten, og grav støvlen ned. Fire steder med fem drillerier hver, vist som billeder. Man kan ikke tabe.",
             Billeder("dog", 4), Status: GameStatus.CanTry, InspiredBy: "Untitled Goose Game fra House House") { Id = "dog", Released = new(2026, 12, 26) },
@@ -157,9 +157,6 @@ public static class GameCatalog
         new("/spil/expressen/", "Stjær Expressen",
             "Kør damptoget med bamsen. Kobl vogne på, fyld dem med havregryn og mælk, skift spor, og spræng stenene væk fra skinnerne.",
             Billeder("expressen", 2), Status: GameStatus.CanTry, InspiredBy: "Guldkorn Expressen fra SilverRock Productions") { Released = new(2026, 12, 24) },
-        new("/spil/braetspil/?proev=skibe", "Sænke slagskibe",
-            "Nyt spil i Stjær Brætspil. Læg dine fire skibe, sigt med fingeren, og find dyrets skibe, før det finder dine. Mod pindsvinet, ræven, ulven eller uglen, med top 100.",
-            Billeder("skibe", 3), Status: GameStatus.CanTry, InspiredBy: "Battleship fra Milton Bradley, nu Hasbro, og det gamle spil med papir og blyant") { Id = "braetspil-skibe" },
         new("/spil/braetspil/?proev=fem", "Fem på stribe",
             "Nyt spil i Stjær Brætspil. Læg fem brikker på stribe, før dyret gør det. Hold fingeren nede, find feltet, og slip. Mod pindsvinet, ræven, ulven eller uglen, eller mod en ven.",
             Billeder("fem", 2), Status: GameStatus.CanTry, InspiredBy: "det gamle japanske brætspil gomoku") { Id = "braetspil-fem" },
