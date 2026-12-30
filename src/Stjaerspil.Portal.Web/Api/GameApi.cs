@@ -54,6 +54,8 @@ public static class GameApi
 
         // Uden for: listen skal kunne hentes, også når den spiller, appen husker, er slettet.
         api.MapPlayerApi();
+        // Uden for: man skal kunne logge ud, også uden en spiller.
+        api.MapSessionApi();
         api.MapDeveloperApi();
         return app;
     }
