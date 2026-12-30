@@ -86,11 +86,11 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
         var client = app.CreateClient();
 
         var html = await client.GetStringAsync("/alle-spil/tivoli", Ct);
-        Assert.Contains("src=\"/img/spil/coaster-5.jpg\"", html);
+        Assert.Contains("src=\"/img/spil/coaster-1.jpg\"", html);
         Assert.Contains("Inspireret af <strong>RollerCoaster Tycoon af Chris Sawyer</strong>", html);
         Assert.Contains("<audio controls preload=\"none\" src=\"/musik/coaster/karrusel.mp3\"", html);
-        foreach (var file in new[] { "karrusel", "surf", "ragtime" })
-            Assert.Equal(System.Net.HttpStatusCode.OK, (await client.GetAsync($"/musik/coaster/{file}.mp3", Ct)).StatusCode);
+        foreach (var file in new[] { "musik/coaster/karrusel.mp3", "musik/coaster/surf.mp3", "musik/coaster/ragtime.mp3", "img/spil/coaster-5.jpg" })
+            Assert.Equal(System.Net.HttpStatusCode.OK, (await client.GetAsync($"/{file}", Ct)).StatusCode);
     }
 
     [Fact]
