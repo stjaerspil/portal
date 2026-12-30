@@ -7,7 +7,7 @@ namespace Stjaerspil.Portal.BrowserTests;
 public sealed class ForsideV3Fixture : BrowserFixture
 {
     public static readonly string[] Games =
-        ["aoe1", "aoe2", "fabrikken", "tog", "expressen", "grand-prix", "bondegaarden", "vovsen-bella", "ormen", "braetspil", "hovedbrud", "ryd-op", "pizza", "dj", "hullet", "dinokamp", "dyrefrisoeren", "mine", "nyt"];
+        ["aoe1", "aoe2", "fabrikken", "tog", "expressen", "grand-prix", "bondegaarden", "vovsen-bella", "ormen", "braetspil", "hovedbrud", "ryd-op", "pizza", "dj", "hullet", "dinokamp", "dyrefrisoeren", "mine", "tivoli", "nyt"];
 
     protected override void ConfigurePortal(IWebHostBuilder builder)
     {
@@ -68,7 +68,7 @@ public class ForsideV3Tests(ForsideV3Fixture fx) : IClassFixture<ForsideV3Fixtur
         Assert.Empty(await page.EvaluateAsync<string[]>(Check, Targets + ", .v3-hjem"));
 
         await page.Locator(".v3-knap[data-slags=byg]").TapAsync();
-        await Assertions.Expect(visible).ToHaveCountAsync(3);
+        await Assertions.Expect(visible).ToHaveCountAsync(4);
         Assert.Empty(await page.EvaluateAsync<string[]>(Check, Targets + ", .v3-hjem"));
 
         // Browserens tilbage-knap går et skridt, og huset går til hele forsiden.

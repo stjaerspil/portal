@@ -159,13 +159,13 @@ public class DeveloperModeTests
     {
         GameLink[] published =
         [
-            new() { Place = "skolen", Name = "Stjær Tivoli", Url = "/spil/tivoli" },
-            new() { Place = "moellen", Name = "Et andet spil", Url = "/spil/andet/" },
+            new() { Place = "skolen", Name = "Eventyret", Url = "/spil/eventyr" },
+            new() { Place = "vulkanen", Name = "Et andet spil", Url = "/spil/andet/" },
         ];
 
         var rest = DeveloperGames.NotOnMap(published);
 
-        Assert.DoesNotContain(rest, g => g.Place is "tivoli" or "moellen");
+        Assert.DoesNotContain(rest, g => g.Place is "moellen" or "vulkanen");
         Assert.Equal(DeveloperGames.All.Count - 2, rest.Count);
         Assert.Equal(DeveloperGames.All.Count, DeveloperGames.NotOnMap([]).Count);
     }

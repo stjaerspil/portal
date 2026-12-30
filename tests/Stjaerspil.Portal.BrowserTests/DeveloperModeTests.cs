@@ -193,14 +193,14 @@ public class DeveloperModeTests(DeveloperModeFixture fx) : IClassFixture<Develop
         await Assertions.Expect(cards.Last.GetByTestId("kommer-snart")).ToBeVisibleAsync();
         await Assertions.Expect(cards.Last.Locator("a[href]")).ToHaveCountAsync(0);
 
-        var tivoli = page.Locator(".spilkort[data-url='/spil/tivoli/']");
-        Assert.True((await tivoli.Locator(".spilkort-spil").BoundingBoxAsync())!.Height >= 64);
-        await tivoli.Locator(".spilkort-prik").Nth(1).TapAsync();
-        await Assertions.Expect(tivoli.Locator(".spilkort-prik").Nth(1)).ToHaveClassAsync(new System.Text.RegularExpressions.Regex("aktiv"));
+        var eventyr = page.Locator(".spilkort[data-url='/spil/eventyr/']");
+        Assert.True((await eventyr.Locator(".spilkort-spil").BoundingBoxAsync())!.Height >= 64);
+        await eventyr.Locator(".spilkort-prik").Nth(1).TapAsync();
+        await Assertions.Expect(eventyr.Locator(".spilkort-prik").Nth(1)).ToHaveClassAsync(new System.Text.RegularExpressions.Regex("aktiv"));
         await ScreenshotAsync(page, device);
 
-        await tivoli.Locator(".spilkort-spil").TapAsync();
-        await page.WaitForURLAsync("**/spil/tivoli/");
+        await eventyr.Locator(".spilkort-spil").TapAsync();
+        await page.WaitForURLAsync("**/spil/eventyr/");
         Assert.Empty(errors);
 
         // Er timen gået, er siden som for alle andre.
@@ -235,7 +235,7 @@ public class DeveloperModeTests(DeveloperModeFixture fx) : IClassFixture<Develop
         lock (calls) Assert.Empty(calls);
 
         // Og spillet tæller og sender som altid, uden at hente eller kalde noget nyt.
-        await page.GotoAsync(fx.BaseUrl + "/spil/tivoli/");
+        await page.GotoAsync(fx.BaseUrl + "/spil/eventyr/");
         await page.Mouse.ClickAsync(50, 50);
         await page.EvaluateAsync("() => Stjaer.sendRunde({ level: 1, points: 5 })");
         await page.EvaluateAsync("() => Stjaer.sendPoint(5).catch(() => {})");
@@ -253,7 +253,7 @@ public class DeveloperModeTests(DeveloperModeFixture fx) : IClassFixture<Develop
 
         for (var i = 0; i < 2; i++)
         {
-            await page.GotoAsync(fx.BaseUrl + "/spil/tivoli/", new() { WaitUntil = WaitUntilState.NetworkIdle });
+            await page.GotoAsync(fx.BaseUrl + "/spil/eventyr/", new() { WaitUntil = WaitUntilState.NetworkIdle });
             fx.Clock.Advance(TimeSpan.FromMinutes(50));
             var reported = await page.RunAndWaitForResponseAsync(() => page.Mouse.ClickAsync(50, 50), "**/api/v1/developer/activity");
             Assert.Equal(204, reported.Status);
@@ -266,7 +266,7 @@ public class DeveloperModeTests(DeveloperModeFixture fx) : IClassFixture<Develop
         await page.GotoAsync(fx.BaseUrl + "/");
         await Assertions.Expect(Off(page)).ToBeVisibleAsync();
 
-        await page.GotoAsync(fx.BaseUrl + "/spil/tivoli/", new() { WaitUntil = WaitUntilState.NetworkIdle });
+        await page.GotoAsync(fx.BaseUrl + "/spil/eventyr/", new() { WaitUntil = WaitUntilState.NetworkIdle });
         fx.Clock.Advance(TimeSpan.FromMinutes(61));
         await page.GotoAsync(fx.BaseUrl + "/");
         await ReadyAsync(page);
@@ -295,7 +295,7 @@ public class DeveloperModeTests(DeveloperModeFixture fx) : IClassFixture<Develop
 
             async Task PlayAsync()
             {
-                await OpenTivoliAsync();
+                await OpenEventyrAsync();
                 await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
                 if (restart) await fx.RestartPortalAsync();
                 var reported = await page.RunAndWaitForResponseAsync(() => page.Touchscreen.TapAsync(50, 50), "**/api/v1/developer/activity");
@@ -305,17 +305,17 @@ public class DeveloperModeTests(DeveloperModeFixture fx) : IClassFixture<Develop
 
         // Playwrights WebKit på Ubuntu 26.04 henter af og til spillet, får svaret og bliver alligevel stående på kortet. Så trykkes der igen.
         // Kun når siden er hentet: åbner trykket ikke spillet, fejler testen som før.
-        async Task OpenTivoliAsync()
+        async Task OpenEventyrAsync()
         {
             for (var attempt = 1; ; attempt++)
             {
                 var fetched = false;
-                void OnRequest(object? _, IRequest r) => fetched |= r.IsNavigationRequest && r.Url.EndsWith("/spil/tivoli/", StringComparison.Ordinal);
+                void OnRequest(object? _, IRequest r) => fetched |= r.IsNavigationRequest && r.Url.EndsWith("/spil/eventyr/", StringComparison.Ordinal);
                 page.Request += OnRequest;
                 try
                 {
-                    await TapAsync(page, "tivoli");
-                    await page.WaitForURLAsync("**/spil/tivoli/", new() { Timeout = webKit && attempt < 3 ? 10_000 : 30_000 });
+                    await TapAsync(page, "moellen");
+                    await page.WaitForURLAsync("**/spil/eventyr/", new() { Timeout = webKit && attempt < 3 ? 10_000 : 30_000 });
                     return;
                 }
                 catch (TimeoutException) when (webKit && attempt < 3 && fetched && page.Url == fx.BaseUrl + "/") { }

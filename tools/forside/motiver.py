@@ -614,4 +614,33 @@ def mine():
     return dict(midt=(0, 0, 1.22), bredde=4.35, hoejde=12, drej=-3)
 
 
-ALLE = ['aoe1', 'aoe2', 'fabrik', 'mine', 'tog', 'expressen', 'grandprix', 'gaard', 'bella', 'orm', 'dinokamp', 'frisoer', 'braetspil', 'hovedbrud', 'rydop', 'pizza', 'dj', 'hullet']
+def tivoli():
+    # et rødt loop, og toget med bamsen, grisen og frøen på vej ud af det
+    S, H = farve('#e5322c', .25, lak=.8), farve('#fbfaf5', .4, lak=.3)
+    R, Z = 1.28, .42
+    # banen: ind fra højre bagved, rundt i loopet og ud mod venstre foran
+    p = [(2.3 - i * .23, .62 - .02 * i, Z) for i in range(10)]
+    p += [(R * math.sin(a) * -1, .42 - 1.0 * a / math.tau, Z + R * 1.06 * (1 - math.cos(a))) for a in [i * math.tau / 40 for i in range(41)]]
+    p += [(-.23 - i * .23, -.6 - .015 * i, Z) for i in range(9)]
+    P = [Vector(q) for q in p]
+    t = [(P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized() for i in range(len(P))]
+    side = Vector((0, 1, 0))
+    [ror([tuple(q + side * y) for q in P], .05, S) for y in (-.24, .24)]
+    ror([tuple(q - v.cross(side).normalized() * -.12) for q, v in zip(P, t)], .07, S)
+    [pind(tuple(q - side * .26), tuple(q + side * .26), .035, H) for q in P[::2]]
+    # stolperne holder loopet fra siden
+    [pind((x * 1.75, y, 0), (x * .12, y, Z + 2 * R * 1.06 + .1), .06, H) for x in (-1, 1) for y in (.42,)]
+    G = farve('#ffc93c', **GULD)
+
+    def vogn(x, f, hvem, naese=False):
+        F = farve(f, .22, lak=.9)
+        return gruppe(kasse(.86, .66, .4, F, (0, 0, .32), .12), kasse(.62, .5, .08, farve('#5a3a22', .7), (.02, 0, .5), .03), [kugle((.34, .33, .22), F, (-.42, 0, .3)), kugle((.07, .12, .1), farve('#fff7c2', .2, lys=1.6), (-.74, 0, .32))] if naese else [],
+                      pind((-.26, -.3, .72), (-.26, .3, .72), .04, G), [cyl(.13, .08, farve('#2b2d35', .5), (a, -.32, .1), kant=.03, drej=(90, 0, 0)) for a in (-.25, .25)], stjerne(.13, .06, .04, G, (.02, -.35, .33), kant=.01), hvem, sted=(x, -.66, Z), stor=1.02)
+    vogn(-1.18, '#2f7fe0', bamsehoved(sted=(.06, 0, -.02), stor=.62, drej=(0, 0, -24)), True)
+    vogn(-.18, '#ffc02e', gris(sted=(.06, 0, .3), stor=.6, drej=(0, 0, -18)))
+    vogn(.82, '#35b36a', froe(sted=(.06, 0, .3), stor=.62, drej=(0, 0, -14)))
+    trae((1.55, .75, 0), .8), gran((-1.6, .85, 0), .8), trae((-1.1, 1.2, 0), .6, '#f0a3c4')
+    return dict(midt=(0, 0, 1.55), bredde=4.7, hoejde=12, drej=-16)
+
+
+ALLE = ['aoe1', 'aoe2', 'fabrik', 'mine', 'tivoli', 'tog', 'expressen', 'grandprix', 'gaard', 'bella', 'orm', 'dinokamp', 'frisoer', 'braetspil', 'hovedbrud', 'rydop', 'pizza', 'dj', 'hullet']

@@ -69,6 +69,9 @@ public static class GameCatalog
 {
     public static readonly IReadOnlyList<GameInfo> All =
     [
+        new("/spil/tivoli/", "Stjær Tivoli",
+            "Tegn din egen rutsjebane med fingeren, og kør selv med på forsædet. Træk bakkerne op, sæt loop, skrue, tunnel og vand på, og tænd aftenlyset. Gem banerne, og del dem med andre.",
+            Billeder("coaster", 5), IsNew: true, InspiredBy: "RollerCoaster Tycoon af Chris Sawyer") { Id = "coaster", Released = new(2026, 12, 30) },
         new("/spil/mine/", "Stjær Mine",
             "Grav efter fund dybt under Stjær. Muldvarpe graver videre, elevatoren kører op, og mønterne giver bedre værktøj. Fem steder: Stjær, Nordpolen, pyramiderne, Månen og havbunden.",
             Billeder("deep", 5), IsNew: true, InspiredBy: "Idle Miner Tycoon fra Kolibri Games") { Id = "deep", Released = new(2026, 12, 29) },
@@ -160,9 +163,6 @@ public static class GameCatalog
         new("/spil/braetspil/?proev=fem", "Fem på stribe",
             "Nyt spil i Stjær Brætspil. Læg fem brikker på stribe, før dyret gør det. Hold fingeren nede, find feltet, og slip. Mod pindsvinet, ræven, ulven eller uglen, eller mod en ven.",
             Billeder("fem", 2), Status: GameStatus.CanTry, InspiredBy: "det gamle japanske brætspil gomoku") { Id = "braetspil-fem" },
-        new("/spil/tivoli/", "Stjær Tivoli",
-            "Tegn din egen rutsjebane med fingeren, træk bakkerne op, sæt loop på, og kør selv med på forsædet.",
-            Billeder("coaster", 2), Status: GameStatus.CanTry, InspiredBy: "RollerCoaster Tycoon af Chris Sawyer") { Id = "coaster" },
         new("/spil/bank-paa/", "Bank på!",
             "Bank på klumpen, kør stumperne væk, hejs dem op, og sælg dem. Køb bedre hakker, større vogne og hjælpere, og find stedet, hvor det hober sig op. To baner: minen og mosteriet.",
             Billeder("bank-paa", 3), Status: GameStatus.CanTry, InspiredBy: "Idle Miner Tycoon fra Kolibri Games og Cookie Clicker af Orteil"),
@@ -279,6 +279,12 @@ public static class GameCatalog
             new("rock-orgel.mp3", "Rock: orgel", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
             new("rock-klaver.mp3", "Rock: klaver", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
             new("rock-sax.mp3", "Rock: saxofon", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+        ],
+        ["coaster"] =
+        [
+            new("karrusel.mp3", "Karrusellen (vals med karruselorgel og klokkespil)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("surf.mp3", "Surfrock (guitar, trommer og klap)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("ragtime.mp3", "Ragtime (klaver, tuba, klarinet og banjo)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
         ],
         ["deep"] =
         [

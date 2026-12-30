@@ -12,7 +12,6 @@ public static class DeveloperGames
     public static readonly IReadOnlyList<GameLink> All =
     [
         new() { Place = "vulkanen", Name = "Bank på!", Url = "/spil/bank-paa/" },
-        new() { Place = "tivoli", Name = "Stjær Tivoli", Url = "/spil/tivoli/" },
         new() { Place = "moellen", Name = "Eventyret", Url = "/spil/eventyr/" },
         new() { Place = "spejderhytten", Name = "Dinomuseet", Url = "/spil/dinomuseet/" },
     ];

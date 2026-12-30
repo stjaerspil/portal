@@ -42,6 +42,7 @@ public static class GameShelf
         new("byg", "Age of Stjær",
             [new("/spil/aoe1/", "Age of Stjær I", "aoe1", "I"), new("/spil/aoe2/", "Age of Stjær II", "aoe2", "II")], IsNew: false),
         Single("byg", "/spil/mine/", "Stjær Mine", "mine", isNew: true),
+        Single("byg", "/spil/tivoli/", "Stjær Tivoli", "tivoli", isNew: true),
         Single("byg", "/spil/fabrikken/", "Fabrikken", "fabrik"),
         Single("koer", "/spil/tog/", "Tog", "tog"),
         Single("koer", "/spil/expressen/", "Expressen", "expressen"),
