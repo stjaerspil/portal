@@ -149,7 +149,7 @@ public static class GameCatalog
             "Dyrene har brug for hjælp til at rydde op. Læg tingene i de rigtige kurve, til der er pænt igen. 32 baner i børneværelse, køkken, værksted og stue. Ingen tid, og stemmen hjælper.",
             Billeder("ryd-op", 4), Status: GameStatus.CanTry, InspiredBy: "Tidy Room! fra Circle Games") { Released = new(2026, 12, 28) },
         new("/spil/braetspil/", "Stjær Brætspil",
-            "Få fire på stribe, sænk skibe, find skattekisten, slå yatzy, læg fem på stribe, eller spil kinaskak. Fjorten spil mod pindsvinet (let), ræven (mellem), ulven (svær) eller uglen (meget svær), og de fleste også to sammen.",
+            "Få fire eller fem på stribe, sænk skibe, find skatten, slå yatzy, eller spil kinaskak. Fjorten spil mod pindsvin (let), ræv (mellem), ulv (svær) eller ugle (meget svær), og de fleste også to sammen.",
             Billeder("braetspil", 7), Status: GameStatus.CanTry, InspiredBy: "Othello, også kendt som Hamlet, Connect Four fra Milton Bradley, Stratego fra Jumbo, L'Attaque af Hermance Edan, Battleship fra Milton Bradley, Yatzy, der på engelsk hedder Yahtzee og kommer fra Hasbro, Stern-Halma fra 1892, som bygger på Halma, det gamle japanske brætspil gomoku og det gamle brætspil mølle") { Released = new(2026, 12, 28) },
         new("/spil/vovsen-bella/", "Vovsen Bella",
             "Vær den frække hund Bella. Gø, så gartneren hopper, løb med hatten, og grav støvlen ned. Fire steder med fem drillerier hver, vist som billeder. Man kan ikke tabe.",
