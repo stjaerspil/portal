@@ -11,7 +11,7 @@ public static class DeveloperGames
     /// <summary>Stederne skal passe med <c>place</c> i spillenes game.json i repoet games. Tag linjen ud, når spillet står i FrontPage:Games.</summary>
     public static readonly IReadOnlyList<GameLink> All =
     [
-        new() { Place = "vulkanen", Name = "Bank på!", Url = "/spil/bank-paa/" },
+        new() { Place = "vulkanen", Name = "Stak op!", Url = "/spil/stak-op/" },
         new() { Place = "moellen", Name = "Eventyret", Url = "/spil/eventyr/" },
         new() { Place = "spejderhytten", Name = "Dinomuseet", Url = "/spil/dinomuseet/" },
     ];

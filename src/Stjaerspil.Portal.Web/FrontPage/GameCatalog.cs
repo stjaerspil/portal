@@ -163,9 +163,10 @@ public static class GameCatalog
         new("/spil/braetspil/?proev=fem", "Fem på stribe",
             "Nyt spil i Stjær Brætspil. Læg fem brikker på stribe, før dyret gør det. Hold fingeren nede, find feltet, og slip. Mod pindsvinet, ræven, ulven eller uglen, eller mod en ven.",
             Billeder("fem", 2), Status: GameStatus.CanTry, InspiredBy: "det gamle japanske brætspil gomoku") { Id = "braetspil-fem" },
-        new("/spil/bank-paa/", "Bank på!",
-            "Bank på klumpen, kør stumperne væk, hejs dem op, og sælg dem. Køb bedre hakker, større vogne og hjælpere, og find stedet, hvor det hober sig op. To baner: minen og mosteriet.",
-            Billeder("bank-paa", 3), Status: GameStatus.CanTry, InspiredBy: "Idle Miner Tycoon fra Kolibri Games og Cookie Clicker af Orteil"),
+        // Id'et er fra den gamle Bank på!, som Stak op! har afløst: et id ændres aldrig
+        new("/spil/stak-op/", "Stak op!",
+            "Træk figuren rundt med fingeren. Hug brænde, fang fisk, steg dem over bålet, og bær høje stakke hen til de sultne gæster. Køb bedre redskaber og bærere, og find stedet, hvor det hober sig op.",
+            Billeder("stak-op", 3), Status: GameStatus.CanTry, InspiredBy: "Burger Please! fra Supercent") { Id = "bank-paa" },
         new("/spil/eventyr/", "Eventyret",
             "Gå på eventyr i skovens lysning, kast ildkugler, og dril de klodsede skeletter. En prøve på en ny stil i 3D.",
             Billeder("adventure", 2), Status: GameStatus.CanTry, InspiredBy: "stemningen i Hearthlight") { Id = "adventure" },
