@@ -79,6 +79,7 @@ Lokalt (`Development`) bruges en falsk SMS-gateway. De "sendte" SMS'er kan ses p
 - `/health` sundhed inkl. database (Coolify healthcheck)
 - `/health/live` processen kører
 - `/api/v1/mig` hvem spiller (til spillene på samme domæne, ingen CORS)
+- `/api/v1/players` kontoens spillere, til appens "Hvem spiller?"
 - `/api/v1/indhold` indholdslager for spillene (gem, hent, ret, slet; godkendelse)
 - `/sdk/stjaer.js` lille JavaScript-hjælper til spillene
 - `/min-side` den voksnes side: spillere, det de har lavet, sletning
