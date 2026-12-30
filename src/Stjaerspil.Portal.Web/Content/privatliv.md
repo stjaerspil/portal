@@ -13,6 +13,7 @@ Alt er gratis, uden reklamer, og det bliver ved med at være sådan.
 
 - **Mobilnummer.** Det bruges til login med pinkode. I kan acceptere at modtage besked med nyt om Stjær Spillet.
 - **Barnets fornavn eller kaldenavn.** Det vises kun for andre, hvis I har sagt ja til det.
+- **Fødselsår**, hvis I vælger at skrive det. Kun I kan se det, på "Min side".
 - **Den valgte figur** (avatar).
 - **Nye baner som barnet designer.** Det bliver først synligt for andre, når vi har godkendt det.
 - **Gemte spil.** Hvor langt barnet er nået i et spil (fx sin gård), så det kan fortsætte på en anden enhed. Kun barnet selv kan se det.
@@ -33,7 +34,7 @@ Vi bruger kun nødvendige cookies: én som holder jer logget ind i 6 måneder, o
 
 ## Sletning
 
-Under "Min side" kan I slette kontoen. Så sletter vi mobilnummer, navn og figur med det samme. Gemte spil, det byggede, point, stjerner og hilsner slettes også, og spillede runder mister koblingen til kontoen. Godkendte baner bliver liggende, men uden navn.
+Under "Min side" kan I slette kontoen. Så sletter vi mobilnummer, navn, fødselsår og figur med det samme. Gemte spil, det byggede, point, stjerner og hilsner slettes også, og spillede runder mister koblingen til kontoen. Godkendte baner bliver liggende, men uden navn.
 
 ## Dine rettigheder
 
