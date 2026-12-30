@@ -5,9 +5,9 @@ ikke se på dem. Barnet lærer selv, hvem man kan slå, og hvem man skal gå ude
 
 ## Sådan spilles det
 
-1. Vælg en af seks dinoer. Spillet siger dens rigtige navn.
+1. Vælg en af syv dinoer. Spillet siger dens rigtige navn.
 2. Gå til højre eller venstre med pilene, og hop over sten med pilen op.
-3. Står der en anden dino foran, så tryk på poten for at kæmpe. Knappen med øjet viser kampen med dinoens egne øjne.
+3. Står der en anden dino foran, så tryk på poten for at kæmpe. Det gule øje viser kampen med ens egne øjne, og det blå øje med den andens.
 4. Vinder barnet, giver det et point. Taber det, mister det et af de tre hjerter.
 5. Efter fem sejre er nogle dinoer vrede og angriber selv. Dem kan man løbe fra eller hoppe over.
 
@@ -16,8 +16,8 @@ i udbrud, og himlen skifter mellem dag, aften, nat og morgen.
 
 ## Dinoerne
 
-En stemme siger navnet, når man vælger en dino, og når en kamp begynder. Der er ti: Ankylosaurus, Brachiosaurus,
-Compsognathus, Parasaurolophus, Pteranodon, Spinosaurus, Stegosaurus, Triceratops, Tyrannosaurus rex og Velociraptor. Hvem der er stærkest, siger vi ikke her.
+En stemme siger navnet, når man vælger en dino, og når en kamp begynder. Der er elleve: Ankylosaurus, Brachiosaurus,
+Compsognathus, Giganotosaurus, Parasaurolophus, Pteranodon, Spinosaurus, Stegosaurus, Triceratops, Tyrannosaurus rex og Velociraptor. Hvem der er stærkest, siger vi ikke her.
 
 ## Til forældre
 
