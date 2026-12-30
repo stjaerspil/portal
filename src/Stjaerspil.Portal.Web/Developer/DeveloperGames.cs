@@ -12,7 +12,6 @@ public static class DeveloperGames
     public static readonly IReadOnlyList<GameLink> All =
     [
         new() { Place = "vulkanen", Name = "Stak op!", Url = "/spil/stak-op/" },
-        new() { Place = "moellen", Name = "Eventyret", Url = "/spil/eventyr/" },
     ];
 
     /// <summary>Dem, der ikke allerede er på kortet. Et udgivet spil vinder både over samme spil og over samme sted.</summary>

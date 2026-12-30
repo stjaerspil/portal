@@ -182,9 +182,9 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
         Assert.StartsWith("<section", html.TrimStart());
         Assert.Contains("Undervejs</h2>", html);
         foreach (var game in DeveloperGames.All) Assert.Contains($"href=\"{game.Url}\"", html);
-        Assert.Contains("aria-label=\"Prøv Eventyret\"", html);
+        Assert.Contains("aria-label=\"Prøv Stak op!\"", html);
         // Spil uden egen side krediterer det originale spil på kortet.
-        Assert.Contains("Inspireret af stemningen i Hearthlight</p>", html);
+        Assert.Contains("Inspireret af Burger Please! fra Supercent</p>", html);
         Assert.Contains("Stjær Rundt", html);
         Assert.Contains("Kommer snart", html);
         Assert.DoesNotContain("href=\"/spil/matador/\"", html);

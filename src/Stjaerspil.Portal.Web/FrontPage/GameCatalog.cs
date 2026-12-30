@@ -69,6 +69,9 @@ public static class GameCatalog
 {
     public static readonly IReadOnlyList<GameInfo> All =
     [
+        new("/spil/eventyr/", "Eventyret",
+            "Gå på eventyr med den lille troldmand og uglen. Kast ildkugler, tænd ildfade, og jag skeletkongen på flugt. Tre baner: lanternen i skoven, ugleungerne i hulen og solstenen på snebjerget.",
+            Billeder("adventure", 5), IsNew: true, InspiredBy: "stemningen i Hearthlight") { Id = "adventure", Released = new(2026, 12, 31) },
         new("/spil/dinomuseet/", "Dinomuseet",
             "Køb billet hos den sjove mand, og gå rundt mellem skeletter og fakler. Gå helt tæt på, og se, hvad der skete, da dinoerne levede. Atten udstillinger, souvenirs og en udgravning.",
             Billeder("museum", 6), IsNew: true) { Id = "dino-museum", Released = new(2026, 12, 30) },
@@ -170,9 +173,6 @@ public static class GameCatalog
         new("/spil/stak-op/", "Stak op!",
             "Træk figuren rundt med fingeren. Hug brænde, fang fisk, steg dem over bålet, og bær høje stakke hen til de sultne gæster. Køb bedre redskaber og bærere, og find stedet, hvor det hober sig op.",
             Billeder("stak-op", 3), Status: GameStatus.CanTry, InspiredBy: "Burger Please! fra Supercent") { Id = "bank-paa" },
-        new("/spil/eventyr/", "Eventyret",
-            "Gå på eventyr i skovens lysning, kast ildkugler, og dril de klodsede skeletter. En prøve på en ny stil i 3D.",
-            Billeder("adventure", 2), Status: GameStatus.CanTry, InspiredBy: "stemningen i Hearthlight") { Id = "adventure" },
         new("/spil/matador/", "Stjær Rundt",
             "Et brætspil om Stjær. Slå med terningerne, kør rundt på pladen, og køb byens veje og steder. Alene eller sammen på samme skærm.",
             Billeder("rundt", 1), Status: GameStatus.ComingSoon, InspiredBy: "brætspillet Matador"),

@@ -155,8 +155,8 @@ public class DeveloperModeTests(DeveloperModeFixture fx) : IClassFixture<Develop
         await using var _c = context;
         await TurnOnAsync(page);
 
-        await TapAsync(page, "moellen");
-        await page.WaitForURLAsync("**/spil/eventyr/");
+        await TapAsync(page, "vulkanen");
+        await page.WaitForURLAsync("**/spil/stak-op/");
         await page.WaitForFunctionAsync("() => !!window.Stjaer");
         Assert.True(await page.EvaluateAsync<bool>("async () => await Stjaer.sendRunde({ level: 1, points: 5 }) === null"));
         Assert.Equal(401, await page.EvaluateAsync<int>("() => Stjaer.sendPoint(5).then(() => 0, e => e.status)"));
@@ -193,14 +193,14 @@ public class DeveloperModeTests(DeveloperModeFixture fx) : IClassFixture<Develop
         await Assertions.Expect(cards.Last.GetByTestId("kommer-snart")).ToBeVisibleAsync();
         await Assertions.Expect(cards.Last.Locator("a[href]")).ToHaveCountAsync(0);
 
-        var eventyr = page.Locator(".spilkort[data-url='/spil/eventyr/']");
-        Assert.True((await eventyr.Locator(".spilkort-spil").BoundingBoxAsync())!.Height >= 64);
-        await eventyr.Locator(".spilkort-prik").Nth(1).TapAsync();
-        await Assertions.Expect(eventyr.Locator(".spilkort-prik").Nth(1)).ToHaveClassAsync(new System.Text.RegularExpressions.Regex("aktiv"));
+        var stakOp = page.Locator(".spilkort[data-url='/spil/stak-op/']");
+        Assert.True((await stakOp.Locator(".spilkort-spil").BoundingBoxAsync())!.Height >= 64);
+        await stakOp.Locator(".spilkort-prik").Nth(1).TapAsync();
+        await Assertions.Expect(stakOp.Locator(".spilkort-prik").Nth(1)).ToHaveClassAsync(new System.Text.RegularExpressions.Regex("aktiv"));
         await ScreenshotAsync(page, device);
 
-        await eventyr.Locator(".spilkort-spil").TapAsync();
-        await page.WaitForURLAsync("**/spil/eventyr/");
+        await stakOp.Locator(".spilkort-spil").TapAsync();
+        await page.WaitForURLAsync("**/spil/stak-op/");
         Assert.Empty(errors);
 
         // Er timen gået, er siden som for alle andre.
@@ -235,7 +235,7 @@ public class DeveloperModeTests(DeveloperModeFixture fx) : IClassFixture<Develop
         lock (calls) Assert.Empty(calls);
 
         // Og spillet tæller og sender som altid, uden at hente eller kalde noget nyt.
-        await page.GotoAsync(fx.BaseUrl + "/spil/eventyr/");
+        await page.GotoAsync(fx.BaseUrl + "/spil/stak-op/");
         await page.Mouse.ClickAsync(50, 50);
         await page.EvaluateAsync("() => Stjaer.sendRunde({ level: 1, points: 5 })");
         await page.EvaluateAsync("() => Stjaer.sendPoint(5).catch(() => {})");
@@ -253,7 +253,7 @@ public class DeveloperModeTests(DeveloperModeFixture fx) : IClassFixture<Develop
 
         for (var i = 0; i < 2; i++)
         {
-            await page.GotoAsync(fx.BaseUrl + "/spil/eventyr/", new() { WaitUntil = WaitUntilState.NetworkIdle });
+            await page.GotoAsync(fx.BaseUrl + "/spil/stak-op/", new() { WaitUntil = WaitUntilState.NetworkIdle });
             fx.Clock.Advance(TimeSpan.FromMinutes(50));
             var reported = await page.RunAndWaitForResponseAsync(() => page.Mouse.ClickAsync(50, 50), "**/api/v1/developer/activity");
             Assert.Equal(204, reported.Status);
@@ -266,7 +266,7 @@ public class DeveloperModeTests(DeveloperModeFixture fx) : IClassFixture<Develop
         await page.GotoAsync(fx.BaseUrl + "/");
         await Assertions.Expect(Off(page)).ToBeVisibleAsync();
 
-        await page.GotoAsync(fx.BaseUrl + "/spil/eventyr/", new() { WaitUntil = WaitUntilState.NetworkIdle });
+        await page.GotoAsync(fx.BaseUrl + "/spil/stak-op/", new() { WaitUntil = WaitUntilState.NetworkIdle });
         fx.Clock.Advance(TimeSpan.FromMinutes(61));
         await page.GotoAsync(fx.BaseUrl + "/");
         await ReadyAsync(page);
@@ -295,7 +295,7 @@ public class DeveloperModeTests(DeveloperModeFixture fx) : IClassFixture<Develop
 
             async Task PlayAsync()
             {
-                await OpenEventyrAsync();
+                await OpenGameAsync();
                 await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
                 if (restart) await fx.RestartPortalAsync();
                 var reported = await page.RunAndWaitForResponseAsync(() => page.Touchscreen.TapAsync(50, 50), "**/api/v1/developer/activity");
@@ -305,17 +305,17 @@ public class DeveloperModeTests(DeveloperModeFixture fx) : IClassFixture<Develop
 
         // Playwrights WebKit på Ubuntu 26.04 henter af og til spillet, får svaret og bliver alligevel stående på kortet. Så trykkes der igen.
         // Kun når siden er hentet: åbner trykket ikke spillet, fejler testen som før.
-        async Task OpenEventyrAsync()
+        async Task OpenGameAsync()
         {
             for (var attempt = 1; ; attempt++)
             {
                 var fetched = false;
-                void OnRequest(object? _, IRequest r) => fetched |= r.IsNavigationRequest && r.Url.EndsWith("/spil/eventyr/", StringComparison.Ordinal);
+                void OnRequest(object? _, IRequest r) => fetched |= r.IsNavigationRequest && r.Url.EndsWith("/spil/stak-op/", StringComparison.Ordinal);
                 page.Request += OnRequest;
                 try
                 {
-                    await TapAsync(page, "moellen");
-                    await page.WaitForURLAsync("**/spil/eventyr/", new() { Timeout = webKit && attempt < 3 ? 10_000 : 30_000 });
+                    await TapAsync(page, "vulkanen");
+                    await page.WaitForURLAsync("**/spil/stak-op/", new() { Timeout = webKit && attempt < 3 ? 10_000 : 30_000 });
                     return;
                 }
                 catch (TimeoutException) when (webKit && attempt < 3 && fetched && page.Url == fx.BaseUrl + "/") { }
@@ -345,8 +345,8 @@ public class DeveloperModeTests(DeveloperModeFixture fx) : IClassFixture<Develop
         var (context, page, _, _) = await OpenAsync();
         await using var _c = context;
         await TurnOnAsync(page);
-        await page.EvaluateAsync("id => stjaerKort.seSted(id)", "moellen");
-        var p = await page.EvaluateAsync<float[]>("() => { const p = stjaerKort.punkt('moellen'); return [p.x, p.y]; }");
+        await page.EvaluateAsync("id => stjaerKort.seSted(id)", "vulkanen");
+        var p = await page.EvaluateAsync<float[]>("() => { const p = stjaerKort.punkt('vulkanen'); return [p.x, p.y]; }");
         // Som en iPad, der har sovet: ingen timere har kørt, men uret er gået.
         await page.EvaluateAsync("() => { const nu = Date.now; Date.now = () => nu() + 61 * 60000; }");
 
