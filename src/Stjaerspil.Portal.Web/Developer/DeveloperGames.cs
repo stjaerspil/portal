@@ -13,7 +13,6 @@ public static class DeveloperGames
     [
         new() { Place = "vulkanen", Name = "Stak op!", Url = "/spil/stak-op/" },
         new() { Place = "moellen", Name = "Eventyret", Url = "/spil/eventyr/" },
-        new() { Place = "spejderhytten", Name = "Dinomuseet", Url = "/spil/dinomuseet/" },
     ];
 
     /// <summary>Dem, der ikke allerede er på kortet. Et udgivet spil vinder både over samme spil og over samme sted.</summary>

@@ -7,7 +7,7 @@ public class GameShelfTests
     private static readonly string[] Published =
     [
         "/spil/aoe1/", "/spil/aoe2/", "/spil/fabrikken/", "/spil/tog/", "/spil/expressen/", "/spil/grand-prix/", "/spil/bondegaarden/", "/spil/vovsen-bella/",
-        "/spil/ormen/", "/spil/braetspil/", "/spil/hovedbrud/", "/spil/ryd-op/", "/spil/pizza/", "/spil/dj/", "/spil/hullet/", "/spil/dinokamp/", "/spil/dyrefrisoeren/", "/spil/mine/", "/spil/tivoli/", "/spil/mini/fiskeren/",
+        "/spil/ormen/", "/spil/braetspil/", "/spil/hovedbrud/", "/spil/ryd-op/", "/spil/pizza/", "/spil/dj/", "/spil/hullet/", "/spil/dinokamp/", "/spil/dyrefrisoeren/", "/spil/mine/", "/spil/tivoli/", "/spil/dinomuseet/", "/spil/mini/fiskeren/",
     ];
 
     private static IReadOnlyList<GameRow> Rows(params IEnumerable<string> urls) =>
@@ -26,6 +26,7 @@ public class GameShelfTests
         // Age of Stjær fylder to pladser, så Stjær Tivoli og Fabrikken er bag knappen.
         Assert.Equal(["Age of Stjær I og II", "Stjær Mine"], rows[0].OnFront.Select(c => c.Title));
         Assert.Equal(["Stjær Tivoli", "Fabrikken"], rows[0].More.Select(c => c.Title));
+        Assert.Equal(["Dinomuseet", "Pizza", "DJ Stjær"], rows[4].OnFront.Select(c => c.Title));
         // Hvert spil er med én gang, og de små spil er ikke med.
         var urls = rows.SelectMany(r => r.OnFront.Concat(r.More)).SelectMany(c => c.Parts).Select(p => p.Url);
         Assert.Equal(Published.Where(u => !u.Contains("/mini/")).Order(), urls.Order());
@@ -56,8 +57,8 @@ public class GameShelfTests
         var leg = Rows([.. Published, "/spil/nyt/", "/spil/andet/"])[^1];
 
         Assert.Equal(3, leg.OnFront.Count);
-        Assert.Equal(["Navn /spil/nyt/", "Navn /spil/andet/"], leg.More.Select(c => c.Title));
-        Assert.All(leg.More, c => Assert.Null(c.Parts[0].Icon));
+        Assert.Equal(["Hullet", "Navn /spil/nyt/", "Navn /spil/andet/"], leg.More.Select(c => c.Title));
+        Assert.All(leg.More.Skip(1), c => Assert.Null(c.Parts[0].Icon));
     }
 
     [Fact]

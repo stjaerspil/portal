@@ -55,6 +55,7 @@ public static class GameShelf
         Single("taenk", "/spil/braetspil/", "Brætspil", "braetspil"),
         Single("taenk", "/spil/hovedbrud/", "Hovedbrud", "hovedbrud", isNew: true),
         Single("taenk", "/spil/ryd-op/", "Rydder Op", "rydop", isNew: true),
+        Single("leg", "/spil/dinomuseet/", "Dinomuseet", "museum", isNew: true),
         Single("leg", "/spil/pizza/", "Pizza", "pizza", isNew: true),
         Single("leg", "/spil/dj/", "DJ Stjær", "dj"),
         Single("leg", "/spil/hullet/", "Hullet", "hullet"),

@@ -7,7 +7,7 @@ namespace Stjaerspil.Portal.BrowserTests;
 public sealed class ForsideV3Fixture : BrowserFixture
 {
     public static readonly string[] Games =
-        ["aoe1", "aoe2", "fabrikken", "tog", "expressen", "grand-prix", "bondegaarden", "vovsen-bella", "ormen", "braetspil", "hovedbrud", "ryd-op", "pizza", "dj", "hullet", "dinokamp", "dyrefrisoeren", "mine", "tivoli", "nyt"];
+        ["aoe1", "aoe2", "fabrikken", "tog", "expressen", "grand-prix", "bondegaarden", "vovsen-bella", "ormen", "braetspil", "hovedbrud", "ryd-op", "pizza", "dj", "hullet", "dinokamp", "dyrefrisoeren", "mine", "tivoli", "dinomuseet", "nyt"];
 
     protected override void ConfigurePortal(IWebHostBuilder builder)
     {
@@ -55,10 +55,10 @@ public class ForsideV3Tests(ForsideV3Fixture fx) : IClassFixture<ForsideV3Fixtur
         Assert.Empty(await page.EvaluateAsync<string[]>(Check, Targets));
         Assert.True(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight"));
 
-        // "Leg" har et spil mere, end der er plads til på forsiden.
+        // "Leg" har to spil mere, end der er plads til på forsiden.
         var leg = page.Locator(".v3-knap[data-slags=leg]");
         await leg.TapAsync();
-        await Assertions.Expect(visible).ToHaveCountAsync(4);
+        await Assertions.Expect(visible).ToHaveCountAsync(5);
         await Assertions.Expect(page).ToHaveURLAsync(fx.BaseUrl + "/forside-v3?slags=leg");
         Assert.Empty(await page.EvaluateAsync<string[]>(Check, Targets + ", .v3-hjem"));
 

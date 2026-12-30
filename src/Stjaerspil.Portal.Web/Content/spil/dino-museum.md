@@ -1,0 +1,36 @@
+## Velkommen på museet
+
+I Dinomuseet går barnet rundt mellem skeletter, æg og gamle knogler i lyset fra faklerne. Går man helt tæt på en ting, ser man, hvad der
+skete, da dinoerne levede. Spillet er lavet efter et barns idé og tegning. Der er ingen tekst i spillet, kun billeder, lyd og en fortæller.
+
+## Sådan spilles det
+
+1. Gå hen til den sjove mand i billetlugen, og køb en billet. Pengene har man i lommen, og billetten gælder også næste gang.
+2. Gå rundt med styrepinden, og gå hen til et podie.
+3. Tryk på øjet for at komme helt tæt på. Så begynder fortællingen.
+4. Pilen øverst til venstre fører tilbage, og bagefter brænder der ild ved podiet.
+
+Når alle ting i et rum er set, sker der noget særligt i rummet.
+
+## Det kan man se
+
+| Rum | Udstillinger |
+|---|---|
+| Den store sal | T. rex, Stegosaurus, tænder, dinoæg, en vulkan og et forstenet træ |
+| Det nye rum | Langhals, Triceratops, flyveøgle, havøgle, rav og dinolort |
+| Udgravningen | Spinosaurus, Ankylosaurus, Velociraptor, et kæmpe fodspor, en meteorit og en lille dino, man selv børster fri |
+
+I butikken ved indgangen er der souvenirs, som figuren kan have på rundt i museet.
+
+## Er det rigtigt?
+
+Fortællingerne bygger på det, forskerne ved om dinoerne, fx at T. rex kunne knuse knogler, og at Velociraptor havde fjer. Noget er gjort
+enklere, og farverne er gættet, for dem kender ingen.
+
+## Til forældre
+
+- Man kan ikke tabe, og der er ingen tid.
+- Der er ingen blod, og de store sammenstød er korte og milde.
+- Med login husker barnets profil, hvad der er set.
+- Fortælleren og al lyd kan slås fra hver for sig i menuen.
+- Ingen reklamer, ingen køb for rigtige penge, ingen sporing og ingen chat.

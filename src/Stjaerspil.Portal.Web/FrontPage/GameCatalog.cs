@@ -69,6 +69,9 @@ public static class GameCatalog
 {
     public static readonly IReadOnlyList<GameInfo> All =
     [
+        new("/spil/dinomuseet/", "Dinomuseet",
+            "Køb billet hos den sjove mand, og gå rundt mellem skeletter og fakler. Gå helt tæt på, og se, hvad der skete, da dinoerne levede. Atten udstillinger, souvenirs og en udgravning.",
+            Billeder("museum", 6), IsNew: true) { Id = "dino-museum", Released = new(2026, 12, 30) },
         new("/spil/tivoli/", "Stjær Tivoli",
             "Tegn din egen rutsjebane med fingeren, og kør selv med på forsædet. Træk bakkerne op, sæt loop, skrue, tunnel og vand på, og tænd aftenlyset. Gem banerne, og del dem med andre.",
             Billeder("coaster", 5), IsNew: true, InspiredBy: "RollerCoaster Tycoon af Chris Sawyer") { Id = "coaster", Released = new(2026, 12, 30) },
@@ -170,9 +173,6 @@ public static class GameCatalog
         new("/spil/eventyr/", "Eventyret",
             "Gå på eventyr i skovens lysning, kast ildkugler, og dril de klodsede skeletter. En prøve på en ny stil i 3D.",
             Billeder("adventure", 2), Status: GameStatus.CanTry, InspiredBy: "stemningen i Hearthlight") { Id = "adventure" },
-        new("/spil/dinomuseet/", "Dinomuseet",
-            "Gå rundt mellem skeletter, æg og forstenede træer i det dunkle museum. Gå helt tæt på, og se, hvad der skete for længe siden.",
-            Billeder("museum", 3), Status: GameStatus.CanTry) { Id = "museum" },
         new("/spil/matador/", "Stjær Rundt",
             "Et brætspil om Stjær. Slå med terningerne, kør rundt på pladen, og køb byens veje og steder. Alene eller sammen på samme skærm.",
             Billeder("rundt", 1), Status: GameStatus.ComingSoon, InspiredBy: "brætspillet Matador"),
@@ -280,6 +280,12 @@ public static class GameCatalog
             new("rock-orgel.mp3", "Rock: orgel", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
             new("rock-klaver.mp3", "Rock: klaver", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
             new("rock-sax.mp3", "Rock: saxofon", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+        ],
+        ["dino-museum"] =
+        [
+            new("celeste-og-fagot.mp3", "I museet (celeste og fagot)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("harpe-og-horn.mp3", "I dinoernes tid (harpe og horn)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("marimba-knogler.mp3", "Knoglernes gåtur (marimba)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
         ],
         ["coaster"] =
         [

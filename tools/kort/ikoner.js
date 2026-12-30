@@ -47,6 +47,15 @@ const MOTIV={
   const kaebe=p('M96 88 L148 92 Q148 106 130 108 L98 108z','#4c8f34')+p('M100 84 L144 88 L142 95 L102 96z','#8f1f2a')+p('M112 96 l5 -9 l5 9z M128 97 l5 -9 l5 9z','#fff');
   const trex=ben(56,162,48,'#3f7a2c')+p('M2 164 Q36 150 50 120 Q56 88 76 70 Q82 36 118 36 Q154 38 156 62 Q156 76 150 80 L112 82 Q106 96 110 116 Q110 154 86 170 Q48 184 2 164z','#5fae43')+l('M34 150 l7 13 M50 134 l9 14 M58 112 l11 11','#3f7a2c',6)+p('M118 80 l5 11 l5 -11z M134 79 l5 11 l5 -11z','#fff')+store(122,54,9)+l('M110 41 l20 5','#2f5f20',5)+c(147,56,2.6,'#2f5f20')+l('M100 126 l20 5 l8 -5 M120 131 l6 6','#3f7a2c',6)+ben(78,160,50,'#6cc04e',24);
   return sk(122,212,104)+g(0,0,1,trike)+kaebe+g(0,0,1,trex)+p('M196 26 l7 18 l19 -6 l-9 17 l17 11 l-20 4 l1 20 l-15 -13 l-15 13 l1 -20 l-20 -4 l17 -11 l-9 -17 l19 6z','#ffc21f')},
+ // Dinomuseet: kraniet på podiet gaber mellem to fakler
+ museum:()=>{const B='#f6e9c8',S='#d8bd88',H='#4a3340',tand=(x,y,h)=>`M${x-5} ${y} L${x} ${y+h} L${x+5} ${y}z`;
+  const fakkel=x=>g(x,0,1,p('M-8 132 H8 L4 212 H-4z','#7a4b2a')+r(-12,122,24,14,'#5b6070',4)),ild=x=>g(x,0,1,p('M0 62 Q24 92 15 114 Q8 126 0 126 Q-8 126 -15 114 Q-24 92 0 62z','#ff7a1a')+p('M0 90 Q12 104 7 116 Q0 124 -7 116 Q-12 104 0 90z','#ffe06a'));
+  return sk(120,212,104)
+  +g(0,0,1,r(56,186,128,28,'#8b86a3',5)+r(48,174,144,16,'#b3aec9',5)+l('M114 176 V146','#c9954f',9))
+  +g(0,0,1,p('M58 118 L82 116 Q92 134 118 136 L186 128 Q200 130 196 144 Q188 160 146 162 Q92 166 72 148 Q60 136 58 118z',S)+p([126,142,158,174].map(x=>tand(x,137,-14)).join(' '),'#fffaf0'))
+  +g(0,0,1,p('M44 92 Q42 50 80 44 Q100 32 126 42 Q142 52 164 54 Q204 58 210 88 Q212 108 194 112 L104 114 Q92 116 88 130 L62 126 Q46 112 44 92z',B)+p('M44 92 Q46 112 62 126 L88 130 Q92 116 104 114 L194 112 Q206 110 209 100 Q190 104 104 102 Q76 104 70 114 Q54 108 44 92z',S)
+   +p([112,128,144,160,176,191].map((x,n)=>tand(x,110,n%2?17:22)).join(' '),'#fffaf0')+p('M88 60 Q106 54 112 68 Q112 86 100 94 Q88 86 84 74z',H)+p('M126 88 Q130 66 148 68 Q160 74 158 90z',H)+e(188,78,8,6,H,'transform="rotate(20 188 78)"')+e(62,84,8,12,H))
+  +fakkel(18)+ild(18)+fakkel(226)+ild(226)},
  pixel:()=>{const f=['#fff','#ffd23f','#fff','#ffd23f','#e63b2e','#ffd23f','#4caf50','#ffd23f','#fff'];let s=sk(112,210,84)+r(30,34,162,162,'#3a3f55',12)+r(186,42,8,146,'#2a2e40',4);
   f.forEach((k,n)=>s+=r(40+(n%3)*49,44+Math.floor(n/3)*49,44,44,k,4));
   s+=g(186,120,1,l('M10 -8 L44 -62','#c9954f',11)+l('M7 -4 L14 -15','#c9ced8',15)+p('M-16 26 q-2 -26 18 -34 l14 9 q0 22 -32 25z','#4caf50'));
@@ -232,6 +241,9 @@ const BEVAEGELSE={
   K('kurv','6',[124,212],'scale(1.05,.94)','0%,34%{transform:none}46%{transform:scale(1.06,.92)}60%{transform:scale(.98,1.03)}74%,100%{transform:none}')]},
  dog:{sky:'1',dele:[K('mand','0',[46,190],'translateY(-12px) rotate(-8deg)',hop(16,-8)),
   K('hund','2-16',[140,206],'translate(9px,-5px) rotate(-5deg)','0%,100%{transform:none}15%{transform:translate(-8px,3px)}40%{transform:translate(12px,-14px) rotate(-7deg)}60%{transform:translate(8px,2px) rotate(4deg)}78%{transform:translate(4px,-6px)}',{i:[K('hale','2',[96,146],'rotate(-24deg)',vift(26)),K('oere','9',[146,92],'rotate(26deg)',vift(-18))]})]},
+ museum:{dele:[K('kaebe','2',[70,122],'translateY(4px) rotate(13deg)','0%,100%{transform:none}22%{transform:translateY(5px) rotate(15deg)}34%{transform:rotate(-1deg)}48%{transform:translateY(5px) rotate(15deg)}62%{transform:none}'),
+  K('kranie','3',[70,122],'rotate(-9deg)','0%,100%{transform:none}22%{transform:rotate(-10deg)}34%{transform:rotate(2deg)}48%{transform:rotate(-10deg)}62%{transform:none}'),
+  ...[[5,18],[7,226]].map(([ix,x],n)=>K('ild'+n,''+ix,[x,126],'scale(1.2,1.25)','0%,100%{transform:none}20%{transform:scale(1.18,1.28)}40%{transform:scale(.94,.88)}60%{transform:scale(1.14,1.22)}80%{transform:scale(.97,.94)}',{d:n*.12}))]},
  dino:{dele:[K('trike','1',[190,208],'translate(-5px,0) rotate(-4deg)','0%,100%{transform:none}22%{transform:translateX(7px)}40%{transform:translate(-9px,-3px) rotate(-6deg)}56%{transform:translateX(6px) rotate(4deg)}76%{transform:rotate(-2deg)}'),
   K('trex','2-3',[80,208],'translate(4px,0) rotate(3deg)','0%,100%{transform:none}22%{transform:translateX(-7px) rotate(-5deg)}40%{transform:translate(8px,-3px) rotate(5deg)}56%{transform:translateX(3px) rotate(2deg)}76%{transform:rotate(-1deg)}',{i:[K('kaebe','2',[100,92],'rotate(18deg)','0%,100%{transform:none}14%,34%{transform:rotate(20deg)}42%{transform:rotate(-4deg)}56%{transform:rotate(14deg)}')]}),
   K('stjerne','4',[196,62],'scale(1.25) rotate(14deg)','0%,28%{transform:scale(0)}42%{transform:scale(1.35) rotate(18deg)}60%,100%{transform:none}')]},
@@ -265,10 +277,10 @@ const BEVAEGELSE={
  rundt:{dele:[K('brik','21',[70,150],'translateY(4px) scale(1.12,.84)','0%,100%{transform:none}16%{transform:translate(13px,-26px)}28%{transform:translate(24px,-13px)}44%{transform:translate(37px,-40px)}56%,76%{transform:translate(48px,-27px)}'),K('t1','22',[146,56],'rotate(38deg) scale(.88)','0%,100%{transform:none}14%{transform:scale(1.08,.9)}48%{transform:translateY(-34px) rotate(200deg)}84%{transform:rotate(360deg) scale(1.06,.92)}99.9%{transform:rotate(360deg)}'),K('t2','23',[182,102],'rotate(-38deg) scale(.88)','0%,100%{transform:none}14%{transform:scale(1.08,.9)}48%{transform:translateY(-30px) rotate(-200deg)}84%{transform:rotate(-360deg) scale(1.06,.92)}99.9%{transform:rotate(-360deg)}',{d:.1})]},
 };
 /* ---------- Pladserne. Stederne beholder deres id, så et ikon hører til et sted i verden.js ---------- */
-const PLADS={haven:['orm',-12.2,17.2],gaasedammen:['dog',-18.5,10],bakkegaarden:['pixel',13.8,20.3],tavernaen:['saft',-1,12.9],hallen:['trampolin',8,4.7],boernehaven:['hule',-.3,4.7],
+const PLADS={haven:['orm',-12.2,17.2],gaasedammen:['dog',-18.5,10],bakkegaarden:['pixel',13.8,20.3],tavernaen:['saft',-.4,13.5],hallen:['trampolin',8,4.7],boernehaven:['hule',-.3,4.7],
  skolen:['regn',.9,-2.5],kirken:['klokker',14.4,13.1],brugsen:['indkoeb',17.9,8.3],soeen:['fisk',6.7,12.5],bondegaarden:['gaard',-12.9,7.6],borgen:['borg',-10.5,-4.3],ridderlejren:['aos',-7,5.2],
  stationen:['tog',1.2,20],remisen:['express',9.8,25.7],fabrikken:['fabrik',-4.1,24.3],hullet:['hul',-2.3,-12.3],scenen:['dj',21,-10.1],racerbanen:['race',25.9,.3],
- pizzeriaet:['pizza',23,18.5],minen:['mine',-17.8,-2.8],baalhytten:['rydop',7.1,-3.5],legepladsen:['braet',18.1,30],brandstationen:['hovedbrud',15.8,-3.6],gamleskole:['rundt',25.2,12.3],vulkanen:['bank',1.5,-17.3],oeen:['dino',21.6,35.2],engsoeen:['frisoer',9.6,-9.8],
+ pizzeriaet:['pizza',23,18.5],minen:['mine',-17.8,-2.8],baalhytten:['rydop',7.1,-3.5],legepladsen:['braet',18.1,30],brandstationen:['hovedbrud',15.8,-3.6],gamleskole:['rundt',25.2,12.3],vulkanen:['bank',1.5,-17.3],oeen:['dino',21.6,35.2],engsoeen:['frisoer',9.6,-9.8],spejderhytten:['museum',-8.3,10.1],
  // Under udvikling: ses kun i developer mode
  tivoli:['bane',16.2,-20.6],moellen:['eventyr',-7.4,14]};
 
