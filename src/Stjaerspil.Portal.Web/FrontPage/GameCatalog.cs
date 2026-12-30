@@ -71,7 +71,7 @@ public static class GameCatalog
     [
         new("/spil/dinomuseet/", "Dinomuseet",
             "Køb billet hos den sjove mand, og gå rundt mellem skeletter og fakler. Gå helt tæt på, og se, hvad der skete, da dinoerne levede. Atten udstillinger, souvenirs og en udgravning.",
-            Billeder("museum", 6), IsNew: true) { Id = "museum", Released = new(2026, 12, 30) },
+            Billeder("museum", 6), IsNew: true) { Id = "dino-museum", Released = new(2026, 12, 30) },
         new("/spil/tivoli/", "Stjær Tivoli",
             "Tegn din egen rutsjebane med fingeren, og kør selv med på forsædet. Træk bakkerne op, sæt loop, skrue, tunnel og vand på, og tænd aftenlyset. Gem banerne, og del dem med andre.",
             Billeder("coaster", 5), IsNew: true, InspiredBy: "RollerCoaster Tycoon af Chris Sawyer") { Id = "coaster", Released = new(2026, 12, 30) },
@@ -281,7 +281,7 @@ public static class GameCatalog
             new("rock-klaver.mp3", "Rock: klaver", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
             new("rock-sax.mp3", "Rock: saxofon", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
         ],
-        ["museum"] =
+        ["dino-museum"] =
         [
             new("celeste-og-fagot.mp3", "I museet (celeste og fagot)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
             new("harpe-og-horn.mp3", "I dinoernes tid (harpe og horn)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
