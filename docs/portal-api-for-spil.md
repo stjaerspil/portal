@@ -26,7 +26,8 @@ medmindre det står under "Findes IKKE endnu".
 | Hilsner mellem spillere (faste koder, ingen tekst) | Ja | `/api/v1/vindue/{id}/hilsen`, `/api/v1/hilsner` / `Stjaer.sendHilsen/hentHilsner` |
 | Et kald siger selv, hvilken spiller det gælder | Ja | headeren `X-Stjaer-Spiller` |
 | Kontoens spillere (til appens "Hvem spiller?") | Ja | `GET /api/v1/players` |
-| Log ud fra spillet | **Nej** | Kun på portalen |
+| Log ud på denne enhed (til appens "Log ud") | Ja | `DELETE /api/v1/session` |
+| Log ud fra et spil på hjemmesiden | **Nej** | Kun på portalen |
 
 Grundregler:
 
@@ -171,7 +172,7 @@ await Stjaer.api("/gemt/gaard", { method: "PUT", body: { data }, headers: { "X-S
 
 - Værdien er spillerens id fra `/mig` eller `/players`. Den gælder kun det ene kald og ændrer ikke, hvem der er valgt på enheden.
 - Den virker på `/mig`, `/indhold`, `/gemt`, `/vindue`, `/hilsner`, `/leaderboard`, `/stars` og `/rounds`. `/visits` gemmer ingen spiller, men
-  afviser også en forkert. Portalens sider, `/players` og `/developer` ser ikke på den.
+  afviser også en forkert. Portalens sider, `/players`, `/session` og `/developer` ser ikke på den.
 - Portalen tjekker ved hvert kald, at spilleren hører til kontoen. Er den slettet eller en andens, er svaret `403` med
   `{ "fejl": "...", "kode": "ukendt-spiller" }`, og intet gemmes. Portalen falder aldrig tilbage til en anden spiller. Hent `/players` igen.
 - En tom eller ugyldig værdi giver `400`.
@@ -197,6 +198,15 @@ Til appens egen "Hvem spiller?". Kræver login, ellers `401`. Spil på hjemmesid
 - Den voksne står først, og så børnene i den rækkefølge, de er oprettet. Er der ingen spillere endnu, er listen tom.
 - `name` er med, også når det ikke må vises for andre. **Brug det kun til valget.** I spillet gælder `player.name` fra `/mig`.
 - Der er aldrig fødselsår, mobilnummer eller indstillinger i svaret.
+
+## Log ud på denne enhed: `DELETE /api/v1/session`
+
+Til appens "Log ud". Spil på hjemmesiden skal ikke kalde den.
+
+- Afslutter kun det login, kaldet kommer med. Andre enheder er stadig logget ind.
+- Kræver portalens `Origin` som andre skrivende kald, ellers `403`. Kræver ingen krop og ingen spiller.
+- Svaret er `204` og sletter login-cookien. Det er det samme, når loginet allerede er væk, så appen må gerne prøve igen.
+- Uden net skal appen stadig glemme loginet hos sig selv.
 
 ## Indholdslageret: `/api/v1/indhold`
 
