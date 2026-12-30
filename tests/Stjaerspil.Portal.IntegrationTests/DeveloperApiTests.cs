@@ -24,7 +24,7 @@ public class DeveloperApiTests(PortalFactory factory) : IClassFixture<PortalFact
         if (code is not null) b.UseSetting("DeveloperMode:Code", code);
         b.UseSetting("FrontPage:Games:0:Place", "vulkanen");
         b.UseSetting("FrontPage:Games:0:Name", "Udgivet");
-        b.UseSetting("FrontPage:Games:0:Url", "/spil/bank-paa/");
+        b.UseSetting("FrontPage:Games:0:Url", "/spil/stak-op/");
         if (proxy is not null) b.ConfigureServices(s => s.AddSingleton<IStartupFilter>(new ConnectionFrom(IPAddress.Parse(proxy))));
     }).CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://stjaerspillet.dk") });
 
@@ -91,7 +91,7 @@ public class DeveloperApiTests(PortalFactory factory) : IClassFixture<PortalFact
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.True(res.Headers.CacheControl!.NoStore);
         var games = (await res.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("games").EnumerateArray().Select(g => g.GetProperty("place").GetString());
-        Assert.Equal(["moellen", "spejderhytten"], games);   // Bank på! er udgivet i denne test
+        Assert.Equal(["moellen", "spejderhytten"], games);   // Stak op! er udgivet i denne test
     }
 
     [Fact]
