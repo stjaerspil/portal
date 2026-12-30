@@ -103,7 +103,7 @@ public class GameCatalogTests
     {
         var released = GameCatalog.Upcoming.Where(g => g.Released is not null).Select(g => Link(g.Url)).ToList();
 
-        Assert.Equal(["Fem på stribe", "Stjær Tivoli", "Bank på!", "Eventyret", "Stjær Rundt"], GameCatalog.ForUpcoming(released, DeveloperGames.All).Select(g => g.Title));
+        Assert.Equal(["Kinaskak", "Fem på stribe", "Stjær Tivoli", "Bank på!", "Eventyret", "Stjær Rundt"], GameCatalog.ForUpcoming(released, DeveloperGames.All).Select(g => g.Title));
         Assert.DoesNotContain(GameCatalog.ForUpcoming([.. released, Link("/spil/tivoli")], DeveloperGames.All), g => g.Title == "Stjær Tivoli");
         Assert.All(GameCatalog.Upcoming, g => Assert.NotEqual(GameStatus.Ready, g.Status));
     }
