@@ -643,4 +643,26 @@ def tivoli():
     return dict(midt=(0, 0, 1.55), bredde=4.7, hoejde=12, drej=-16)
 
 
-ALLE = ['aoe1', 'aoe2', 'fabrik', 'mine', 'tivoli', 'tog', 'expressen', 'grandprix', 'gaard', 'bella', 'orm', 'dinokamp', 'frisoer', 'braetspil', 'hovedbrud', 'rydop', 'pizza', 'dj', 'hullet']
+def museum():
+    # kraniet af en tyrannosaurus gaber på sit podie mellem to fakler; snuden peger skråt frem mod venstre
+    B, S, T, H = farve('#f6e6c0', .55, blod=.12), farve('#dcbf88', .6), farve('#fffdf4', .25, lak=.6), farve('#3a2733', .8)
+    over = ler([kugle((.56, .52, .5), None, (0, .28, .02)), kugle((.44, .62, .36), None, (0, -.36, -.04)), kugle((.34, .46, .29), None, (0, -.92, -.08)), kugle((.27, .3, .24), None, (0, -1.22, -.1))]
+               + [kugle(.17, None, (s * .3, -.02, .4)) for s in (-1, 1)] + [ror([(s * .5, .45, .1), (s * .56, .3, -.3), (s * .5, .2, -.55)], [.18, .16, .14], None) for s in (-1, 1)], B)
+    huller = [[kugle((.1, .19, .2), H, (s * .47, .02, .13), (0, 0, s * 14)), kugle((.09, .22, .14), H, (s * .385, -.45, .04), (0, 0, s * 12)), kugle((.06, .09, .07), H, (s * .2, -1.24, .02), (0, 0, s * 30)),
+               kugle((.08, .15, .24), H, (s * .54, .42, -.06))] for s in (-1, 1)]
+    bue = lambda a, b, z: (b * math.cos(a), -.42 - 1.0 * math.sin(a), z)
+    top = [cyl(.075, .34 if i % 2 else .25, T, bue(math.radians(q), .3, -.42), r2=.012, kant=.01, drej=(180, 0, 0)) for i, q in enumerate((6, 24, 41, 58, 75, 105, 122, 139, 156, 174))]
+    kaebe = gruppe(ler([ror([(s * .46, .3, -.02), (s * .4, -.25, -.12), (s * .27, -.95, -.1), (0, -1.2, -.08)], [.19, .18, .16, .16], None) for s in (-1, 1)], S),
+                   [cyl(.065, .24, T, (.32 * math.cos(a), -.3 - .84 * math.sin(a), .13), r2=.012, kant=.01) for a in [math.radians(q) for q in (8, 28, 48, 68, 112, 132, 152, 172)]], sted=(0, .1, -.62), drej=(24, 0, 0))
+    gruppe(over, huller, top, kaebe, sted=(.12, .15, 2.24), drej=(-8, 0, -48), stor=1.12)
+    P, L, G = farve('#8a83a8', .8), farve('#b9b2d2', .75), farve('#ffc93c', **GULD)
+    cyl(1.0, .5, P, (0, 0, .27), kant=.06), cyl(1.14, .16, L, (0, 0, .08), kant=.05), cyl(1.1, .16, L, (0, 0, .58), kant=.05), pind((0, .15, .6), (0, .15, 1.9), .075, G)
+    TR, J = farve('#7a4a28', .8), farve('#4a4a58', .5, metal=.6)
+    for x, y in ((-1.75, .75), (1.75, .75)):
+        gruppe(cyl(.3, .1, J, (0, 0, .05), kant=.03), cyl(.075, 1.5, TR, (0, 0, .8), r2=.1), cyl(.15, .26, J, (0, 0, 1.6), r2=.24, kant=.03),
+               drejet([(.02, 0), (.21, .12), (.25, .3), (.17, .56), (.06, .82), (.004, .96)], farve('#ff7a14', .5, lys=1.3), (0, 0, 1.66)),
+               kugle((.13, .07, .24), farve('#ffe27a', .5, lys=2.2), (0, -.2, 1.95)), sted=(x, y, 0))
+    return dict(midt=(0, 0, 1.55), bredde=4.7, hoejde=10, drej=0)
+
+
+ALLE = ['aoe1', 'aoe2', 'fabrik', 'mine', 'tivoli', 'tog', 'expressen', 'grandprix', 'gaard', 'bella', 'orm', 'dinokamp', 'museum', 'frisoer', 'braetspil', 'hovedbrud', 'rydop', 'pizza', 'dj', 'hullet']

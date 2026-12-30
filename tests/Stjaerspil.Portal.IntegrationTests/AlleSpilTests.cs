@@ -94,6 +94,24 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
     }
 
     [Fact]
+    public async Task Dinomuseet_has_a_page_with_its_music()
+    {
+        var app = factory.WithWebHostBuilder(b =>
+        {
+            b.UseSetting("FrontPage:Games:0:Place", "spejderhytten");
+            b.UseSetting("FrontPage:Games:0:Name", "Dinomuseet");
+            b.UseSetting("FrontPage:Games:0:Url", "/spil/dinomuseet/");
+        });
+        var client = app.CreateClient();
+
+        var html = await client.GetStringAsync("/alle-spil/dinomuseet", Ct);
+        Assert.Contains("src=\"/img/spil/museum-1.jpg\"", html);
+        Assert.Contains("<audio controls preload=\"none\" src=\"/musik/museum/celeste-og-fagot.mp3\"", html);
+        foreach (var file in new[] { "musik/museum/celeste-og-fagot.mp3", "musik/museum/harpe-og-horn.mp3", "musik/museum/marimba-knogler.mp3", "img/spil/museum-6.jpg" })
+            Assert.Equal(System.Net.HttpStatusCode.OK, (await client.GetAsync($"/{file}", Ct)).StatusCode);
+    }
+
+    [Fact]
     public async Task Menu_on_the_front_page_links_to_all_games()
     {
         var html = await factory.CreateClient().GetStringAsync("/", Ct);
