@@ -15,7 +15,7 @@ public static class DeveloperGames
         new() { Place = "cirkus", Name = "Tryllekridtet", Url = "/spil/tryllekridtet/" },
         new() { Place = "pariserhjulet", Name = "Stjær Flipper", Url = "/spil/flipper/" },
         new() { Place = "fyrtaarnet", Name = "Dyrehospitalet", Url = "/spil/dyrehospitalet/" },
-        new() { Place = "havnen", Name = "Forskermuseet", Url = "/spil/forskermuseet/" },
+        new() { Place = "flyvepladsen", Name = "Forskermuseet", Url = "/spil/forskermuseet/" },
     ];
 
     /// <summary>Dem, der ikke allerede er på kortet. Et udgivet spil vinder både over samme spil og over samme sted.</summary>
