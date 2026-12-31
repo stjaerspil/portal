@@ -283,6 +283,7 @@ public static class GameCatalog
             new("celeste-og-fagot.mp3", "I museet (celeste og fagot)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
             new("harpe-og-horn.mp3", "I dinoernes tid (harpe og horn)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
             new("marimba-knogler.mp3", "Knoglernes gåtur (marimba)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
+            new("spilledaase-og-klarinet.mp3", "I rugestuen (spilledåse og klarinet)", "Lavet til spillet med AI (Stable Audio)", "egen musik"),
         ],
         ["coaster"] =
         [
