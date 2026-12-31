@@ -31,7 +31,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 2 # også main, som PR'en er flettet med
           persist-credentials: false
+
+      # Som en fil, der kan læses i bidder. Svaret fra "gh pr diff" kan blive kortet af, når ændringen er lang
+      - name: Læg ændringen i en fil
+        run: git diff HEAD^1 HEAD > AENDRING.diff
 
       - id: claude
         uses: anthropics/claude-code-action@v1
@@ -42,8 +47,13 @@ jobs:
             Gennemgå PR ${{ github.event.pull_request.number }} i ${{ github.repository }}. Koden er tjekket ud i den aktuelle mappe.
 
             1. Læs `CLAUDE.md`, og de dokumenter, den peger på for det, ændringen rører.
-            2. Hent beskrivelsen med `gh pr view ${{ github.event.pull_request.number }}` og ændringen med `gh pr diff ${{ github.event.pull_request.number }}`.
+            2. Hent beskrivelsen med `gh pr view ${{ github.event.pull_request.number }}`. Hele ændringen ligger i `AENDRING.diff`.
             3. Læs koden rundt om ændringen, før du påstår noget. Find den linje, der beviser fundet, og lad være, hvis du kun gætter.
+            4. Læs hele ændringen, også når den er lang: del den op, og gå videre, til du har set det hele. Test og genererede data må skimmes.
+            5. Følg hver ændret funktion og tilstand derud, hvor den bruges (Grep), og se, om kalderne stadig passer.
+            6. Prøv for hvert forløb i tankerne: hvad sker der, hvis noget andet sker midt i det? Et tryk mere, en skærm, der lukkes, en anden
+               spiller, et langsomt eller afbrudt kald, en langsom enhed, en tom eller fuld liste.
+            7. Prøv til sidst at modbevise hvert fund i koden. Behold kun dem, der holder, og skriv, hvilke trin der udløser fejlen.
 
             Led efter fejl, som ændringen indfører eller gør værre: forkerte resultater, nedbrud, tab af data, sikkerhed og brud på
             projektets regler. Se især efter ændringer i API'et, som spil i en ældre udgave ikke kan
@@ -60,7 +70,9 @@ jobs:
             - `vurdering`: "BLOKERER", hvis mindst ét fund skal rettes før merge (fejl, brugerne vil mærke, tab af data, sikkerhed eller
               klart brud på en regel). Ellers "OK". Forslag og tvivl er "OK".
             - `opsummering`: højst 150 ord i Markdown. Ved BLOKERER først det, der skal rettes, med fil og linje. Uden fund er én sætning nok.
+          # Opus og trin 4-7: prøvet på 12 gamle PR'er 31/12-2026. Af fire fejl, der var sluppet igennem, fandt den to, og Sonnet ingen
           claude_args: |
+            --model claude-opus-5-6
             --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr diff:*),Bash(gh pr view:*)"
             --json-schema '{"type":"object","properties":{"vurdering":{"type":"string","enum":["OK","BLOKERER"]},"opsummering":{"type":"string"}},"required":["vurdering","opsummering"],"additionalProperties":false}'
 
