@@ -114,6 +114,37 @@ public partial class GameLoginTests(TestspilFixture fx) : IClassFixture<Testspil
         Assert.Equal(expected, header);
     }
 
+    [Theory]
+    [InlineData("Stjaer.hentGemt('a'")]
+    [InlineData("Stjaer.gemGemt('a', 1, 0")]
+    [InlineData("Stjaer.gemVindue(1, null")]
+    [InlineData("Stjaer.sendHilsen('b', 'hjerte'")]
+    [InlineData("Stjaer.hentHilsner('c'")]
+    public async Task Game_can_say_whose_things_it_sends(string call)
+    {
+        await using var context = await fx.Browser.NewContextAsync();
+        var page = await context.NewPageAsync();
+        await page.RouteAsync("**/spil/gaarden/", r => r.FulfillAsync(new()
+        {
+            ContentType = "text/html; charset=utf-8",
+            Body = "<!doctype html><head><meta name=\"stjaer-spil\" content=\"gaard\"><script src=\"/sdk/stjaer.js\"></script></head>",
+        }));
+        var sent = new List<string?>();
+        await page.RouteAsync(new Regex("/api/v1/(gemt|vindue|hilsner)"), async r =>
+        {
+            Assert.Equal("gaard", r.Request.Headers["x-stjaer-spil"]);
+            if (r.Request.Method != "GET") Assert.Equal("application/json", r.Request.Headers["content-type"]);
+            sent.Add(r.Request.Headers.GetValueOrDefault("x-stjaer-spiller"));
+            await r.FulfillAsync(new() { ContentType = "application/json", Body = "{}" });
+        });
+        await OpenWithSdkAsync(page, fx.PortalUrl + "/spil/gaarden/");
+
+        // Ældre spil siger ikke, hvem det er til. Så gælder den valgte spiller, som før.
+        await page.EvaluateAsync($"() => {call})");
+        await page.EvaluateAsync($"() => {call}, 'barnets-id')");
+        Assert.Equal([null, "barnets-id"], sent);
+    }
+
     [Fact]
     public async Task Game_reports_its_visit_and_time_without_doing_anything()
     {

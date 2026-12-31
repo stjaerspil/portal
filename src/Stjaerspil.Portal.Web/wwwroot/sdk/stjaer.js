@@ -50,6 +50,13 @@
     });
   }
 
+  // Kaldet gælder netop den spiller (id fra mig()), også når der er skiftet i en anden fane imens. Uden spiller gælder den valgte.
+  function forSpiller(spiller, init) {
+    var o = init || {};
+    if (spiller) o.headers = { "X-Stjaer-Spiller": spiller };
+    return o;
+  }
+
   // Et tilfældigt id for enheden (til statistik over spillede runder og besøg), lavet første gang og gemt i localStorage.
   // Det kan ikke føres tilbage til en person og deles af alle spil på enheden.
   function enhed() {
@@ -154,15 +161,16 @@
     slet: function (id) { return api("/indhold/" + id, { method: "DELETE" }); },
 
     // Privat gemt tilstand pr. profil og spil (kræver login). navn: små bogstaver, tal og bindestreg.
+    // spiller (valgfri, også ved vinduer og hilsner): id'et på den, det hører til. Så kan det ikke havne hos en søskende.
     gemtListe: function () { return api("/gemt"); },
-    hentGemt: function (navn) {
-      return api("/gemt/" + encodeURIComponent(navn)).catch(function (e) { if (e.status === 404) return null; throw e; });
+    hentGemt: function (navn, spiller) {
+      return api("/gemt/" + encodeURIComponent(navn), forSpiller(spiller)).catch(function (e) { if (e.status === 404) return null; throw e; });
     },
     // version (valgfri): den version man sidst hentede, 0 hvis intet fandtes. Ved 409 har fejlen .current (portalens udgave).
-    gemGemt: function (navn, data, version) {
+    gemGemt: function (navn, data, version, spiller) {
       var body = { data: data };
       if (version !== undefined && version !== null) body.version = version;
-      return api("/gemt/" + encodeURIComponent(navn), { method: "PUT", body: body });
+      return api("/gemt/" + encodeURIComponent(navn), forSpiller(spiller, { method: "PUT", body: body }));
     },
     sletGemt: function (navn) { return api("/gemt/" + encodeURIComponent(navn), { method: "DELETE" }); },
 
@@ -172,12 +180,18 @@
     mitVindue: function () {
       return api("/vindue/mit").catch(function (e) { if (e.status === 404) return null; throw e; });
     },
-    gemVindue: function (data, preview) { return api("/vindue", { method: "PUT", body: { data: data, preview: preview || null } }); },
+    gemVindue: function (data, preview, spiller) {
+      return api("/vindue", forSpiller(spiller, { method: "PUT", body: { data: data, preview: preview || null } }));
+    },
     sletVindue: function () { return api("/vindue", { method: "DELETE" }); },
 
     // Hilsner: en fast kode til en andens vindue, fx "hjerte" eller "vand:mark-3". Aldrig fri tekst.
-    sendHilsen: function (vindueId, kode) { return api("/vindue/" + vindueId + "/hilsen", { method: "POST", body: { code: kode } }); },
-    hentHilsner: function (efterId) { return api("/hilsner" + (efterId ? "?efter=" + encodeURIComponent(efterId) : "")); },
+    sendHilsen: function (vindueId, kode, spiller) {
+      return api("/vindue/" + vindueId + "/hilsen", forSpiller(spiller, { method: "POST", body: { code: kode } }));
+    },
+    hentHilsner: function (efterId, spiller) {
+      return api("/hilsner" + (efterId ? "?efter=" + encodeURIComponent(efterId) : ""), forSpiller(spiller));
+    },
 
     // Rangliste: hver profils bedste point i spillet, pr. bane (level; udeladt: hele spillet). Kun tal og figurer.
     sendPoint: function (point, level) {

@@ -63,16 +63,16 @@ Den lægger `window.Stjaer` på siden. Portalens adresse udledes af scriptets eg
 | `Stjaer.ret(id, title, data, preview?)` | `PUT /indhold/{id}` | `Promise<Indhold>` (status `pending` igen) |
 | `Stjaer.slet(id)` | `DELETE /indhold/{id}` | `Promise<null>` |
 | `Stjaer.gemtListe()` | `GET /gemt` | `Promise<{ items: GemtInfo[] }>` |
-| `Stjaer.hentGemt(navn)` | `GET /gemt/{navn}` | `Promise<Gemt \| null>` (`null` hvis intet er gemt) |
-| `Stjaer.gemGemt(navn, data, version?)` | `PUT /gemt/{navn}` | `Promise<GemtInfo>` |
+| `Stjaer.hentGemt(navn, spiller?)` | `GET /gemt/{navn}` | `Promise<Gemt \| null>` (`null` hvis intet er gemt) |
+| `Stjaer.gemGemt(navn, data, version?, spiller?)` | `PUT /gemt/{navn}` | `Promise<GemtInfo>` |
 | `Stjaer.sletGemt(navn)` | `DELETE /gemt/{navn}` | `Promise<null>` |
 | `Stjaer.hentVinduer()` | `GET /vindue` | `Promise<{ items: Vindue[] }>` uden `data` |
 | `Stjaer.hentVindue(id)` | `GET /vindue/{id}` | `Promise<Vindue>` med `data` |
 | `Stjaer.mitVindue()` | `GET /vindue/mit` | `Promise<Vindue \| null>` med `data` |
-| `Stjaer.gemVindue(data, preview?)` | `PUT /vindue` | `Promise<Vindue>` |
+| `Stjaer.gemVindue(data, preview?, spiller?)` | `PUT /vindue` | `Promise<Vindue>` |
 | `Stjaer.sletVindue()` | `DELETE /vindue` | `Promise<null>` |
-| `Stjaer.sendHilsen(vindueId, kode)` | `POST /vindue/{id}/hilsen` | `Promise<null>` |
-| `Stjaer.hentHilsner(efterId?)` | `GET /hilsner[?efter=...]` | `Promise<{ items: Hilsen[] }>` |
+| `Stjaer.sendHilsen(vindueId, kode, spiller?)` | `POST /vindue/{id}/hilsen` | `Promise<null>` |
+| `Stjaer.hentHilsner(efterId?, spiller?)` | `GET /hilsner[?efter=...]` | `Promise<{ items: Hilsen[] }>` |
 | `Stjaer.api(path, options)` | vilkårligt kald under `/api/v1` | `Promise<any>` |
 | `Stjaer.portal` | | `"https://stjaerspillet.dk"` |
 | `Stjaer.spil` | | spillets faste navn: `<meta name="stjaer-spil" content="orm">` i siden, ellers ud fra stien, fx `"tog"` på `/spil/tog/` (ellers `null`) |
@@ -121,7 +121,8 @@ const mig = await Stjaer.mig();
     "avatarName": "Enhjørning",
     "name": null,
     "isAdult": false,
-    "figur": "/figur/unicorn-7-1-7-6.svg"
+    "figur": "/figur/unicorn-7-1-7-6.svg",
+    "showcaseVisible": true
   },
   "roles": [],
   "links": {
@@ -146,6 +147,8 @@ const mig = await Stjaer.mig();
   `cow`, `pig`, `horse`, `penguin`, `dino`, `squirrel`, `seal`, `tiger`. `avatarEmoji` og `avatarName` (dansk) følger med for ældre spil.
 - `player.name`: fornavnet, men kun hvis den voksne har tilladt, at navnet vises. Ellers `null`. Vis så figuren.
 - `player.isAdult`: `true` når det er den voksnes egen profil.
+- `player.showcaseVisible`: `false`, når den voksne har slået fra, at andre må se det, spilleren bygger. Send så ikke noget vindue
+  (`gemVindue`). Portalen tager stadig imod det, men viser det ikke for andre.
 - `roles`: `["admin"]` kun når en admin spiller som sin egen voksenprofil. Ellers tom.
 
 Typisk opstart:
@@ -167,8 +170,11 @@ du skriver. Så kan et barns ting ikke havne hos en søskende, hvis der skiftes 
 
 ```js
 const mig = await Stjaer.mig();
-await Stjaer.api("/gemt/gaard", { method: "PUT", body: { data }, headers: { "X-Stjaer-Spiller": mig.player.id } });
+await Stjaer.gemGemt("gaard", data, version, mig.player.id);
 ```
+
+`hentGemt`, `gemGemt`, `gemVindue`, `sendHilsen` og `hentHilsner` tager id'et som sidste felt. Brug id'et på den, tingene hører til, og spørg ikke
+igen lige før kaldet. I andre kald sættes headeren selv: `Stjaer.api(path, { headers: { "X-Stjaer-Spiller": id } })`.
 
 - Værdien er spillerens id fra `/mig` eller `/players`. Den gælder kun det ene kald og ændrer ikke, hvem der er valgt på enheden.
 - Den virker på `/mig`, `/indhold`, `/gemt`, `/vindue`, `/hilsner`, `/leaderboard`, `/stars` og `/rounds`. `/visits` gemmer ingen spiller, men
