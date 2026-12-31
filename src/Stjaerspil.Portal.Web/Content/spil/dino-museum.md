@@ -19,6 +19,8 @@ I værkstedet vælger man en af tre dinoer og trækker knoglerne hen på skyggen
 I rugestuen vælger man et æg, holder det varmt med en lampe, banker på det og hjælper ungen ud af skallen. Bagefter går den lille dino med rundt i
 hele museet.
 
+I istiden møder man dyrene, der levede længe efter dinoerne. Efter hulemaleriet kan barnet sætte sin egen hånd på klippen.
+
 ## Det kan man se
 
 | Rum | Udstillinger |
@@ -28,6 +30,7 @@ hele museet.
 | Udgravningen | Spinosaurus, Ankylosaurus, Velociraptor, et kæmpe fodspor, en meteorit og en lille dino, man selv børster fri |
 | Værkstedet | Skeletter af en Triceratops, en Stegosaurus og en T. rex, som man selv samler af store knogler |
 | Rugestuen | Tre æg med en lille langhals, en andenæbsdino og en rovdino med dun |
+| Istiden | Mammut, uldnæsehorn, sabelkat, kæmpehjort, en mammutunge i is og et hulemaleri |
 
 I butikken ved indgangen er der souvenirs, som figuren kan have på rundt i museet.
 
