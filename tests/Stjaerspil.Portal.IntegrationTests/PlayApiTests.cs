@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Stjaerspil.Portal.Application.Accounts;
+using Stjaerspil.Portal.Application.Play;
 using Stjaerspil.Portal.Domain.Content;
 using Stjaerspil.Portal.Domain.Play;
 using Stjaerspil.Portal.Infrastructure.Persistence;
@@ -315,6 +316,55 @@ public partial class PlayApiTests(PortalFactory factory) : IClassFixture<PortalF
 
         await SetShowcaseVisibleAsync(alice, profileId, true);
         Assert.Contains(await ItemsAsync(bob, "/api/v1/vindue"), i => i.GetProperty("id").GetGuid() == id);
+    }
+
+    [Fact]
+    public async Task Hidden_farms_are_deleted_but_nothing_else()
+    {
+        async Task<(HttpClient Client, Guid Id, Guid Profile)> FarmAsync(bool visible)
+        {
+            var client = await PlayerAsync();
+            var id = await ShowAsync(client);
+            var profile = await ProfileIdAsync(client);
+            if (!visible) await SetShowcaseVisibleAsync(client, profile, false);
+            return (client, id, profile);
+        }
+        async Task CleanAsync()
+        {
+            await using var scope = factory.Services.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<ShowcaseService>().DeleteHiddenFarmsAsync(Ct);
+        }
+        Task<bool> ExistsAsync(Guid id) => DbAsync(db => db.Showcases.AnyAsync(s => s.Id == id, Ct));
+
+        var shown = await FarmAsync(true);
+        var hidden = await FarmAsync(false);
+        await SendAsync(hidden.Client, HttpMethod.Put, "/api/v1/gemt/gaard", new { data = new { niveau = 4 } });
+        await SendAsync(hidden.Client, HttpMethod.Put, "/api/v1/vindue", new { data = new { a = 1 } }, OtherGame);
+
+        // Et hjerte, barnet ikke har hentet endnu, og en gård, admin har skjult
+        var greeted = await FarmAsync(true);
+        Assert.True((await SendAsync(shown.Client, HttpMethod.Post, $"/api/v1/vindue/{greeted.Id}/hilsen", new { code = "hjerte" })).IsSuccessStatusCode);
+        await SetShowcaseVisibleAsync(greeted.Client, greeted.Profile, false);
+        var moderated = await FarmAsync(false);
+        await DbAsync(db => db.Showcases.Where(s => s.Id == moderated.Id).ExecuteUpdateAsync(u => u.SetProperty(s => s.HiddenAt, factory.Clock.GetUtcNow()), Ct));
+
+        await CleanAsync();
+        Assert.False(await ExistsAsync(hidden.Id));
+        Assert.True(await ExistsAsync(shown.Id));
+        Assert.True(await ExistsAsync(greeted.Id));
+        Assert.True(await ExistsAsync(moderated.Id));
+        Assert.Equal(HttpStatusCode.OK, (await SendAsync(hidden.Client, HttpMethod.Get, "/api/v1/gemt/gaard")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await SendAsync(hidden.Client, HttpMethod.Get, "/api/v1/vindue/mit", game: OtherGame)).StatusCode);
+
+        // Når hilsnen er udløbet og slettet, går gården også
+        await DbAsync(db => db.Greetings.Where(g => g.ShowcaseId == greeted.Id).ExecuteDeleteAsync(Ct));
+        await CleanAsync();
+        Assert.False(await ExistsAsync(greeted.Id));
+
+        // Slår den voksne det til igen, kan gården sendes på ny
+        await SetShowcaseVisibleAsync(hidden.Client, hidden.Profile, true);
+        var again = await ShowAsync(hidden.Client);
+        Assert.Contains(await ItemsAsync(shown.Client, "/api/v1/vindue"), i => i.GetProperty("id").GetGuid() == again);
     }
 
     [Fact]

@@ -2,12 +2,14 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Stjaerspil.Portal.Application.Play;
 
 namespace Stjaerspil.Portal.Infrastructure.Persistence;
 
 /// <summary>
 /// Sletter gamle data: pinkoder efter 1 døgn, SMS-log (nummer og IP) efter 90 dage,
-/// udløbne eller loggede-ud sessioner efter 30 dage, hilsner mellem spillere efter 14 dage, spillede runder og besøg i spillene efter et år.
+/// udløbne eller loggede-ud sessioner efter 30 dage, hilsner mellem spillere efter 14 dage, spillede runder og besøg i spillene efter et år,
+/// og gårde, som andre ikke må se.
 /// </summary>
 internal sealed partial class RetentionService(IServiceProvider services, TimeProvider clock, ILogger<RetentionService> logger) : BackgroundService
 {
@@ -45,11 +47,12 @@ internal sealed partial class RetentionService(IServiceProvider services, TimePr
             .Where(r => r.CreatedAt < now.AddDays(-Domain.Play.GameRound.RetentionDays)).ExecuteDeleteAsync(ct);
         var visits = await db.GameVisits
             .Where(v => v.StartedAt < now.AddDays(-Domain.Play.GameVisit.RetentionDays)).ExecuteDeleteAsync(ct);
-        if (codes + sms + sessions + greetings + rounds + visits > 0) LogCleaned(codes, sms, sessions, greetings, rounds, visits);
+        var farms = await scope.ServiceProvider.GetRequiredService<ShowcaseService>().DeleteHiddenFarmsAsync(ct);
+        if (codes + sms + sessions + greetings + rounds + visits + farms > 0) LogCleaned(codes, sms, sessions, greetings, rounds, visits, farms);
     }
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Oprydning: {Codes} koder, {Sms} SMS-logs, {Sessions} sessioner, {Greetings} hilsner, {Rounds} runder, {Visits} besøg slettet")]
-    private partial void LogCleaned(int codes, int sms, int sessions, int greetings, int rounds, int visits);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Oprydning: {Codes} koder, {Sms} SMS-logs, {Sessions} sessioner, {Greetings} hilsner, {Rounds} runder, {Visits} besøg, {Farms} skjulte gårde slettet")]
+    private partial void LogCleaned(int codes, int sms, int sessions, int greetings, int rounds, int visits, int farms);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Oprydning fejlede")]
     private partial void LogFailed(Exception ex);
