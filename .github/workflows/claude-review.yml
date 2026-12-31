@@ -34,7 +34,7 @@ jobs:
           fetch-depth: 2 # også main, som PR'en er flettet med
           persist-credentials: false
 
-      # Som en fil, der kan læses i bidder. Kom den fra "gh pr diff", blev en lang ændring kortet af, og resten blev ikke læst
+      # Som en fil, der kan læses i bidder. Svaret fra "gh pr diff" kan blive kortet af, når ændringen er lang
       - name: Læg ændringen i en fil
         run: git diff HEAD^1 HEAD > AENDRING.diff
 
@@ -70,7 +70,7 @@ jobs:
             - `vurdering`: "BLOKERER", hvis mindst ét fund skal rettes før merge (fejl, brugerne vil mærke, tab af data, sikkerhed eller
               klart brud på en regel). Ellers "OK". Forslag og tvivl er "OK".
             - `opsummering`: højst 150 ord i Markdown. Ved BLOKERER først det, der skal rettes, med fil og linje. Uden fund er én sætning nok.
-          # Opus og trin 4-7: prøvet på 12 gamle PR'er 31/12-2026. Af fire fejl, der var sluppet igennem, fandt den to, og Sonnet ingen (Bjarne)
+          # Opus og trin 4-7: prøvet på 12 gamle PR'er 31/12-2026. Af fire fejl, der var sluppet igennem, fandt den to, og Sonnet ingen
           claude_args: |
             --model claude-opus-5-6
             --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr diff:*),Bash(gh pr view:*)"
