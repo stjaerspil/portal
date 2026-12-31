@@ -157,16 +157,17 @@ public class DeveloperModeTests
     [Fact]
     public void A_published_game_is_not_shown_twice_and_keeps_its_place()
     {
-        GameLink[] published =
-        [
-            new() { Place = "skolen", Name = "Eventyret", Url = "/spil/eventyr" },
-            new() { Place = "vulkanen", Name = "Et andet spil", Url = "/spil/andet/" },
-        ];
+        // Det samme spil på et andet sted, og et andet spil på samme sted.
+        GameLink[] elsewhere = [new() { Place = "skolen", Name = "Stak op!", Url = "/spil/stak-op" }];
+        GameLink[] samePlace = [new() { Place = "vulkanen", Name = "Et andet spil", Url = "/spil/andet/" }];
 
-        var rest = DeveloperGames.NotOnMap(published);
+        foreach (var published in new[] { elsewhere, samePlace })
+        {
+            var rest = DeveloperGames.NotOnMap(published);
 
-        Assert.DoesNotContain(rest, g => g.Place is "moellen" or "vulkanen");
-        Assert.Equal(DeveloperGames.All.Count - 2, rest.Count);
+            Assert.DoesNotContain(rest, g => g.Place is "vulkanen");
+            Assert.Equal(DeveloperGames.All.Count - 1, rest.Count);
+        }
         Assert.Equal(DeveloperGames.All.Count, DeveloperGames.NotOnMap([]).Count);
     }
 }

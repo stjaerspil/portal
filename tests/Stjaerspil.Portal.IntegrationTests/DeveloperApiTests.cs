@@ -22,9 +22,9 @@ public class DeveloperApiTests(PortalFactory factory) : IClassFixture<PortalFact
     private HttpClient Client(string? code = Code, string? proxy = null) => factory.WithWebHostBuilder(b =>
     {
         if (code is not null) b.UseSetting("DeveloperMode:Code", code);
-        b.UseSetting("FrontPage:Games:0:Place", "vulkanen");
+        b.UseSetting("FrontPage:Games:0:Place", "hallen");
         b.UseSetting("FrontPage:Games:0:Name", "Udgivet");
-        b.UseSetting("FrontPage:Games:0:Url", "/spil/stak-op/");
+        b.UseSetting("FrontPage:Games:0:Url", "/spil/udgivet/");
         if (proxy is not null) b.ConfigureServices(s => s.AddSingleton<IStartupFilter>(new ConnectionFrom(IPAddress.Parse(proxy))));
     }).CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://stjaerspillet.dk") });
 
@@ -70,7 +70,7 @@ public class DeveloperApiTests(PortalFactory factory) : IClassFixture<PortalFact
 
         var html = await client.GetStringAsync("/", Ct);
         Assert.Contains("data-udvikler-knap", html);
-        foreach (var game in DeveloperGames.All.Where(g => g.Place != "vulkanen"))
+        foreach (var game in DeveloperGames.All)
         {
             Assert.DoesNotContain(game.Name, html);
             Assert.DoesNotContain(game.Url, html);
@@ -91,7 +91,7 @@ public class DeveloperApiTests(PortalFactory factory) : IClassFixture<PortalFact
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.True(res.Headers.CacheControl!.NoStore);
         var games = (await res.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("games").EnumerateArray().Select(g => g.GetProperty("place").GetString());
-        Assert.Equal(["moellen"], games);   // Stak op! er udgivet i denne test
+        Assert.Equal(["vulkanen"], games);
     }
 
     [Fact]
