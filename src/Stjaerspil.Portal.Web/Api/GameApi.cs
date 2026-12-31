@@ -71,7 +71,7 @@ public static class GameApi
 
         var avatar = Avatars.Get(profile.Avatar);
         var player = new Player(profile.Id, avatar.Key, avatar.Emoji, avatar.Name,
-            profile.NameMayBeShown ? profile.FirstName : null, profile.IsOwner, Avatars.Url(profile.Avatar));
+            profile.NameMayBeShown ? profile.FirstName : null, profile.IsOwner, Avatars.Url(profile.Avatar), profile.ShowcaseVisible);
         // Roller gælder kun når den voksne selv spiller, så et barn på forælderens enhed ikke får admin i spillet.
         string[] roles = profile.IsOwner && user.IsAdmin ? [PortalClaims.AdminRole] : [];
         return new MeResponse(true, player, roles, links);
@@ -90,6 +90,7 @@ public sealed record MeResponse(bool LoggedIn, Player? Player, string[] Roles, P
 /// <param name="Name">Fornavn, kun hvis det må vises for andre. Ellers null: vis figuren.</param>
 /// <param name="IsAdult">Den voksne selv (kontoens egen profil) eller et barn.</param>
 /// <param name="Figur">Den tegnede figur, fx "/figur/fox-2-1-0-5.svg" (samme oprindelse som spillene). Vis den i stedet for emoji.</param>
-public sealed record Player(Guid Id, string Avatar, string AvatarEmoji, string AvatarName, string? Name, bool IsAdult, string Figur);
+/// <param name="ShowcaseVisible">Må andre se det, spilleren bygger? Falsk: spillet skal ikke sende et vindue.</param>
+public sealed record Player(Guid Id, string Avatar, string AvatarEmoji, string AvatarName, string? Name, bool IsAdult, string Figur, bool ShowcaseVisible);
 
 public sealed record PortalLinks(string Portal, string Login, string ChoosePlayer);

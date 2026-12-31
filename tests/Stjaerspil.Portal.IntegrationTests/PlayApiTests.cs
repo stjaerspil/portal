@@ -286,6 +286,9 @@ public partial class PlayApiTests(PortalFactory factory) : IClassFixture<PortalF
             new { data = new string('x', Showcase.MaxDataBytes - 10) })).StatusCode);
     }
 
+    private async Task<bool> MayBeSeenAsync(HttpClient client) =>
+        (await JsonAsync(client, "/api/v1/mig")).GetProperty("player").GetProperty("showcaseVisible").GetBoolean();
+
     [Fact]
     public async Task The_adult_can_turn_visibility_off_and_on_from_the_profile()
     {
@@ -294,6 +297,7 @@ public partial class PlayApiTests(PortalFactory factory) : IClassFixture<PortalF
         var id = await ShowAsync(alice);
         var profileId = await ProfileIdAsync(alice);
 
+        Assert.True(await MayBeSeenAsync(alice));
         Assert.Contains("data-testid=\"showcase-visible\"", await alice.GetStringAsync($"/profil/ret/{profileId}", Ct));
         await SetShowcaseVisibleAsync(alice, profileId, false);
         Assert.Contains("byggeri skjult for andre", await alice.GetStringAsync("/min-side", Ct));
@@ -303,7 +307,8 @@ public partial class PlayApiTests(PortalFactory factory) : IClassFixture<PortalF
         Assert.Equal(HttpStatusCode.NotFound, (await bob.GetAsync($"/api/v1/vindue/{id}/billede", Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await SendAsync(bob, HttpMethod.Post, $"/api/v1/vindue/{id}/hilsen", new { code = "hjerte" })).StatusCode);
 
-        // Ejeren ser og gemmer stadig sit eget, og får at vide at det er skjult.
+        // Ejeren ser og gemmer stadig sit eget, og får at vide at det er skjult. Spillet får det at vide, også før der er et vindue.
+        Assert.False(await MayBeSeenAsync(alice));
         Assert.False((await JsonAsync(alice, "/api/v1/vindue/mit")).GetProperty("visible").GetBoolean());
         Assert.Equal(id, await ShowAsync(alice));
         Assert.Contains(await ItemsAsync(alice, "/api/v1/vindue"), i => i.GetProperty("id").GetGuid() == id);
