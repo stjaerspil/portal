@@ -95,6 +95,16 @@ public sealed class ShowcaseService(IPortalDbContext db, IOptions<PlayOptions> o
         await db.Showcases.Where(s => s.Game == game && s.ProfileId == viewer.ProfileId).ExecuteDeleteAsync(ct) > 0;
 
     /// <summary>
+    /// Sletter gårde, som den voksne har slået fra, at andre må se. Spillet sender dem ikke mere (stjaerspil/games#591), og slås
+    /// det til igen, sender det gården på ny. En gård med hilsner bliver, til de er hentet eller udløbet, for barnet får noget for dem.
+    /// Det, admin har skjult, bliver også: ellers kunne det komme synligt tilbage. Kun gårde: de andre spil sender stadig det skjulte.
+    /// </summary>
+    public Task<int> DeleteHiddenFarmsAsync(CancellationToken ct) =>
+        db.Showcases.Where(s => s.Game == "gaard" && s.HiddenAt == null
+            && db.Profiles.Any(p => p.Id == s.ProfileId && !p.ShowcaseVisible)
+            && !db.Greetings.Any(g => g.ShowcaseId == s.Id)).ExecuteDeleteAsync(ct);
+
+    /// <summary>
     /// Sender en hilsen (en fast kode) til en andens synlige vindue. Højst
     /// <see cref="PlayOptions.MaxGreetingsPerShowcasePerDay"/> pr. vindue pr. dansk døgn, og aldrig to af samme art.
     /// </summary>

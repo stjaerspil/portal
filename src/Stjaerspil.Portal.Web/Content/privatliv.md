@@ -17,7 +17,7 @@ Alt er gratis, uden reklamer, og det bliver ved med at være sådan.
 - **Den valgte figur** (avatar).
 - **Nye baner som barnet designer.** Det bliver først synligt for andre, når vi har godkendt det.
 - **Gemte spil.** Hvor langt barnet er nået i et spil (fx sin gård), så det kan fortsætte på en anden enhed. Kun barnet selv kan se det.
-- **Det barnet bygger og viser frem** (fx gården, som andre børn kan besøge). Andre ser kun figuren og det byggede, aldrig fri tekst. På "Min side" kan I for hver spiller slå fra, at andre må se det.
+- **Det barnet bygger og viser frem** (fx gården, som andre børn kan besøge). Andre ser kun figuren og det byggede, aldrig fri tekst. På "Min side" kan I for hver spiller slå fra, at andre må se det. Så sletter vi også den gård, andre kunne besøge, senest efter 15 dage. Barnets egen gemte gård bliver.
 - **Hilsner mellem spillere** (fx et hjerte til en andens gård). En hilsen er et fast billede uden tekst og slettes efter 14 dage.
 - **Point på ranglister** (fx bedste runde i Hullet). Andre ser kun figuren og pointtallet, og navnet kun hvis I har sagt ja til det.
 - **Stjerner i spillene.** Hvor mange stjerner barnet har i hvert spil. Kun barnet og I kan se tallet, på siden "Mine stjerner".
