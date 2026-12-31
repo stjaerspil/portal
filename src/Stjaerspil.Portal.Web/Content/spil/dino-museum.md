@@ -16,6 +16,9 @@ I menuen er der et kort over museet på gammelt, brunt papir. Det viser, hvor ma
 
 I værkstedet vælger man en af tre dinoer og trækker knoglerne hen på skyggen af skelettet. Er de alle på plads, får dinoen krop på og går en tur.
 
+I rugestuen vælger man et æg, holder det varmt med en lampe, banker på det og hjælper ungen ud af skallen. Bagefter går den lille dino med rundt i
+hele museet.
+
 ## Det kan man se
 
 | Rum | Udstillinger |
@@ -24,6 +27,7 @@ I værkstedet vælger man en af tre dinoer og trækker knoglerne hen på skyggen
 | Det nye rum | Langhals, Triceratops, flyveøgle, havøgle, rav og dinolort |
 | Udgravningen | Spinosaurus, Ankylosaurus, Velociraptor, et kæmpe fodspor, en meteorit og en lille dino, man selv børster fri |
 | Værkstedet | Skeletter af en Triceratops, en Stegosaurus og en T. rex, som man selv samler af store knogler |
+| Rugestuen | Tre æg med en lille langhals, en andenæbsdino og en rovdino med dun |
 
 I butikken ved indgangen er der souvenirs, som figuren kan have på rundt i museet.
 
@@ -36,6 +40,6 @@ enklere, og farverne er gættet, for dem kender ingen.
 
 - Man kan ikke tabe, og der er ingen tid.
 - Der er ingen blod, og de store sammenstød er korte og milde.
-- Med login husker barnets profil, hvad der er set.
+- Med login husker barnets profil, hvad der er set, og hvilken unge der går med.
 - Fortælleren og al lyd kan slås fra hver for sig i menuen.
 - Ingen reklamer, ingen køb for rigtige penge, ingen sporing og ingen chat.
