@@ -204,6 +204,9 @@ Til appens egen "Hvem spiller?". Kræver login, ellers `401`. Spil på hjemmesid
 - Den voksne står først, og så børnene i den rækkefølge, de er oprettet. Er der ingen spillere endnu, er listen tom.
 - `name` er med, også når det ikke må vises for andre. **Brug det kun til valget.** I spillet gælder `player.name` fra `/mig`.
 - Der er aldrig fødselsår, mobilnummer eller indstillinger i svaret.
+- **Er hele kontoen slettet**, er svaret stadig `401`, men med `{ "fejl": "...", "kode": "konto-slettet" }`. Det er det samme hver gang, til loginet
+  alligevel var udløbet. Kun dette svar må få appen til at slette børnenes spil på enheden. Et `401` uden koden er et login, der er udløbet, logget ud
+  eller spærret, og så slettes intet.
 
 ## Log ud på denne enhed: `DELETE /api/v1/session`
 

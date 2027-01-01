@@ -29,6 +29,10 @@ public sealed class SessionService(IPortalDbContext db, IOptions<LoginOptions> o
         return new(row.Session.Id, row.Session.AccountId, options.Value.IsAdminPhone(row.Phone));
     }
 
+    /// <summary>Er loginet væk, fordi hele kontoen er slettet? Falsk, når det er udløbet, logget ud eller spærret, og når det ikke vides.</summary>
+    public Task<bool> EndedByAccountDeletionAsync(Guid sessionId, CancellationToken ct) =>
+        db.DeletedSessions.AnyAsync(s => s.Id == sessionId, ct);
+
     public async Task RevokeAsync(Guid sessionId, CancellationToken ct)
     {
         var session = await db.LoginSessions.FirstOrDefaultAsync(s => s.Id == sessionId, ct);

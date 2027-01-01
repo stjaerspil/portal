@@ -194,6 +194,19 @@ namespace Stjaerspil.Portal.Infrastructure.Persistence.Migrations
                     b.ToTable("content_items", (string)null);
                 });
 
+            modelBuilder.Entity("Stjaerspil.Portal.Domain.Login.DeletedSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("deleted_sessions", (string)null);
+                });
+
             modelBuilder.Entity("Stjaerspil.Portal.Domain.Login.LoginCode", b =>
                 {
                     b.Property<Guid>("Id")

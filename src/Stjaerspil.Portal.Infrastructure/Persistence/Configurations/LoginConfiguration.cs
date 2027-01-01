@@ -50,3 +50,13 @@ internal sealed class LoginSessionConfiguration : IEntityTypeConfiguration<Login
         b.HasOne<Account>().WithMany().HasForeignKey(s => s.AccountId).OnDelete(DeleteBehavior.Cascade);
     }
 }
+
+internal sealed class DeletedSessionConfiguration : IEntityTypeConfiguration<DeletedSession>
+{
+    public void Configure(EntityTypeBuilder<DeletedSession> b)
+    {
+        b.ToTable("deleted_sessions");
+        b.HasKey(s => s.Id);
+        b.Property(s => s.Id).ValueGeneratedNever();
+    }
+}
