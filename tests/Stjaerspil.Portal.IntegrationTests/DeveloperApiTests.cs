@@ -91,7 +91,7 @@ public class DeveloperApiTests(PortalFactory factory) : IClassFixture<PortalFact
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.True(res.Headers.CacheControl!.NoStore);
         var games = (await res.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("games").EnumerateArray().Select(g => g.GetProperty("place").GetString());
-        Assert.Equal(["vulkanen", "cirkus", "pariserhjulet", "fyrtaarnet", "flyvepladsen", "skibet"], games);
+        Assert.Equal(["vulkanen", "cirkus", "pariserhjulet", "fyrtaarnet", "flyvepladsen", "skibet", "havnen"], games);
     }
 
     [Fact]
