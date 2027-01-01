@@ -15,7 +15,7 @@ Alt er gratis, uden reklamer, og det bliver ved med at være sådan.
 - **Barnets fornavn eller kaldenavn.** Det vises kun for andre, hvis I har sagt ja til det.
 - **Fødselsår**, hvis I vælger at skrive det. Kun I kan se det, på "Min side".
 - **Den valgte figur** (avatar).
-- **Baner og tegninger, barnet sender til Borgmesteren.** De bliver først synlige for andre, når vi har godkendt dem.
+- **Baner, kort og tegninger, barnet sender ind** (fx til Borgmesteren i Tog og Stjær Grand Prix). De bliver først synlige for andre, når vi har godkendt dem.
 - **Gemte spil.** Hvor langt barnet er nået i et spil (fx sin gård), så det kan fortsætte på en anden enhed. Kun barnet selv kan se det.
 - **Det barnet bygger og viser frem** (gården i Bondegården, som andre børn kan besøge, og de baner i Stjær Tivoli, barnet vælger at dele). Det kan ses af andre med det samme, uden at vi har godkendt det. Andre ser figuren og det byggede, aldrig fri tekst, og navnet kun hvis I har sagt ja til det, og vi har godkendt det. På "Min side" kan I for hver spiller slå fra, at andre må se det. Så sletter vi også den gård, andre kunne besøge, senest efter 15 dage. Barnets egen gemte gård bliver. Delte baner i Stjær Tivoli skjules for andre, men slettes ikke.
 - **Hilsner mellem spillere** (fx et hjerte til en andens gård). En hilsen er et fast billede uden tekst og slettes efter 14 dage.
