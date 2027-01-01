@@ -29,15 +29,15 @@ Spillet er uden alt det, der i mange andre gårdspil skal få børn til at bruge
 ### Tale i stedet for tekst
 
 Når noget mangler, siger en dansk stemme det ("Der mangler hvede", "Der mangler mønter" og så videre), og der er tale
-ved nyt niveau, når noget er bygget, og når man får et hjerte fra en ven. Al tale er indtalt af et barn på 6 år, så
-det er et andet barn, der fortæller, hvad der sker. Lyden kan slås fra i menuen øverst.
+ved nyt niveau, når noget er bygget, og når man får et hjerte fra en ven. Al tale er indtalt af et barn, så
+det er et andet barn, der fortæller, hvad der sker. Musikken kan slås fra øverst på skærmen.
 
 ### Musikken
 
 Gården har ti stykker roligt musik med få instrumenter ad gangen: fele, banjo, harmonika, mandolin, mundharmonika,
 blokfløjte, klokkespil og guitar. De spiller i blandet rækkefølge, og det samme stykke spiller aldrig to gange i træk.
 Landsbyen har sine egne tre stykker, og dyrskuet, lirekassemanden, damperen og nyt niveau har hver sin lille melodi.
-Alle stykkerne kan høres nedenfor.
+Alle stykkerne står nedenfor.
 
 ### Køer i husene
 
@@ -66,7 +66,7 @@ de er tømt.
 - Andre børn kan **besøge gården** fra landsbyen og købe i vejboden for deres egne mønter. Ejeren får mønterne,
   næste gang gården åbnes.
 - En gæst kan give gården et **hjerte**. Der er ingen chat og ingen fri tekst, kun faste hilsner.
-- Den voksne bestemmer på Min side i portalen, om barnets gård kan ses af andre. Navne vises kun, hvis de er
+- Den voksne bestemmer på Min side, om barnets gård kan ses af andre. Navne vises kun, hvis de er
   godkendt.
 
 ### Lirekassemanden
@@ -177,9 +177,9 @@ mangler, og den pynt, der lokker dem. Et dyr i albummet kan købes, så det bor 
 | Lama | Kostatue | 500 mønter | 4000 mønter |
 | Struds | Hestestatue | 800 mønter | 5000 mønter |
 
-### Gemt i portalen
+### Gemt på profilen
 
-Gården gemmes på iPad'en og i portalen under barnets profil, så den følger med til en anden iPad eller computer.
+Gården gemmes på enheden, og med login følger den barnets profil til andre enheder.
 Spillet kan også spilles uden login, men så ligger gården kun på den ene enhed.
 
 ## Niveauer

@@ -94,5 +94,5 @@ optager, så barnet kan gemme sit eget nummer.
 
 - Spillet virker på iPad, telefon og computer, både stående og på langs.
 - Musikken starter først, når barnet har trykket på afspil, og den holder pause, når spillet ikke er fremme.
-- Lyden kan slås fra i menuen øverst til højre.
+- Lyden kan slås fra øverst til højre.
 - Der er ingen køb, ingen reklamer og ingen personer i spillet.
