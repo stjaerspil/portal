@@ -43,7 +43,7 @@ den.
 
 Børnene kan selv tegne baner: male landskab (græs, skov, vand, vadested, bjerg, guld og lava), stille borgen,
 fjendens borg eller port og vælge banetype. Banen kan prøves med det samme. Et barn med login kan dele sin bane.
-Den voksne admin godkender delte baner, før andre kan se dem, og så kan alle spille dem under fælles baner. Spillet
+En voksen hos Stjær Spillet godkender delte baner, før andre kan se dem, og så kan alle spille dem under fælles baner. Spillet
 tjekker alle baner, før de startes, og nægter at starte en ødelagt bane. Editoren er kun på iPad og computer, ikke
 på telefon.
 
@@ -126,6 +126,6 @@ bjerge, guldklumper og lava. Hangarskibe sejler på vandet, flyvere flyver over 
 ## Til forældre
 
 - Lavet til børn på 7-8 år og kan spilles uden at kunne læse. Bedst på iPad, men virker også på telefon og computer.
-- Hele spillet kan spilles uden login. Login (SMS via portalen) skal kun bruges til at dele egne baner.
+- Hele spillet kan spilles uden login. Login skal kun bruges til at dele egne baner.
 - Fremskridt, stjerner og album gemmes på enheden pr. spiller.
 - Ingen reklamer, ingen køb, ingen sporing og ingen chat. Alt er gratis.

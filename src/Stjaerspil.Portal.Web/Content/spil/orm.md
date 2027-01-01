@@ -7,7 +7,7 @@ barnet. Der er ingen tekst i spillet, kun billeder og tal.
 ## Sådan spilles det
 
 - Vælg en orm blandt tolv på startskærmen, og tryk på den grønne knap.
-- Sæt en finger på skærmen: ormen drejer hen mod fingeren og kører videre af sig selv. Musen virker også.
+- Sæt en finger på skærmen: ormen drejer hen mod fingeren og kører videre af sig selv. På en computer virker musen også.
 - På startskærmen kan man i stedet vælge joystick: sæt fingeren et sted, og træk den i den retning, ormen skal køre.
 - Hold lyn-knappen nede for at sætte farten op. Det koster lidt af ormens længde, som bliver til slik bag halen.
 - Rammer ormens hoved en anden orms krop eller muren, er runden slut, og ormen bliver til slik. Reglerne er ens for

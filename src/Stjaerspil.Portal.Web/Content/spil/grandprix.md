@@ -7,7 +7,7 @@ galt, sættes den blidt tilbage på vejen, og alle kommer i mål. Der er ingen t
 ## Sådan spilles det
 
 - Vælg en bane øverst og en bil nederst, og tryk på den grønne knap. De seks biler er lige hurtige.
-- Sæt en finger hvor som helst på skærmen, og skub den i den retning, bilen skal køre. Piletaster og WASD virker også.
+- Sæt en finger hvor som helst på skærmen, og skub den i den retning, bilen skal køre. På en computer virker piletaster og WASD også.
 - Løbet er på tre omgange. Slipper barnet skærmen, triller bilen selv langsomt videre langs vejen.
 - Den gule knap i venstre side er hornet.
 - Linjen øverst viser, hvem der ligger forrest, og kortet nederst til venstre viser hele banen.
@@ -44,8 +44,8 @@ Alle baner er åbne fra starten.
 ## Pokaler og top 100
 
 De tre første biler kommer på skamlen, og alle får konfetti. En plads som nummer et, to eller tre giver en pokal i guld,
-sølv eller bronze, som hænger på banens kort. Stopuret viser barnets bedste omgang og åbner top 100 på banen. Børn med login
-står på listen med deres figur.
+sølv eller bronze, som hænger på banens kort. Stopuret viser barnets bedste omgang. Hver bane har sin egen top 100,
+og med login kommer barnet på listen med sin figur.
 
 ## Tegn din egen bane
 
@@ -53,9 +53,9 @@ Tryk på blyanten, og tegn vejen med én streg. Spillet gør stregen til en rigt
 en bro. Træk pile, ramper, vandpytter, kasser, træer og huse ind på banen, og kør på den med det samme. Barnet kan have
 op til ni baner, og med login følger de barnets profil.
 
-Et barn med login kan dele sin bane ved at trykke på skyen med pilen. Den voksne admin godkender delte baner, før andre kan
-se dem. Derefter ligger banen under jordkloden, hvor alle kan køre på den.
+Et barn med login kan dele sin bane ved at trykke på skyen med pilen. En voksen hos Stjær Spillet godkender delte baner,
+før andre kan se dem. Derefter ligger banen under jordkloden, hvor alle kan køre på den.
 
 ## Lyd
 
-Motor, horn, plask, jubel og de andre lydeffekter er lavet til spillet. Al lyd kan slås fra i menuen.
+Motor, horn, plask, jubel og de andre lydeffekter er lavet til spillet. Musikken kan slås fra øverst på skærmen.

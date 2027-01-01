@@ -34,8 +34,7 @@ grænser, sat efter hvor mange point der i alt kan hentes på banen (cirka 15, 3
 | 9. Tivoli | 450 | 1.050 | 1.650 | 2.250 |
 
 Grænserne er et første bud og rettes, når vi kan se, hvordan børnene klarer sig. Pokalhylden gemmes. Hver bane har sin
-egen **top 100** for alle spillere, med billeder af de ting, de slugte. Er barnet logget ind i Stjærspillet, står
-det på listen med sit navn.
+egen **top 100** med billeder af de ting, spillerne slugte. Med login kommer barnet på listen.
 
 ### Albummet
 
@@ -103,11 +102,11 @@ Hver bane har sin egen musik, og et tilfældigt stykke spiller i hver runde. Stj
 bas, Landet tre stykker med banjo og arcade, Pirat-øen to pirat-stykker, Dino-dalen fire stykker for stort
 filmorkester, Juleland tre julestykker med kaneklokker, Under havet tre havstykker (marimba, harpe og chiptune),
 Månen tre stykker med rumsynth, Slikland tre søde stykker og Tivoli en cirkusgalop og et stykke med damporgel-synth. Musikken starter først, når
-runden starter. Efter runden spiller en kort cirkusfanfare til pokalen. Alle 27 stykker kan høres nedenfor.
+runden starter. Efter runden spiller en kort cirkusfanfare til pokalen. Alle 27 stykker står nedenfor.
 
 ## Til forældre
 
 - Spillet er lavet til iPad og bruges kun med fingrene. Knapperne er store, og der er ingen tekst at læse.
 - Der er ingen køb, ingen reklamer og ingen ting, der kan købes for at komme hurtigere frem.
 - En runde varer under fire minutter, så det er nemt at stoppe efter en runde eller to.
-- Fremskridt, pokalhylde og album gemmes på enheden og, når man er logget ind, i Stjærspillet.
+- Fremskridt, pokalhylde og album gemmes på enheden, og med login følger de barnets profil.
