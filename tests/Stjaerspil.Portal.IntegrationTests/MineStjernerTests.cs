@@ -114,6 +114,24 @@ public partial class MineStjernerTests(PortalFactory factory) : IClassFixture<Po
     }
 
     [Fact]
+    public async Task The_list_has_all_games_without_a_game_header_and_is_never_cached()
+    {
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Browser().GetAsync("/api/v1/stars", Ct)).StatusCode);
+
+        var client = await PlayerAsync();
+        Assert.Equal("""{"items":[]}""", await client.GetStringAsync("/api/v1/stars", Ct));
+        await StarsAsync(client, 4, "hovedbrud");
+        await StarsAsync(client, 9, "kun-i-appen");
+        await StarsAsync(client, 0, "ingen");
+        await PostAsync(client, "/api/v1/leaderboard", new { points = 5 }, "kun-plads");
+
+        var res = await client.GetAsync("/api/v1/stars", Ct);
+        Assert.Contains("no-store", res.Headers.CacheControl?.ToString());
+        Assert.Equal("""{"items":[{"game":"hovedbrud","rank":null,"stars":4},{"game":"kun-i-appen","rank":null,"stars":9},{"game":"kun-plads","rank":1,"stars":null}]}""",
+            await res.Content.ReadAsStringAsync(Ct));
+    }
+
+    [Fact]
     public async Task Deleting_the_account_removes_the_stars()
     {
         var client = await PlayerAsync();
@@ -124,6 +142,8 @@ public partial class MineStjernerTests(PortalFactory factory) : IClassFixture<Po
         var accountId = (await db.Profiles.SingleAsync(p => p.Id == profileId, Ct)).AccountId;
         Assert.True(await scope.ServiceProvider.GetRequiredService<AccountService>().DeleteAccountAsync(accountId, Ct));
         Assert.False(await db.StarCounts.AnyAsync(s => s.Game == "slettes", Ct));
+        // Login-cookien ligger der stadig, men åbner intet mere.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/v1/stars", Ct)).StatusCode);
     }
 
     [GeneratedRegex(@"\b\d{6}\b")]
