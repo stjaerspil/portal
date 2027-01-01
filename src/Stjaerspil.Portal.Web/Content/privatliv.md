@@ -21,8 +21,8 @@ Alt er gratis, uden reklamer, og det bliver ved med at være sådan.
 - **Hilsner mellem spillere** (fx et hjerte til en andens gård). En hilsen er et fast billede uden tekst og slettes efter 14 dage.
 - **Point på ranglister** (fx bedste runde i Hullet). Andre ser kun figuren og pointtallet, og navnet kun hvis I har sagt ja til det.
 - **Stjerner i spillene.** Hvor mange stjerner barnet har i hvert spil. Kun barnet og I kan se tallet, på siden "Mine stjerner".
-- **Spillede runder.** Når en runde er slut, gemmer vi spillet, banen, pointtallet og en evt. pokal, så vi kan se, hvor meget spillene bruges, og om banerne er for svære. På hjemmesiden sker det også uden login. Så følger et tilfældigt nummer for enheden med, som ikke kan føres tilbage til jer, og ingen IP-adresse. Runderne slettes efter 12 måneder.
-- **Besøg i spillene.** Når et spil åbnes, gemmer vi hvilket spil, hvornår, hvor længe det er fremme på skærmen, og om der er logget ind, men ikke hvem. På hjemmesiden sker det også uden login. Det samme tilfældige nummer for enheden følger med, så vi kan se, hvor mange forskellige enheder der spiller. Ingen IP-adresse. Besøgene slettes efter 12 måneder.
+- **Spillede runder.** Når en runde er slut, gemmer vi spillet, banen, pointtallet og en evt. pokal, så vi kan se, hvor meget spillene bruges, og om banerne er for svære. Det sker også uden login. På hjemmesiden følger så et tilfældigt nummer for enheden med, som ikke kan føres tilbage til jer, og ingen IP-adresse. Runderne slettes efter 12 måneder.
+- **Besøg i spillene.** Når et spil åbnes, gemmer vi hvilket spil, hvornår, hvor længe det er fremme på skærmen, og om der er logget ind, men ikke hvem. Det sker også uden login. På hjemmesiden følger det samme tilfældige nummer for enheden med, så vi kan se, hvor mange forskellige enheder der spiller. Ingen IP-adresse. Besøgene slettes efter 12 måneder.
 
 - **Teknisk log over login.** Når der sendes en kode, gemmer vi nummer, tidspunkt og IP-adresse for at forhindre misbrug. Koden slettes efter et døgn og loggen efter 90 dage.
 
@@ -32,10 +32,10 @@ Vi sælger og deler aldrig jeres oplysninger. Mobilnummeret kan ikke ses af andr
 
 Appen er ved at blive prøvet og kan ikke hentes af alle endnu. Den bruger den samme konto som hjemmesiden, og det samme gælder for jeres oplysninger.
 
-- **Uden login** bliver alt på enheden. Appen sender intet til os.
+- **Uden login** bliver børnenes spil på enheden. Appen sender kun, at der er spillet, se "Besøg og runder" herunder.
 - **Med login** gemmer appen listen over jeres spillere på enheden, så børnene også kan spille uden net. Det, et barn gemmer, deler og får af point og stjerner, sendes til os som på hjemmesiden.
 - **Logger I ud,** bliver børnenes spil liggende skjult på enheden, til I logger ind igen. Sletter I et barn, forsvinder barnets spil også fra appen, næste gang den henter listen over jeres spillere. Sletter I hele kontoen i appen, slettes børnenes spil på den enhed med det samme. Sletter I kontoen på hjemmesiden, sker det, næste gang appen er på nettet og stadig er logget ind. Har I logget ud i appen først, eller har den ikke været på nettet i et halvt år, skal I selv slette appen fra enheden.
-- **Besøg og runder:** Er der logget ind og valgt en spiller, tæller appen, hvilket spil der er åbnet, hvornår og hvor længe, spillede runder med pointtal og pokal, og om det er en iPad eller iPhone. Den sender ikke, hvem der spiller, og hverken konto eller et fast nummer for enheden. Uden net gemmes tallene på enheden i op til 30 dage og sendes senere. Hos os slettes de efter 12 måneder.
+- **Besøg og runder:** Appen tæller, også uden login, hvilket spil der er åbnet, hvornår og hvor længe, spillede runder med pointtal og pokal, og om det er en iPad eller iPhone. Den sender ikke, hvem der spiller, og hverken konto eller et fast nummer for enheden. Uden net gemmes tallene på enheden i op til 30 dage og sendes senere. Hos os slettes de efter 12 måneder.
 - Ingen reklame og ingen sporing.
 
 ## Cookies
