@@ -143,6 +143,26 @@ public partial class StatedPlayerTests(PortalFactory factory) : IClassFixture<Po
         Assert.Equal(f.Bear, await DbAsync(db => db.GameRounds.Where(r => r.Points == 9).Select(r => r.ProfileId).SingleAsync(Ct)));
     }
 
+    [Fact]
+    public async Task Own_stars_and_best_places_are_only_the_stated_players()
+    {
+        var f = await FamilyAsync();
+        var other = await FamilyAsync();
+        await ChooseAsync(f.Client, f.Fox);
+        await OkAsync(await SendAsync(other.Client, HttpMethod.Post, "/api/v1/stars", other.Bear.ToString(), new { stars = 50 }));
+        await OkAsync(await SendAsync(f.Client, HttpMethod.Post, "/api/v1/stars", f.Fox.ToString(), new { stars = 3 }));
+        await OkAsync(await SendAsync(f.Client, HttpMethod.Post, "/api/v1/stars", f.Bear.ToString(), new { stars = 8 }));
+        // Bjørnen er nummer 2 på bane 801 og nummer 1 på bane 802: den bedste plads gælder.
+        foreach (var (player, points, level) in new[] { (f.Fox, 90, 801), (f.Bear, 40, 801), (f.Bear, 20, 802) })
+            await OkAsync(await SendAsync(f.Client, HttpMethod.Post, "/api/v1/leaderboard", player.ToString(), new { points, level }));
+
+        async Task<string> StarsAsync(Guid? player) =>
+            (await OkAsync(await SendAsync(f.Client, HttpMethod.Get, "/api/v1/stars", player?.ToString()))).GetRawText();
+        Assert.Equal("""{"items":[{"game":"gaard","rank":1,"stars":8}]}""", await StarsAsync(f.Bear));
+        Assert.Equal("""{"items":[{"game":"gaard","rank":1,"stars":3}]}""", await StarsAsync(null));
+        Assert.Equal("""{"items":[]}""", await StarsAsync(f.Adult));
+    }
+
     // ---------- Forkert spiller ----------
 
     [Fact]
@@ -154,7 +174,7 @@ public partial class StatedPlayerTests(PortalFactory factory) : IClassFixture<Po
         var id = other.Fox.ToString();
 
         await AssertUnknownPlayerAsync(await SaveAsync(mine.Client, other.Fox, "overskrevet"));
-        foreach (var url in new[] { "/api/v1/mig", Saved, "/api/v1/gemt", "/api/v1/indhold", "/api/v1/vindue", "/api/v1/hilsner", "/api/v1/leaderboard" })
+        foreach (var url in new[] { "/api/v1/mig", Saved, "/api/v1/gemt", "/api/v1/indhold", "/api/v1/vindue", "/api/v1/hilsner", "/api/v1/leaderboard", "/api/v1/stars" })
             await AssertUnknownPlayerAsync(await SendAsync(mine.Client, HttpMethod.Get, url, id));
         await AssertUnknownPlayerAsync(await SendAsync(mine.Client, HttpMethod.Delete, Saved, id));
         await AssertUnknownPlayerAsync(await SendAsync(mine.Client, HttpMethod.Post, "/api/v1/stars", id, new { stars = 1 }));
@@ -224,6 +244,7 @@ public partial class StatedPlayerTests(PortalFactory factory) : IClassFixture<Po
             Assert.Equal(HttpStatusCode.Unauthorized, (await SendAsync(client, HttpMethod.Get, Saved, f.Fox.ToString())).StatusCode);
             Assert.Equal(HttpStatusCode.Unauthorized, (await SaveAsync(client, f.Fox, "ny")).StatusCode);
             Assert.Equal(HttpStatusCode.Unauthorized, (await SendAsync(client, HttpMethod.Get, "/api/v1/players")).StatusCode);
+            Assert.Equal(HttpStatusCode.Unauthorized, (await SendAsync(client, HttpMethod.Get, "/api/v1/stars", f.Fox.ToString())).StatusCode);
             var me = await MeAsync(client, f.Fox);
             Assert.False(me.GetProperty("loggedIn").GetBoolean());
             Assert.Equal(JsonValueKind.Null, me.GetProperty("player").ValueKind);

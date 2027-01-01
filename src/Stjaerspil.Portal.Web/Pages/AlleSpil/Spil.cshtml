@@ -20,7 +20,7 @@
     <p class="spilside-spil"><a class="button" href="@Model.Game.Url" aria-label="Spil @Model.Game.Title">▶ Spil</a></p>
     @if (Model.Game.InspiredBy is { } original)
     {
-        <p class="spilside-inspireret" data-testid="inspireret">Inspireret af <strong>@original</strong>. Tak for idéen! Grafikken og figurerne har vi selv lavet.</p>
+        <p class="spilside-inspireret" data-testid="inspireret">Inspireret af <strong>@original</strong>. Tak for idéen!</p>
     }
     @if (Model.Game.IdeaDrawing is { } drawing)
     {

@@ -213,7 +213,9 @@ public class AlleSpilTests(PortalFactory factory) : IClassFixture<PortalFactory>
         Assert.Contains("src=\"/img/spil/gaard-1.jpg\"", html);
         Assert.Contains("<table>", html);
         Assert.Contains("Lirekassemanden", html);
-        Assert.Contains("Inspireret af <strong>Hay Day fra Supercell og FarmVille fra Zynga</strong>", html);
+        Assert.Contains("Inspireret af <strong>Hay Day fra Supercell og FarmVille fra Zynga</strong>. Tak for idéen!</p>", html);
+        // Et barns alder må aldrig stå på en offentlig side
+        Assert.Contains("indtalt af et barn, ", html);
         Assert.Contains("<audio controls preload=\"none\" src=\"/musik/gaard/gaarden.mp3\"", html);
         Assert.Contains("href=\"/spil/bondegaarden/\"", html);
         Assert.DoesNotContain("<script>", html);

@@ -80,7 +80,7 @@ i baggrunden. Lyden kommer fra der, hvor toget er.
 ### Gem kortet og send det til Borgmesteren
 
 Kortet gemmes hele tiden på enheden. Et barn med login kan gemme flere kort i "Mine kort" og hente dem igen, og sende
-et kort til Borgmesteren. Indsendte kort ses af den voksne admin i portalen.
+et kort til Borgmesteren. En voksen hos Stjær Spillet ser de kort, der sendes ind.
 
 ## Til forældre
 
