@@ -336,6 +336,10 @@ namespace Stjaerspil.Portal.Infrastructure.Persistence.Migrations
                     b.Property<int>("Level")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Platform")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
                     b.Property<long>("Points")
                         .HasColumnType("bigint");
 
@@ -374,6 +378,10 @@ namespace Stjaerspil.Portal.Infrastructure.Persistence.Migrations
 
                     b.Property<bool>("LoggedIn")
                         .HasColumnType("boolean");
+
+                    b.Property<string>("Platform")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
 
                     b.Property<int>("Seconds")
                         .HasColumnType("integer");

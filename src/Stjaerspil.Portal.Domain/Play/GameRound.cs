@@ -32,6 +32,16 @@ public sealed class GameRound
         CreatedAt = now;
     }
 
+    /// <summary>En runde i appen. Hverken enhed eller profil gemmes.</summary>
+    /// <param name="id">Et tilfældigt nummer fra appen, så runden kun tæller én gang, selv om den sendes igen.</param>
+    /// <param name="playedAt">Hvornår runden sluttede. Det kan være sendt længe efter.</param>
+    public static GameRound FromApp(Guid id, string game, string platform, int level, long points, string? trophy, DateTimeOffset playedAt)
+    {
+        if (id == Guid.Empty) throw new ArgumentException("Ugyldigt id.", nameof(id));
+        if (!Play.Platform.IsApp(platform)) throw new ArgumentException("Ugyldig platform.", nameof(platform));
+        return new(game, level, points, trophy, null, null, playedAt) { Id = id, Platform = platform };
+    }
+
     public Guid Id { get; private set; }
     public string Game { get; private set; } = "";
 
@@ -45,6 +55,9 @@ public sealed class GameRound
 
     /// <summary>Et tilfældigt id, spillet har lavet på enheden. Kan ikke føres tilbage til en person.</summary>
     public Guid? DeviceId { get; private set; }
+
+    /// <summary>"ipad" eller "iphone". Null: hjemmesiden.</summary>
+    public string? Platform { get; private set; }
 
     public Guid? ProfileId { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }

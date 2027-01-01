@@ -294,9 +294,9 @@ public partial class AdminTests(PortalFactory factory) : IClassFixture<PortalFac
         req.Headers.Add("Origin", "https://stjaerspillet.dk"); req.Headers.Add("X-Stjaer-Spil", "admin-runder");
         Assert.Equal(HttpStatusCode.NoContent, (await guest.SendAsync(req, Ct)).StatusCode);
 
-        var html = await (await AdminAsync()).GetStringAsync("/admin/runder", Ct);
-        Assert.Contains("<td data-label=\"Spil\">admin-runder</td><td data-label=\"Bane\">3</td><td data-label=\"Runder\">1</td><td data-label=\"Enheder\">1</td>"
-            + "<td data-label=\"Spillere\">0</td><td data-label=\"Median\">1234</td><td data-label=\"90 %\">1234</td><td data-label=\"Pokaler\">guld 1</td>", html);
+        var html = WebUtility.HtmlDecode(await (await AdminAsync()).GetStringAsync("/admin/runder", Ct));
+        Assert.Contains("<td data-label=\"Spil\">admin-runder</td><td data-label=\"Bane\">3</td><td data-label=\"Runder\">1</td><td data-label=\"Enheder på hjemmesiden\">1</td>"
+            + "<td data-label=\"Spillere på hjemmesiden\">0</td><td data-label=\"Median\">1234</td><td data-label=\"90 %\">1234</td><td data-label=\"Pokaler\">guld 1</td>", html);
     }
 
     [Fact]
@@ -323,9 +323,9 @@ public partial class AdminTests(PortalFactory factory) : IClassFixture<PortalFac
         foreach (var url in new[] { "/admin/statistik", "/admin/statistik?dage=5000", "/admin/statistik?dage=30" })
         {
             var html = WebUtility.HtmlDecode(await admin.GetStringAsync(url, Ct));
-            Assert.Contains("<strong>2 enheder</strong> har åbnet et spil 4 gange og spillet i 1 t. 2 min. Af enhederne har 1 været logget ind, og 1 har ikke.", html);
+            Assert.Contains("<strong>Der er åbnet et spil 4 gange</strong> og spillet i 1 t. 2 min. Det er 2 enheder på hjemmesiden. 1 af dem har været logget ind, og 1 har ikke.", html);
             Assert.Contains("<td data-label=\"Spil\">Ormen</td><td data-label=\"Spilletid\">1 t. 2 min.</td><td data-label=\"Starter\">3</td>"
-                + "<td data-label=\"Enheder\">2</td><td data-label=\"Med login\">1</td><td data-label=\"Uden login\">1</td>", html);
+                + "<td data-label=\"Enheder på hjemmesiden\">2</td><td data-label=\"Med login\">1</td><td data-label=\"Uden login\">1</td>", html);
             Assert.Contains("<td data-label=\"Spil\">ukendt-spil</td><td data-label=\"Spilletid\">10 sek.</td>", html);
             Assert.Contains("<td data-label=\"Mest spillet\">Ormen</td>", html);
             Assert.Matches("Ikke åbnet: [^<]*Bondegården", html);

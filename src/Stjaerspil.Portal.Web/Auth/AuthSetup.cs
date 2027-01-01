@@ -16,6 +16,8 @@ public static class AuthSetup
     /// <summary>Besøg (/api/v1/visits): højst så mange pr. IP pr. 10 minutter. En hel skole kan sidde bag samme IP.</summary>
     public const string VisitRateLimit = "besoeg";
     public const int MaxVisitReportsPerIpPer10Minutes = 2000;
+    /// <summary>Statistik fra appen (/api/v1/app): for sig, så en kø, der tømmes, ikke bruger af hjemmesidens.</summary>
+    public const string AppStatsRateLimit = "app";
 
     public static IServiceCollection AddPortalAuth(this IServiceCollection services, IConfiguration configuration, IHostEnvironment env)
     {
@@ -61,6 +63,9 @@ public static class AuthSetup
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = MaxRoundsPerIpPer10Minutes, Window = TimeSpan.FromMinutes(10), QueueLimit = 0 }));
             o.AddPolicy(VisitRateLimit, ctx => RateLimitPartition.GetFixedWindowLimiter(
                 "besoeg:" + (IpKey.For(ctx.Connection.RemoteIpAddress) ?? "ukendt"),
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = MaxVisitReportsPerIpPer10Minutes, Window = TimeSpan.FromMinutes(10), QueueLimit = 0 }));
+            o.AddPolicy(AppStatsRateLimit, ctx => RateLimitPartition.GetFixedWindowLimiter(
+                "app:" + (IpKey.For(ctx.Connection.RemoteIpAddress) ?? "ukendt"),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = MaxVisitReportsPerIpPer10Minutes, Window = TimeSpan.FromMinutes(10), QueueLimit = 0 }));
             o.OnRejected = async (ctx, ct) =>
             {

@@ -46,11 +46,37 @@ public sealed class RoundService(IPortalDbContext db, TimeProvider clock)
         return RoundStatus.Saved;
     }
 
+    /// <summary>
+    /// En runde i appen, der sluttede for <paramref name="age"/> sekunder siden. Falsk, hvis tallene er ugyldige. Den samme runde igen er i orden
+    /// og tæller ikke: så var det kun svaret, der blev væk. Der er ingen ventetid, for en kø må gerne tømmes på én gang.
+    /// </summary>
+    public async Task<bool> SubmitAppAsync(string game, Guid round, string platform, RoundInput input, int age, CancellationToken ct)
+    {
+        if (round == Guid.Empty || !Platform.IsApp(platform) || !GameRound.IsValidLevel(input.Level) || !Score.IsValidPoints(input.Points)
+            || !GameRound.IsValidTrophy(input.Trophy) || !Platform.IsValidAge(age))
+            return false;
+        if (await db.GameRounds.AnyAsync(r => r.Id == round, ct)) return true;
+        db.GameRounds.Add(GameRound.FromApp(round, game, platform, input.Level, input.Points, input.Trophy, clock.GetUtcNow().AddSeconds(-age)));
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            // Den samme runde to gange på én gang: den anden nåede først.
+            db.ChangeTracker.Clear();
+            if (!await db.GameRounds.AnyAsync(r => r.Id == round, ct)) throw;
+        }
+        return true;
+    }
+
     /// <summary>Statistik pr. spil og bane for runderne de seneste <paramref name="days"/> dage.</summary>
-    public async Task<IReadOnlyList<RoundStats>> StatsAsync(int days, CancellationToken ct)
+    /// <param name="platform">"web", "ipad" eller "iphone". Null: alle.</param>
+    public async Task<IReadOnlyList<RoundStats>> StatsAsync(int days, string? platform, CancellationToken ct)
     {
         var since = clock.GetUtcNow().AddDays(-days);
         var rounds = await db.GameRounds.AsNoTracking().Where(r => r.CreatedAt >= since)
+            .Where(r => platform == null || (r.Platform ?? Platform.Web) == platform)
             .Select(r => new { r.Game, r.Level, r.Points, r.Trophy, r.DeviceId, r.ProfileId })
             .ToListAsync(ct);
         return rounds

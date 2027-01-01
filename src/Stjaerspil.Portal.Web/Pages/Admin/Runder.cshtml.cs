@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Mvc;
 using Stjaerspil.Portal.Application.Play;
+using Stjaerspil.Portal.Domain.Play;
 
 namespace Stjaerspil.Portal.Web.Pages.Admin;
 
@@ -7,9 +9,21 @@ public sealed class RunderModel(RoundService rounds) : AdminPageModel
 {
     public const int Days = 30;
 
+    [BindProperty(SupportsGet = true, Name = "platform")]
+    public string? Chosen { get; set; }
+
+    public PlatformNav Nav => new("/admin/runder", Chosen);
+
+    /// <summary>Kun hjemmesiden kan tælle enheder og spillere.</summary>
+    public bool HasDevices => !Platform.IsApp(Chosen);
+
     public IReadOnlyList<RoundStats> Stats { get; private set; } = [];
 
-    public async Task OnGetAsync(CancellationToken ct) => Stats = await rounds.StatsAsync(Days, ct);
+    public async Task OnGetAsync(CancellationToken ct)
+    {
+        Chosen = PlatformNav.Known(Chosen);
+        Stats = await rounds.StatsAsync(Days, Chosen, ct);
+    }
 
     public static string TrophyText(IReadOnlyDictionary<string, int> trophies) =>
         trophies.Count == 0 ? "–" : string.Join(", ", trophies.OrderBy(t => t.Key).Select(t => $"{TrophyName(t.Key)} {t.Value}"));

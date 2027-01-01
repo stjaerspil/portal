@@ -1,0 +1,7 @@
+@model Stjaerspil.Portal.Web.Pages.Admin.PlatformNav
+<nav class="admin-nav" aria-label="Platform">
+    @foreach (var (key, name) in PlatformNav.Choices)
+    {
+        <a class="link" href="@Model.Url(key)" aria-current="@(key == Model.Chosen ? "page" : null)">@name</a>
+    }
+</nav>
