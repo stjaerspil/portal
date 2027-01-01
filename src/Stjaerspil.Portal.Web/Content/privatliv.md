@@ -17,12 +17,12 @@ Alt er gratis, uden reklamer, og det bliver ved med at være sådan.
 - **Den valgte figur** (avatar).
 - **Baner og tegninger, barnet sender til Borgmesteren.** De bliver først synlige for andre, når vi har godkendt dem.
 - **Gemte spil.** Hvor langt barnet er nået i et spil (fx sin gård), så det kan fortsætte på en anden enhed. Kun barnet selv kan se det.
-- **Det barnet bygger og viser frem** (gården i Bondegården, som andre børn kan besøge, og de baner i Stjær Tivoli, barnet vælger at dele). Det kan ses af andre med det samme, uden at vi har godkendt det. Andre ser figuren og det byggede, aldrig fri tekst, og navnet kun hvis I har sagt ja til det, og vi har godkendt det. På "Min side" kan I for hver spiller slå fra, at andre må se det. Så sletter vi også den gård, andre kunne besøge, senest efter 15 dage. Barnets egen gemte gård bliver.
+- **Det barnet bygger og viser frem** (gården i Bondegården, som andre børn kan besøge, og de baner i Stjær Tivoli, barnet vælger at dele). Det kan ses af andre med det samme, uden at vi har godkendt det. Andre ser figuren og det byggede, aldrig fri tekst, og navnet kun hvis I har sagt ja til det, og vi har godkendt det. På "Min side" kan I for hver spiller slå fra, at andre må se det. Så sletter vi også den gård, andre kunne besøge, senest efter 15 dage. Barnets egen gemte gård bliver. Delte baner i Stjær Tivoli skjules for andre, men slettes ikke.
 - **Hilsner mellem spillere** (fx et hjerte til en andens gård). En hilsen er et fast billede uden tekst og slettes efter 14 dage.
 - **Point på ranglister** (fx bedste runde i Hullet). Andre ser kun figuren og pointtallet, og navnet kun hvis I har sagt ja til det.
 - **Stjerner i spillene.** Hvor mange stjerner barnet har i hvert spil. Kun barnet og I kan se tallet, på siden "Mine stjerner".
-- **Spillede runder.** Når en runde er slut, gemmer vi spillet, banen, pointtallet og en evt. pokal, så vi kan se, hvor meget spillene bruges, og om banerne er for svære. Det sker også uden login. Så følger et tilfældigt nummer for enheden med, som ikke kan føres tilbage til jer, og ingen IP-adresse. Runderne slettes efter 12 måneder.
-- **Besøg i spillene.** Når et spil åbnes, gemmer vi hvilket spil, hvornår, hvor længe det er fremme på skærmen, og om der er logget ind, men ikke hvem. Det sker også uden login. Det samme tilfældige nummer for enheden følger med, så vi kan se, hvor mange forskellige enheder der spiller. Ingen IP-adresse. Besøgene slettes efter 12 måneder.
+- **Spillede runder.** Når en runde er slut, gemmer vi spillet, banen, pointtallet og en evt. pokal, så vi kan se, hvor meget spillene bruges, og om banerne er for svære. På hjemmesiden sker det også uden login. Så følger et tilfældigt nummer for enheden med, som ikke kan føres tilbage til jer, og ingen IP-adresse. Runderne slettes efter 12 måneder.
+- **Besøg i spillene.** Når et spil åbnes, gemmer vi hvilket spil, hvornår, hvor længe det er fremme på skærmen, og om der er logget ind, men ikke hvem. På hjemmesiden sker det også uden login. Det samme tilfældige nummer for enheden følger med, så vi kan se, hvor mange forskellige enheder der spiller. Ingen IP-adresse. Besøgene slettes efter 12 måneder.
 
 - **Teknisk log over login.** Når der sendes en kode, gemmer vi nummer, tidspunkt og IP-adresse for at forhindre misbrug. Koden slettes efter et døgn og loggen efter 90 dage.
 
@@ -34,8 +34,8 @@ Appen er ved at blive prøvet og kan ikke hentes af alle endnu. Den bruger den s
 
 - **Uden login** bliver alt på enheden. Appen sender intet til os.
 - **Med login** gemmer appen listen over jeres spillere på enheden, så børnene også kan spille uden net. Det, et barn gemmer, deler og får af point og stjerner, sendes til os som på hjemmesiden.
-- **Logger I ud,** bliver børnenes spil liggende skjult på enheden, til I logger ind igen. Sletter I et barn, forsvinder barnets spil også fra appen, næste gang den henter listen over jeres spillere. Sletter I hele kontoen i appen, slettes børnenes spil på den enhed med det samme. Sletter I kontoen på hjemmesiden, skal I selv slette appen fra de enheder, hvor I har været logget ind.
-- Appen tæller endnu ikke spillede runder og besøg, som hjemmesiden gør.
+- **Logger I ud,** bliver børnenes spil liggende skjult på enheden, til I logger ind igen. Sletter I et barn, forsvinder barnets spil også fra appen, næste gang den henter listen over jeres spillere. Sletter I hele kontoen i appen, slettes børnenes spil på den enhed med det samme. Sletter I kontoen på hjemmesiden, sker det, næste gang appen er på nettet og stadig er logget ind. Har I logget ud i appen først, eller har den ikke været på nettet i et halvt år, skal I selv slette appen fra enheden.
+- **Besøg og runder:** Er der logget ind og valgt en spiller, tæller appen, hvilket spil der er åbnet, hvornår og hvor længe, spillede runder med pointtal og pokal, og om det er en iPad eller iPhone. Den sender ikke, hvem der spiller, og hverken konto eller et fast nummer for enheden. Uden net gemmes tallene på enheden i op til 30 dage og sendes senere. Hos os slettes de efter 12 måneder.
 - Ingen reklame og ingen sporing.
 
 ## Cookies
@@ -44,7 +44,7 @@ Vi bruger kun nødvendige cookies: én som holder jer logget ind i 6 måneder, o
 
 ## Sletning
 
-Under "Min side" kan I slette kontoen. Så sletter vi mobilnummer, navn, fødselsår og figur med det samme. Gemte spil, det byggede, point, stjerner og hilsner slettes også, og spillede runder mister koblingen til kontoen. Godkendte baner bliver liggende, men uden navn.
+Under "Min side" kan I slette kontoen. Så sletter vi mobilnummer, navn, fødselsår og figur med det samme. Gemte spil, det byggede, point, stjerner og hilsner slettes også, og spillede runder mister koblingen til kontoen. Godkendte baner bliver liggende, men uden navn. Vi husker et tilfældigt nummer for hvert login i højst 6 måneder, kun så appen kan få at vide, at kontoen er slettet.
 
 ## Dine rettigheder
 
