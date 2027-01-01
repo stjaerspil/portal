@@ -23,16 +23,16 @@ Går toget i stå på en høj bakke, triller det baglæns, og stemmen hjælper b
 | Tunnel | Kører gennem et bjerg |
 | Vand | Sprøjter, når toget kører igennem |
 
+Malerrullen giver banen nye farver, og månen gør det til aften med lys på hele banen.
+
 ## Pynt i parken
 
 Et tryk på pynteknappen åbner en hylde. Vælg noget, og tryk på jorden. Det kan trækkes et andet sted hen og tages væk igen.
 
-- **Dyr fra Dinosaurmuseet:** T. rex, triceratops, stegosaurus, spinosaurus, ankylosaurus, langhals, andenæbsdino og mammut. De kigger efter toget
+- **Dyr fra Dinomuseet:** T. rex, triceratops, stegosaurus, spinosaurus, ankylosaurus, langhals, andenæbsdino og mammut. De kigger efter toget
   og brøler, når det kører forbi.
 - **Bygninger:** pariserhjul, karrusel, cirkustelt, slot, vulkan og isbod. Om aftenen er der lys i dem.
 - **Træer.**
-
-Malerrullen giver banen nye farver, og månen gør det til aften med lys på hele banen.
 
 ## Gemte baner
 
