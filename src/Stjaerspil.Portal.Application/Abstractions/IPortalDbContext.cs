@@ -15,6 +15,7 @@ public interface IPortalDbContext
     DbSet<LoginCode> LoginCodes { get; }
     DbSet<SmsMessage> SmsMessages { get; }
     DbSet<LoginSession> LoginSessions { get; }
+    DbSet<DeletedSession> DeletedSessions { get; }
     DbSet<ContentItem> ContentItems { get; }
     DbSet<SavedState> SavedStates { get; }
     DbSet<Showcase> Showcases { get; }

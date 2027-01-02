@@ -16,6 +16,7 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
     public DbSet<LoginCode> LoginCodes => Set<LoginCode>();
     public DbSet<SmsMessage> SmsMessages => Set<SmsMessage>();
     public DbSet<LoginSession> LoginSessions => Set<LoginSession>();
+    public DbSet<DeletedSession> DeletedSessions => Set<DeletedSession>();
     public DbSet<ContentItem> ContentItems => Set<ContentItem>();
     public DbSet<SavedState> SavedStates => Set<SavedState>();
     public DbSet<Showcase> Showcases => Set<Showcase>();
