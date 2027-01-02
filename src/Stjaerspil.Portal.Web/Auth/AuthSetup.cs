@@ -8,6 +8,8 @@ namespace Stjaerspil.Portal.Web.Auth;
 
 public static class AuthSetup
 {
+    /// <summary>I HttpContext.Items: nummeret på et ægte login, der ikke gælder mere.</summary>
+    public const string RejectedSession = "afvist-login";
     public const string LoginRateLimit = "login";
     public const string DeleteRateLimit = "slet";
     /// <summary>Spillede runder (/api/v1/rounds): højst så mange pr. IP pr. 10 minutter, kun i hukommelsen.</summary>
@@ -85,6 +87,8 @@ public static class AuthSetup
         var active = sessionId is { } id ? await sessions.ValidateAsync(id, context.HttpContext.RequestAborted) : null;
         if (active is null || active.AccountId != context.Principal?.GetAccountId())
         {
+            // Kun PlayerApi bruger det, til at se, om kontoen er slettet.
+            if (sessionId is { } rejected) context.HttpContext.Items[RejectedSession] = rejected;
             context.RejectPrincipal();
             await context.HttpContext.SignOutAsync(PortalClaims.Scheme);
             return;

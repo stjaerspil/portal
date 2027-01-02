@@ -12,7 +12,7 @@ using Stjaerspil.Portal.Infrastructure.Persistence;
 namespace Stjaerspil.Portal.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(PortalDbContext))]
-    [Migration("20270101141042_StatsPlatform")]
+    [Migration("20270102093813_StatsPlatform")]
     partial class StatsPlatform
     {
         /// <inheritdoc />
@@ -195,6 +195,19 @@ namespace Stjaerspil.Portal.Infrastructure.Persistence.Migrations
                     b.HasIndex("Game", "Type", "Status");
 
                     b.ToTable("content_items", (string)null);
+                });
+
+            modelBuilder.Entity("Stjaerspil.Portal.Domain.Login.DeletedSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("deleted_sessions", (string)null);
                 });
 
             modelBuilder.Entity("Stjaerspil.Portal.Domain.Login.LoginCode", b =>

@@ -21,7 +21,7 @@ medmindre det står under "Findes IKKE endnu".
 | Statistik: hver spillet runde, også uden login | Ja | `POST /api/v1/rounds` / `Stjaer.sendRunde` |
 | Statistik fra appen til iPad og iPhone | Ja | `POST /api/v1/app/visits` og `/api/v1/app/rounds` |
 | Statistik: hvor mange der åbner spillet, og hvor længe | Ja | Sker af sig selv, når SDK'en er indlæst (`POST /api/v1/visits`) |
-| Stjerner på tværs af spil (siden "Mine stjerner") | Ja | `POST /api/v1/stars` / `Stjaer.sendStjerner` |
+| Stjerner på tværs af spil (siden "Mine stjerner") | Ja | `POST /api/v1/stars` / `Stjaer.sendStjerner`. Appen henter dem med `GET /api/v1/stars` |
 | Privat gemt spiltilstand (savegame, fremskridt), som følger profilen til en anden enhed | Ja | `/api/v1/gemt` / `Stjaer.hentGemt/gemGemt/sletGemt/gemtListe` |
 | Offentligt "vindue" pr. profil (fx en gård, andre kan besøge), uden godkendelse | Ja | `/api/v1/vindue` / `Stjaer.gemVindue/hentVinduer/hentVindue/mitVindue/sletVindue` |
 | Hilsner mellem spillere (faste koder, ingen tekst) | Ja | `/api/v1/vindue/{id}/hilsen`, `/api/v1/hilsner` / `Stjaer.sendHilsen/hentHilsner` |
@@ -205,6 +205,9 @@ Til appens egen "Hvem spiller?". Kræver login, ellers `401`. Spil på hjemmesid
 - Den voksne står først, og så børnene i den rækkefølge, de er oprettet. Er der ingen spillere endnu, er listen tom.
 - `name` er med, også når det ikke må vises for andre. **Brug det kun til valget.** I spillet gælder `player.name` fra `/mig`.
 - Der er aldrig fødselsår, mobilnummer eller indstillinger i svaret.
+- **Er hele kontoen slettet**, er svaret stadig `401`, men med `{ "fejl": "...", "kode": "konto-slettet" }`. Det er det samme hver gang, til loginet
+  alligevel var udløbet. Kun dette svar må få appen til at slette børnenes spil på enheden. Et `401` uden koden er et login, der er udløbet, logget ud
+  eller spærret, og så slettes intet.
 
 ## Log ud på denne enhed: `DELETE /api/v1/session`
 
@@ -498,6 +501,19 @@ står øverst. Kræver login.
 ```js
 await Stjaer.sendStjerner(37);
 ```
+
+### Hent dem: `GET /api/v1/stars`
+
+Til appens egen "Mine stjerner". Kun den valgte spillers egne tal (eller den i `X-Stjaer-Spiller`). Kræver login, ellers `401`. `X-Stjaer-Spil` er
+ikke nødvendig.
+
+```json
+{ "items": [{ "game": "hole", "rank": 1, "stars": 12 }, { "game": "hovedbrud", "rank": null, "stars": 30 }] }
+```
+
+- `game` er spillets faste navn. `rank` er den bedste plads på en af spillets ranglister. `rank` eller `stars` er `null`, når der ingen er.
+- Spil uden plads og uden stjerner er ikke med. Har barnet ingen, er `items` tom.
+- Spil, der ikke er på hjemmesidens kort, er også med. Appen viser selv kun dem, der kan åbnes dér.
 
 ## Spillede runder: `POST /api/v1/rounds`
 

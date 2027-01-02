@@ -1,4 +1,5 @@
 using Stjaerspil.Portal.Application.Accounts;
+using Stjaerspil.Portal.Application.Login;
 using Stjaerspil.Portal.Domain.Accounts;
 using Stjaerspil.Portal.Web.Auth;
 
@@ -12,9 +13,15 @@ public static class PlayerApi
 {
     public static void MapPlayerApi(this RouteGroupBuilder api) => api.MapGet("/players", ListAsync);
 
-    private static async Task<IResult> ListAsync(CurrentUser user, ProfileService profiles, CancellationToken ct)
+    /// <summary>Appen sletter børnenes spil på enheden, når den får denne kode, og aldrig ved et andet svar.</summary>
+    public const string AccountDeleted = "konto-slettet";
+
+    private static async Task<IResult> ListAsync(HttpContext http, CurrentUser user, ProfileService profiles, SessionService sessions, CancellationToken ct)
     {
-        if (user.AccountId is not { } accountId) return ContentApi.Error(StatusCodes.Status401Unauthorized, "Log ind først.");
+        if (user.AccountId is not { } accountId)
+            return http.Items[AuthSetup.RejectedSession] is Guid session && await sessions.EndedByAccountDeletionAsync(session, ct)
+                ? Results.Json(new { fejl = "Kontoen er slettet.", kode = AccountDeleted }, statusCode: StatusCodes.Status401Unauthorized)
+                : ContentApi.Error(StatusCodes.Status401Unauthorized, "Log ind først.");
         var all = await profiles.GetProfilesAsync(accountId, ct);
         return Results.Ok(new { items = all.Select(p => new PlayerChoice(p.Id, p.FirstName, Avatars.Url(p.Avatar), p.IsOwner)) });
     }

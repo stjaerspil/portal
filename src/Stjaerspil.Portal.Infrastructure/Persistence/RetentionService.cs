@@ -8,7 +8,7 @@ namespace Stjaerspil.Portal.Infrastructure.Persistence;
 
 /// <summary>
 /// Sletter gamle data: pinkoder efter 1 døgn, SMS-log (nummer og IP) efter 90 dage,
-/// udløbne eller loggede-ud sessioner efter 30 dage, hilsner mellem spillere efter 14 dage, spillede runder og besøg i spillene efter et år,
+/// udløbne eller loggede-ud sessioner efter 30 dage, numre på logins til slettede konti, når loginet alligevel var udløbet, hilsner mellem spillere efter 14 dage, spillede runder og besøg i spillene efter et år,
 /// og gårde, som andre ikke må se.
 /// </summary>
 internal sealed partial class RetentionService(IServiceProvider services, TimeProvider clock, ILogger<RetentionService> logger) : BackgroundService
@@ -41,6 +41,7 @@ internal sealed partial class RetentionService(IServiceProvider services, TimePr
         var sessions = await db.LoginSessions
             .Where(s => s.ExpiresAt < now.AddDays(-30) || s.RevokedAt < now.AddDays(-30))
             .ExecuteDeleteAsync(ct);
+        sessions += await db.DeletedSessions.Where(s => s.ExpiresAt < now).ExecuteDeleteAsync(ct);
         var greetings = await db.Greetings
             .Where(g => g.CreatedAt < now.AddDays(-Domain.Play.Greeting.RetentionDays)).ExecuteDeleteAsync(ct);
         var rounds = await db.GameRounds

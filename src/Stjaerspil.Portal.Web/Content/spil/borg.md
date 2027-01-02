@@ -1,7 +1,7 @@
 ## Det første store spil
 
 Age Of Stjær 1 er det første strategispil på Stjær Spillet. Barnet bygger en by, laver riddere og bueskytter og
-vælter fjendens borge. Spillet kan spilles uden at læse og styres ens med finger og mus. Spillet hed før
+vælter fjendens borge. Spillet kan spilles uden at læse og styres med en finger eller en mus. Spillet hed før
 Borgvogterne.
 
 ## Sådan spilles det
@@ -27,4 +27,4 @@ jordhajer, ørne, aber og lavabamser.
 
 ## Til forældre
 
-- Ingen reklamer, ingen køb, ingen sporing og ingen chat. Al grafik tegnes i koden, og al lyd laves i browseren.
+- Ingen reklamer, ingen køb, ingen sporing og ingen chat. Al grafik og lyd er lavet til spillet.
