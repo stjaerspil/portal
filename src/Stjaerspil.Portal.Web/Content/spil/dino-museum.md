@@ -35,7 +35,7 @@ I istiden møder man dyrene, der levede længe efter dinoerne. Efter hulemalerie
 | Den store hal | Kæmpen Patagotitan, en vægt med ti elefanter, kæmpens fodspor og en flyveøgle, der kan flyve under loftet |
 | Havet | Kæmpehajen Megalodon, Elasmosaurus, en hvaløgle med sin unge, kæmpeskildpadden Archelon, panserfisken Dunkleosteus og ammonitter |
 | Salen | T. rex, Stegosaurus, tænder, dinoæg, en vulkan og et forstenet træ |
-| Det nye rum | Langhals, Triceratops, flyveøgle, havøgle, rav og dinolort |
+| Det nye rum | Langhals, Triceratops, flyveøgle, urfugl, rav og dinolort |
 | Udgravningen | Spinosaurus, Ankylosaurus, Velociraptor, et kæmpe fodspor, en meteorit og en lille dino, man selv børster fri |
 | Værkstedet | Skeletter af en Triceratops, en Stegosaurus og en T. rex, som man selv samler af store knogler, og en scanner, der viser, hvad der er inde i en sten |
 | Rugestuen | Tre æg med en lille langhals, en andenæbsdino og en rovdino med dun |
