@@ -41,7 +41,8 @@ I istiden møder man dyrene, der levede længe efter dinoerne. Efter hulemalerie
 | Rugestuen | Tre æg med en lille langhals, en andenæbsdino og en rovdino med dun |
 | Istiden | Mammut, uldnæsehorn, sabelkat, kæmpehjort, en mammutunge i is og et hulemaleri |
 
-I butikken ved indgangen er der souvenirs, som figuren kan have på rundt i museet.
+I butikken ved indgangen er der souvenirs, som figuren kan have på rundt i museet. I garderoben vælger barnet mellem seks figurer, og bag
+forhænget bliver man til den, man vil være. I hjørnet af foyeren stikker en sulten T. rex hovedet op af gulvet: kast en bøf, når den åbner munden.
 
 ## Er det rigtigt?
 
@@ -52,6 +53,6 @@ enklere, og farverne er gættet, for dem kender ingen.
 
 - Man kan ikke tabe, og der er ingen tid.
 - Der er ingen blod, og de store sammenstød er korte og milde.
-- Med login husker barnets profil, hvad der er set, hvilke skeletter der er samlet, hvilke af kæmpens knogler der er fundet, og hvilken unge der går med.
+- Med login husker barnets profil, hvad der er set, hvilke skeletter der er samlet, hvilke af kæmpens knogler der er fundet, hvilken unge der går med, og hvilken figur barnet har valgt.
 - Fortælleren og al lyd kan slås fra hver for sig i menuen.
 - Ingen reklamer, ingen køb for rigtige penge, ingen sporing og ingen chat.
