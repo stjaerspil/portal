@@ -74,7 +74,7 @@ public static class GameCatalog
             Billeder("adventure", 5), IsNew: true, InspiredBy: "stemningen i Hearthlight") { Id = "adventure", Released = new(2026, 12, 31) },
         new("/spil/dinomuseet/", "Dinomuseet",
             "Køb billet hos den sjove mand, og gå rundt mellem skeletter og fakler. Gå helt tæt på, og se, hvad der skete, da dinoerne levede. Og find de seks knogler, som kæmpen i den store hal mangler.",
-            Billeder("museum", 7), IsNew: true) { Id = "dino-museum", Released = new(2026, 12, 30) },
+            Billeder("museum", 9), IsNew: true) { Id = "dino-museum", Released = new(2026, 12, 30) },
         new("/spil/tivoli/", "Stjær Tivoli",
             "Tegn din egen rutsjebane med fingeren, og kør selv med på forsædet. Træk bakkerne op, sæt loop, skrue, tunnel og vand på, og tænd aftenlyset. Gem banerne, og del dem med andre.",
             Billeder("coaster", 5), IsNew: true, InspiredBy: "RollerCoaster Tycoon af Chris Sawyer") { Id = "coaster", Released = new(2026, 12, 30) },
