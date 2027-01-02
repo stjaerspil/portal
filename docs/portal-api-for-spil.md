@@ -19,6 +19,7 @@ medmindre det står under "Findes IKKE endnu".
 | Godkendelseskø (admin godkender før andre ser det) | Ja | Automatisk. Spillet kan ikke omgå den |
 | Rangliste: hver spillers bedste point i spillet eller pr. bane (top 100) | Ja | `/api/v1/leaderboard` / `Stjaer.sendPoint/hentRangliste` |
 | Statistik: hver spillet runde, også uden login | Ja | `POST /api/v1/rounds` / `Stjaer.sendRunde` |
+| Statistik fra appen til iPad og iPhone | Ja | `POST /api/v1/app/visits` og `/api/v1/app/rounds` |
 | Statistik: hvor mange der åbner spillet, og hvor længe | Ja | Sker af sig selv, når SDK'en er indlæst (`POST /api/v1/visits`) |
 | Stjerner på tværs af spil (siden "Mine stjerner") | Ja | `POST /api/v1/stars` / `Stjaer.sendStjerner`. Appen henter dem med `GET /api/v1/stars` |
 | Privat gemt spiltilstand (savegame, fremskridt), som følger profilen til en anden enhed | Ja | `/api/v1/gemt` / `Stjaer.hentGemt/gemGemt/sletGemt/gemtListe` |
@@ -539,6 +540,18 @@ gøre noget** ud over at indlæse SDK'en. Tallene står under `/admin/statistik`
   `seconds` er tiden, spillet har været fremme på skærmen indtil nu (højst 43200). Tiden kan kun vokse.
 - Svar: 204. 400 ved ugyldige tal. 429 over 2000 meldinger fra samme IP på 10 minutter (tælles kun i hukommelsen).
 - Kontoen og profilen gemmes aldrig, kun om der var logget ind, da besøget begyndte. Ingen IP-adresse. Slettes efter 12 måneder.
+
+## Statistik fra appen: `POST /api/v1/app/visits` og `POST /api/v1/app/rounds`
+
+Kun til appen til iPad og iPhone. Spil på hjemmesiden bruger SDK'en som før. Admin viser tallene samlet og for hver platform.
+
+- Besøg: `{ visit, platform, seconds, age }`. Runde: `{ round, platform, level?, points, trophy?, age }`. `platform` er `"ipad"` eller `"iphone"`.
+- `age` er, hvor mange sekunder siden besøget begyndte, eller runden sluttede, højst 30 dage. Så kan tallene sendes senere med det rigtige
+  tidspunkt, også når enhedens ur går forkert.
+- `visit` og `round` er tilfældige id'er. Det samme må sendes igen og tæller kun én gang; et besøgs tid kan kun vokse.
+- **Send kaldene uden login.** Er der et, læses det ikke. Konto, spiller, enhed og IP-adresse gemmes aldrig, og en runde siger ikke, hvilket besøg den hører til.
+- Svar: 204. 400 ved ugyldige tal: smid dem væk. 404: portalen er for gammel, så gem dem. 429 over 2000 kald fra samme IP på 10 minutter.
+- Slettes efter 12 måneder som de andre.
 
 ## Hvem tæller med i statistikken
 

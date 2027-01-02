@@ -29,13 +29,24 @@ public sealed class GameVisit
         StartedAt = now.AddSeconds(-seconds);
     }
 
+    /// <summary>Et besøg i appen. Hverken enhed eller login gemmes: nummeret er nyt hver gang, så besøg kan ikke bindes sammen.</summary>
+    /// <param name="startedAt">Hvornår besøget begyndte. Det kan være sendt længe efter.</param>
+    public static GameVisit FromApp(Guid id, string game, string platform, int seconds, DateTimeOffset startedAt)
+    {
+        if (!Play.Platform.IsApp(platform)) throw new ArgumentException("Ugyldig platform.", nameof(platform));
+        return new(id, game, null, false, seconds, startedAt) { Platform = platform, StartedAt = startedAt };
+    }
+
     public Guid Id { get; private set; }
     public string Game { get; private set; } = "";
 
     /// <summary>Enhedens tilfældige nummer (samme som ved spillede runder). Null, hvis browseren ikke kan gemme det.</summary>
     public Guid? DeviceId { get; private set; }
 
-    /// <summary>Var der logget ind, da besøget begyndte?</summary>
+    /// <summary>"ipad" eller "iphone". Null: hjemmesiden.</summary>
+    public string? Platform { get; private set; }
+
+    /// <summary>Var der logget ind, da besøget begyndte? Kun hjemmesiden siger det; fra appen er det altid falsk.</summary>
     public bool LoggedIn { get; private set; }
 
     /// <summary>Hvor længe spillet har været fremme på skærmen.</summary>

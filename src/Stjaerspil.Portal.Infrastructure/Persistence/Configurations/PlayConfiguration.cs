@@ -101,6 +101,7 @@ internal sealed class GameRoundConfiguration : IEntityTypeConfiguration<GameRoun
         b.Property(r => r.Id).ValueGeneratedNever();
         b.Property(r => r.Game).HasMaxLength(ContentItem.MaxGameLength).IsRequired();
         b.Property(r => r.Trophy).HasMaxLength(GameRound.MaxTrophyLength);
+        b.Property(r => r.Platform).HasMaxLength(Platform.MaxLength);
         // Statistik pr. spil over tid, og "seneste runde fra enheden" mod gentagelser.
         b.HasIndex(r => new { r.Game, r.CreatedAt });
         b.HasIndex(r => new { r.DeviceId, r.CreatedAt });
@@ -118,6 +119,7 @@ internal sealed class GameVisitConfiguration : IEntityTypeConfiguration<GameVisi
         b.HasKey(v => v.Id);
         b.Property(v => v.Id).ValueGeneratedNever();
         b.Property(v => v.Game).HasMaxLength(ContentItem.MaxGameLength).IsRequired();
+        b.Property(v => v.Platform).HasMaxLength(Platform.MaxLength);
         // Statistik over en periode, og oprydning.
         b.HasIndex(v => v.StartedAt);
     }

@@ -1,11 +1,15 @@
 @page "/admin/runder"
+@using Stjaerspil.Portal.Domain.Play
 @model Stjaerspil.Portal.Web.Pages.Admin.RunderModel
 @{
     ViewData["Title"] = "Runder";
     ViewData["AdminNav"] = "runder";
+    var (enheder, spillere) = Model.Chosen is null ? ("Enheder på hjemmesiden", "Spillere på hjemmesiden") : ("Enheder", "Spillere");
 }
 <h1 class="title title-small">Spillede runder</h1>
 <partial name="_AdminNav" />
+
+<partial name="_PlatformNav" model="Model.Nav" />
 
 <section class="card card-wide">
     <p class="small">De seneste @RunderModel.Days dage. Alle runder tæller, også uden login.</p>
@@ -16,13 +20,17 @@
     else
     {
         <table class="admin-table">
-            <thead><tr><th scope="col">Spil</th><th scope="col">Bane</th><th scope="col">Runder</th><th scope="col">Enheder</th><th scope="col">Spillere</th><th scope="col">Median</th><th scope="col">90 %</th><th scope="col">Pokaler</th></tr></thead>
+            <thead><tr><th scope="col">Spil</th><th scope="col">Bane</th><th scope="col">Runder</th>@if (Model.HasDevices) {<th scope="col">@enheder</th><th scope="col">@spillere</th>}<th scope="col">Median</th><th scope="col">90 %</th><th scope="col">Pokaler</th></tr></thead>
             <tbody>
                 @foreach (var s in Model.Stats)
                 {
-                    <tr data-testid="runde-row"><td data-label="Spil">@s.Game</td><td data-label="Bane">@s.Level</td><td data-label="Runder">@s.Rounds</td><td data-label="Enheder">@s.Devices</td><td data-label="Spillere">@s.Players</td><td data-label="Median">@s.Median</td><td data-label="90 %">@s.P90</td><td data-label="Pokaler">@RunderModel.TrophyText(s.Trophies)</td></tr>
+                    <tr data-testid="runde-row"><td data-label="Spil">@s.Game</td><td data-label="Bane">@s.Level</td><td data-label="Runder">@s.Rounds</td>@if (Model.HasDevices) {<td data-label="@enheder">@s.Devices</td><td data-label="@spillere">@s.Players</td>}<td data-label="Median">@s.Median</td><td data-label="90 %">@s.P90</td><td data-label="Pokaler">@RunderModel.TrophyText(s.Trophies)</td></tr>
                 }
             </tbody>
         </table>
+    }
+    @if (Model.Chosen != Platform.Web)
+    {
+        <p class="small">Appen sender ikke, hvilken enhed eller spiller det er.</p>
     }
 </section>

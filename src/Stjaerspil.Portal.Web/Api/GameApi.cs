@@ -56,6 +56,8 @@ public static class GameApi
         api.MapPlayerApi();
         // Uden for: man skal kunne logge ud, også uden en spiller.
         api.MapSessionApi();
+        // Uden for: statistikken fra appen hører aldrig til en spiller.
+        api.MapAppStatsApi();
         api.MapDeveloperApi();
         return app;
     }

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Stjaerspil.Portal.Application.Play;
+using Stjaerspil.Portal.Domain.Play;
 using Stjaerspil.Portal.Web.FrontPage;
 
 namespace Stjaerspil.Portal.Web.Pages.Admin;
@@ -15,6 +16,14 @@ public sealed class StatistikModel(VisitService visits) : AdminPageModel
     [BindProperty(SupportsGet = true, Name = "dage")]
     public int Days { get; set; } = 7;
 
+    [BindProperty(SupportsGet = true, Name = "platform")]
+    public string? Chosen { get; set; }
+
+    public PlatformNav Nav => new($"/admin/statistik?dage={Days}", Chosen);
+
+    /// <summary>Kun hjemmesiden kan tælle enheder og login.</summary>
+    public bool HasDevices => !Platform.IsApp(Chosen);
+
     public VisitReport Report { get; private set; } = null!;
 
     /// <summary>Kendte spil, som ingen har åbnet i perioden.</summary>
@@ -23,7 +32,8 @@ public sealed class StatistikModel(VisitService visits) : AdminPageModel
     public async Task OnGetAsync(CancellationToken ct)
     {
         if (Periods.All(p => p.Days != Days)) Days = 7;
-        Report = await visits.ReportAsync(Days, ct);
+        Chosen = PlatformNav.Known(Chosen);
+        Report = await visits.ReportAsync(Days, Chosen, ct);
         var played = Report.Games.Select(g => g.Game).ToHashSet();
         NotPlayed = [.. Known.Where(g => !played.Contains(g.Id)).Select(g => g.Title)];
     }
